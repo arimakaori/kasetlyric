@@ -1,0 +1,82 @@
+/* Token desain KasetLyric.
+ *
+ * Arah visual: terminal industri — hitam, abu kertas, satu aksen kuning,
+ * sudut terpotong, label mono. Diadaptasi dari docs/DESIGN-ENDFIELD.md
+ * proyek Kaset-E (MIT), ditulis ulang untuk kebutuhan situs ini.
+ * Lihat docs/DESIGN.md. Jangan hardcode warna di komponen.
+ */
+
+/* ---------- Tema: terang ---------- */
+:root,
+:root[data-tema="terang"] {
+  --bg: #e8e8e2;
+  --panel: #f4f4ef;
+  --panel-2: #dadad3;
+  --ink: #111111;
+  --ink-muted: #55554f;
+  --line: rgba(17, 17, 17, 0.14);
+  --line-strong: #111111;
+
+  --accent: #ffe600;
+  --accent-ink: #111111;
+  --danger: #e5372e;
+  --ok: #2f8f4e;
+
+  --grid: rgba(17, 17, 17, 0.05);
+  --accent-dim: rgba(17, 17, 17, 0.1);
+  --accent-edge: rgba(255, 230, 0, 0.55);
+}
+
+/* ---------- Tema: gelap ---------- */
+:root[data-tema="gelap"] {
+  --bg: #0f1011;
+  --panel: #171819;
+  --panel-2: #212325;
+  --ink: #eeeee8;
+  --ink-muted: #b3b3ac;
+  --line: rgba(238, 238, 232, 0.16);
+  --line-strong: #eeeee8;
+
+  --accent: #ffe600;
+  --accent-ink: #111111;
+  --danger: #ff5c52;
+  --ok: #4cc27a;
+
+  --grid: rgba(238, 238, 232, 0.05);
+  --accent-dim: rgba(255, 230, 0, 0.14);
+  --accent-edge: rgba(255, 230, 0, 0.7);
+}
+
+/* ---------- Tipografi, spasi, gerak ---------- */
+:root {
+  --font-display: "Barlow Condensed", "Oswald", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+
+  --cut-sm: 6px;
+  --cut-md: 12px;
+  --cut-lg: 20px;
+
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --panel-kiri-w: 340px;
+  --panel-unduh-w: 240px;
+  --header-h: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+  }
+}
