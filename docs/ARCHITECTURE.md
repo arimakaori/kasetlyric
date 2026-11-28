@@ -1,0 +1,335 @@
+# ARCHITECTURE — KasetLyric
+
+> Status: **Tahap 0 selesai, menunggu persetujuan.** Belum ada kode aplikasi,
+> belum ada `git init`, belum ada deploy.
+>
+> Semua angka di dokumen ini hasil pengukuran atau kutipan dokumentasi resmi
+> pada 28 November 2026. Sumber ditulis di tempatnya supaya bisa diperiksa ulang.
+
+## 1. Ringkasan keputusan
+
+| Keputusan | Pilihan | Alasan singkat |
+| --- | --- | --- |
+| Bentuk aplikasi | Situs statis (Vite + React + TypeScript), tanpa backend | Mengikat dari pemilik proyek; target GitHub Pages |
+| Analyzer Jepang | `lindera-wasm@7.0.0` + kamus UniDic | Satu-satunya jalur UniDic yang berjalan di browser tanpa server |
+| Versi kamus | `lindera-unidic-7.0.0.zip` (UniDic **2.1.2**, 44,21 MB) | Versi CWJ 3.1.x berukuran 709 MB terkompresi — tidak muat untuk browser/Pages |
+| Distribusi kamus | Diunduh saat build oleh skrip ber-pin, disajikan **same-origin**; unduhan pertama di sisi pengguna lewat konfirmasi 44 MB | Release asset GitHub **tidak** mengirim header CORS (dibuktikan, §5.2) |
+| Cache kamus | OPFS lewat helper resmi `lindera-wasm/opfs` | Unduh sekali, ekstrak, simpan; ada callback progres |
+| Eksekusi analyzer | Web Worker | Tokenisasi 190 MB kamus tidak boleh memblokir UI |
+| Konversi kana → romaji | Kode sendiri (tabel Hepburn) | Butuh kendali penuh atas vokal panjang, partikel, dan gaya ejaan |
+| Pencarian lirik | LRCLIB v1 `/api/search` + `/api/get/{id}` langsung dari browser | CORS `*` terverifikasi; tanpa backend, tanpa API key |
+| Deploy | **Belum.** `base` Vite lewat env, tanpa workflow Pages | Perintah pemilik proyek: dicek lokal dulu |
+
+## 2. Batasan yang mengikat
+
+1. Tanpa backend, tanpa server, tanpa akun, tanpa telemetri.
+2. Analyzer UniDic wajib berjalan di browser (WASM) di dalam Web Worker.
+3. Tidak ada basis data lirik. Lirik hanya diproses sementara di memori tab.
+4. Repo `Greeezzz/Kaset-E` **tidak disentuh** dalam bentuk apa pun. Salinan lokal
+   `D:\Kaset-E` hanya dibaca (desain, parser LRC, cara Kaset menampilkan lirik).
+5. Deploy, workflow Pages, dan branch `gh-pages` tidak dibuat sampai ada perintah
+   eksplisit "siap deploy".
+
+## 3. Referensi desain
+
+Gaya visual mengikuti `DESIGN-ENDFIELD.md` milik Kaset-E (MIT): tema gelap,
+aksen kuning, tipografi mono untuk label, seksi bernomor `01 / UNGGAH`, sudut
+terpotong (chamfer), kontras tajam. Token lengkap untuk KasetLyric ada di
+`docs/DESIGN.md`, bukan disalin mentah dari repo Kaset.
+
+Yang dipelajari dari Kaset (read-only) dan relevan untuk keluaran:
+
+- Parser LRC Kaset menerima `[mm:ss.xx]`, `[mm:ss.xxx]`, dan `[mm:ss]`, membaca
+  tag metadata (`[ti:]`, `[ar:]`, `[al:]`, `[offset:]`, `[by:]`, `[re:]`) dan
+  menyimpannya apa adanya. Baris tanpa timestamp dianggap lirik teks polos.
+- Dua baris dengan timestamp sama ditampilkan sebagai satu grup (dipakai untuk
+  mode "asli lalu romaji"). Ini yang membuat mode keluaran (b) aman untuk Kaset.
+- `[offset:]` dihormati sebagai pergeseran global, jadi KasetLyric tidak boleh
+  menormalkan atau menghapusnya.
+- Baris yang masih mengandung CJK tidak ditampilkan sebagai romaji oleh Kaset
+  (fallback ke teks asli). Artinya: lebih baik kita menghasilkan romaji yang
+  sedikit salah daripada mengembalikan aksara Jepang.
+
+## 4. Riset analyzer UniDic
+
+### 4.1 Kandidat yang diperiksa
+
+| Opsi | Bahasa | Kamus | Ukuran | Bisa di browser? | Putusan |
+| --- | --- | --- | --- | --- | --- |
+| `fugashi` + `unidic`/`unidic-lite` | Python | UniDic 3.x / 2.1.2 | 45 MB (lite) s.d. 576 MB | Tidak — butuh proses Python | **Gugur** (melanggar "tanpa backend") |
+| MeCab + `unidic-mecab` | C++ | UniDic 2.1.2 | 134 MiB sumber | Tidak — perlu proses native | **Gugur** |
+| `kuromoji.js` / `kuroshiro` | JS | **IPADIC** 2.7.0-20070801 | ± 17 MB | Ya | **Gugur** — bukan UniDic |
+| `lindera-wasm` + `embed-unidic` | Rust → WASM | UniDic 2.1.2 | WASM ikut membengkak | Ya, tapi kamus menyatu dengan biner | Cadangan |
+| `lindera-wasm` + kamus OPFS | Rust → WASM | UniDic 2.1.2 | WASM 2,17 MB + kamus 44,21 MB | **Ya** | **Dipilih** |
+| `lindera-wasm` + UniDic CWJ/CSJ | Rust → WASM | UniDic 3.1.x | 709,57 MB / 722,73 MB (zip) | Tidak realistis | **Gugur** |
+
+Catatan penting soal versi: `lindera-unidic` membawa **unidic-mecab 2.1.2**
+(bukan UniDic CWJ 3.1.1 yang terbaru). Dokumentasi Lindera menyebut UniDic CWJ
+dan CSJ masing-masing memakan **1,2 GB** setelah dikompilasi sehingga tidak
+disediakan sebagai fitur `embed-*`. Untuk romanisasi lirik, yang kita butuhkan
+adalah segmentasi kata + kolom bacaan, dan keduanya ada di 2.1.2. Konsekuensinya
+dicatat di §11.
+
+### 4.2 Ukuran kamus (diukur sendiri, bukan dari ingatan)
+
+`lindera-unidic-7.0.0.zip` — 46.359.996 byte (44,21 MB), SHA-256
+`e87a6364c78a0531be59db291eb85f125a694cd687a4ca70a5faae6652099c6e`.
+
+Isi setelah diekstrak (190,08 MB total):
+
+| Berkas | Ukuran |
+| --- | --- |
+| `dict.words` | 101,41 MB |
+| `matrix.mtx` | 68,23 MB |
+| `dict.trie` | 8,02 MB |
+| `dict.vals` | 7,21 MB |
+| `dict.wordsidx` | 2,89 MB |
+| `dict.valsidx` | 2,17 MB |
+| `metadata.json` | 0,14 MB |
+| `char_def.bin`, `unk.bin`, `NOTICE.txt` | < 0,01 MB |
+
+Format token UniDic (`lindera-unidic`, indeks kolom resmi): `10 = 語彙素読み`
+(bacaan katakana), `13 = 発音形出現形`, `15 = 発音形基本形`. Di `token.details`
+milik lindera, kolom mulai dari `品詞大分類`, jadi **bacaan = `details[6]`**,
+bentuk fonologis = `details[9]`, dasar fonologis = `details[11]`. Ini yang
+dipakai sebagai bahan konversi ke romaji.
+
+### 4.3 Lisensi
+
+- `lindera-wasm@7.0.0`: **MIT** (tertulis di `package.json` paket npm).
+- UniDic (unidic-mecab 2.1.2): lisensi ganda **GPLv2 / LGPLv2.1 / BSD-3-Clause**.
+  Kami memilih **BSD-3-Clause** agar lisensi MIT proyek ini tetap sah.
+  Teksnya sudah ada di dalam zip (`NOTICE.txt`), salinan wajib ikut di repo:
+  `Copyright (c) 2011-2017, The UniDic Consortium`.
+- Konsekuensi: `NOTICE` wajib memuat teks BSD tersebut, dan UI/README wajib
+  menyebut UniDic sebagai sumber kamus. Tidak boleh memakai nama UniDic/NINJAL
+  untuk mempromosikan produk ini.
+
+## 5. Riset distribusi kamus dan batas hosting
+
+### 5.1 Batas GitHub Pages (docs.github.com, halaman "GitHub Pages limits")
+
+- Ukuran situs yang dipublikasikan: **maksimum 1 GB**.
+- Ukuran repo sumber: **rekomendasi 1 GB**.
+- Bandwidth: **soft limit 100 GB/bulan**.
+- Build: **soft limit 10 build/jam** (tidak berlaku bila memakai workflow Actions sendiri).
+- Deploy timeout: **10 menit**.
+- Batas berkas GitHub: 100 MB per berkas (di atas itu perlu Git LFS).
+
+### 5.2 Temuan penting: release asset GitHub tidak bisa di-`fetch` lintas-origin
+
+Rencana awal "kamus ditaruh di GitHub Releases, diunduh browser" **gugur**.
+Hasil pengukuran dengan `curl -H "Origin: https://example.github.io"`:
+
+```
+HTTP/1.1 302 Found   (github.com → release-assets.githubusercontent.com)
+HTTP/1.1 200 OK
+Content-Length: 46359996
+Content-Disposition: attachment; filename=lindera-unidic-7.0.0.zip
+```
+
+Tidak ada `Access-Control-Allow-Origin` di respons akhir, jadi `fetch()` dari
+halaman lain akan diblokir browser. Contoh di dokumentasi Lindera yang memakai
+URL release langsung hanya bekerja bila dijalankan same-origin atau lewat proxy.
+
+**Keputusan:** kamus disajikan **same-origin dari situs itu sendiri**
+(`/kamus/lindera-unidic-7.0.0.zip`). Same-origin tidak butuh header CORS.
+
+### 5.3 Cara kamus masuk ke situs
+
+Berkas 44 MB **tidak di-commit** (riwayat git tidak bisa dikempiskan). Sebagai
+gantinya `scripts/siapkan-kamus.mjs`:
+
+1. cek `public/kamus/lindera-unidic-7.0.0.zip`; kalau ada dan SHA-256 cocok, selesai;
+2. kalau belum, unduh dari URL ber-pin, verifikasi SHA-256, tulis ke `public/kamus/`;
+3. gagal verifikasi = hentikan build, jangan pakai berkas ragu.
+
+Skrip dijalankan otomatis lewat `predev` dan `prebuild`. Folder `public/kamus/`
+masuk `.gitignore`. URL kamus bisa ditimpa lewat env (`VITE_URL_KAMUS`) supaya
+nanti gampang pindah ke CDN/Cloudflare R2 tanpa mengubah kode.
+
+**Di sisi pengguna**, unduhan pertama tidak boleh diam-diam. Sebelum
+`downloadDictionary()` dipanggil, UI menampilkan konfirmasi eksplisit:
+
+```
+KAMUS UNIDIC · 44 MB
+Situs ini butuh kamus UniDic (44 MB) sekali saja. Setelah itu tersimpan
+di perangkat dan situs bisa dipakai offline.
+
+[ UNDUH KAMUS ]   [ NANTI ]
+```
+
+Tombol `NANTI` membiarkan pengguna memakai unggah/tempel teks, tapi
+`ROMANISASI` tetap nonaktif dengan alasan yang jelas. Persetujuan disimpan di
+`localStorage` supaya tidak ditanya berulang kali, dan unduhan yang gagal
+menampilkan tombol `COBA LAGI` tanpa meminta konfirmasi ulang.
+
+Hitungan kasar: 44,21 MB × ~2.270 kunjungan pertama/bulan = 100 GB. Kunjungan
+berikutnya tidak mengunduh ulang (OPFS), jadi batas bandwidth Pages realistis
+untuk proyek pribadi.
+
+## 6. Riset LRCLIB
+
+Sumber: `https://lrclib.net/docs` (dibaca 28 Nov 2026) + pengukuran header.
+
+- **CORS**: `Access-Control-Allow-Origin: *` pada `OPTIONS` dan `GET`
+  (terukur). Panggilan langsung dari browser **boleh**.
+- **Identifikasi klien wajib**: `User-Agent` tidak bisa diubah dari JavaScript,
+  jadi pakai header alternatif yang resmi didukung: `X-User-Agent` atau
+  `Lrclib-Client`. Keduanya ada di `Access-Control-Allow-Headers` (terukur).
+  Nilai: `KasetLyric/0.1 (+https://github.com/<akun>/KasetLyric)` — tanpa data
+  pribadi apa pun.
+- **Batas laju**: klien generik ±45 permintaan/menit per IP; klien
+  teridentifikasi ±90/menit. Wajib menghormati `Retry-After` pada 429, kirim
+  permintaan berurutan, jeda 200–500 ms untuk operasi massal.
+- **Endpoint**: `/api/search` (maks 20 hasil, tanpa paginasi) mengembalikan
+  `syncedLyrics` + `plainLyrics`; `/api/get/{id}` untuk satu rekaman penuh;
+  `/api/get` butuh `duration` yang cocok ±2 detik. `/api/v2/search` (beta)
+  hanya metadata — dipakai kalau kita butuh daftar kandidat tanpa membawa lirik.
+- **Kebijakan isi**: tidak ada basis data lirik di repo/server kita. Lirik yang
+  diambil hanya hidup di memori tab, diproses, lalu diunduh pengguna.
+
+## 7. Arsitektur yang dipilih
+
+```
+┌──────────────────────────── UI (React, main thread) ─────────────────────────┐
+│ 01 / UNGGAH     unggah .lrc · tempel teks · cari lagu (LRCLIB)               │
+│ 02 / PRATINJAU  daftar baris (waktu · asli · romaji), editor per baris       │
+│ 03 / UNDUH      mode keluaran, nama berkas, .zip untuk batch                 │
+└───────────────▲───────────────────────────────┬─────────────────────────────┘
+                │ postMessage                   │ postMessage
+┌───────────────┴───────────────────────────────▼─────────────────────────────┐
+│ Worker (romaji.worker.ts)                                                   │
+│  • init WASM (lindera-wasm)                                                 │
+│  • kamus: OPFS → loadDictionaryFromBytes → Dictionary                       │
+│  • tokenisasi → bacaan → kana→romaji → spasi/gaya → string                  │
+└───────────────┬─────────────────────────────────────────────────────────────┘
+                │ fetch (same-origin)
+        /kamus/lindera-unidic-7.0.0.zip  ──► OPFS (sekali, lalu offline)
+```
+
+Modul inti (disusun supaya bahasa lain bisa menyusul):
+
+| Modul | Tanggung jawab |
+| --- | --- |
+| `src/lib/lrc/parse.ts` | Parse LRC → `{ metadata, baris[] }`; timestamp & tag dipertahankan |
+| `src/lib/lrc/tulis.ts` | Rakit ulang LRC untuk tiga mode keluaran |
+| `src/lib/romaji/jepang.ts` | Implementasi `Romanizer` bahasa Jepang (analyzer + kana→romaji) |
+| `src/lib/romaji/kana.ts` | Tabel Hepburn, sokuon, ん, digraf, vokal panjang |
+| `src/lib/romaji/gaya.ts` | Opsi gaya (partikel, vokal panjang, spasi, kapital) |
+| `src/lib/romaji/index.ts` | Antarmuka `Romanizer` + registri per bahasa |
+| `src/lib/overrides.ts` | Terapkan `data/overrides.json` secara deterministik |
+| `src/worker/romaji.worker.ts` | Protokol pesan, siklus hidup kamus |
+| `scripts/siapkan-kamus.mjs` | Unduh + verifikasi kamus saat build |
+
+Antarmuka `Romanizer` (dipakai UI, bukan detail analyzer):
+
+```ts
+export interface Romanizer {
+  bahasa: "ja";
+  siap(): Promise<void>;
+  romanisasi(baris: string, opsi: OpsiGaya): Promise<string>;
+}
+```
+
+## 8. Pipeline romanisasi
+
+1. **Parse LRC.** Timestamp `[mm:ss.xx]`, `[mm:ss.xxx]`, `[mm:ss]`; tag metadata
+   disimpan berurutan agar bisa ditulis ulang apa adanya.
+2. **Deteksi skrip per baris.** Ada kana/Han → Jepang. Hanya Latin/angka/tanda
+   baca → lolos apa adanya ("YES YES" tidak diubah).
+3. **Kamus pengecualian.** Pencocokan terpanjang atas permukaan baris, sebelum
+   analyzer. Nilai entri boleh katakana/hiragana (dibaca lalu dikonversi) atau
+   romaji literal (untuk ejaan artistik seperti `End roll`).
+4. **Tokenisasi** (`Mode.normal`, whitespace tidak dibuang dari permukaan).
+5. **Bacaan per token** dari `details[6]`; partikel `は/へ/を` diputuskan dari
+   permukaan, bukan dari bacaan kamus.
+6. **Kana → romaji** dengan tabel sendiri: Hepburn modifikasi/tradisional,
+   sokuon (っ), ん, digraf (きゃ, ティ, ヴァ), dan aturan vokal panjang
+   (`ou` / `oo` / `ō`).
+7. **Perakitan**: spasi antarkata (opsional), normalisasi tanda baca Jepang
+   (「」→ kutip ASCII, 、→ `,`, 。→ `.`), kapitalisasi awal baris (opsional).
+8. **Keluaran**: (a) romaji saja, (b) dua baris pada timestamp sama, (c) romaji
+   saja + tag `[re:KasetLyric]`.
+
+Opsi gaya disimpan di `localStorage` (satu kunci, versi skema eksplisit).
+
+## 9. Pengukuran akurasi
+
+- **Golden set** `tests/golden/*.jsonl`: satu objek per baris
+  `{ "jp": "...", "romaji": "...", "catatan": "..." }`. Isinya kalimat sintetis
+  dan kutipan pendek domain publik — **bukan lirik penuh berhak cipta**. Alasannya
+  ditulis di `tests/golden/README.md`.
+- **Normalisasi sebelum dibandingkan**: huruf kecil, spasi dirapikan, varian
+  vokal panjang disamakan, tanda baca diseragamkan.
+- **Metrik**: akurasi baris (persen baris identik setelah normalisasi) dan
+  akurasi kata (perbandingan token, dihitung dengan LCS agar sisip/hapus tidak
+  dihitung dua kali).
+- **Laporan**: `npm run evaluasi` mencetak ringkasan + 20 baris terburuk beserta
+  selisihnya, dan menulis `docs/AKURASI.md`.
+- **Target**: **92% baris** dan **97% kata** pada golden set. Angka ini target,
+  bukan klaim. Tidak ada klaim 100%.
+- **Ambang CI**: diambil dari **angka terukur pertama dikurangi 2 poin**, lalu
+  dinaikkan bertahap setiap kali golden set bertambah dan akurasi nyata naik.
+  CI gagal bila akurasi turun di bawah ambang, atau bila ada baris yang regresi
+  dari baseline.
+- Setiap kesalahan wajib berakhir di salah satu dari tiga tempat: perbaikan
+  aturan, entri `data/overrides.json`, atau `docs/LIMITATIONS.md`.
+
+## 10. Struktur repo dan perintah
+
+```
+D:\KasetLyric
+├─ docs/            ARCHITECTURE.md, DESIGN.md, LIMITATIONS.md, AKURASI.md
+├─ data/            overrides.json
+├─ public/kamus/    (gitignored) kamus hasil unduhan skrip
+├─ scripts/         siapkan-kamus.mjs
+├─ src/             app, lib, worker, styles
+├─ tests/golden/    golden set
+└─ README.md, LICENSE, NOTICE, CONTRIBUTING.md
+```
+
+Perintah yang direncanakan: `npm run dev`, `npm run build`, `npm run preview`,
+`npm run lint`, `npm run typecheck`, `npm run test`, `npm run evaluasi`.
+
+## 11. Risiko dan batasan yang sudah terlihat
+
+1. **Memori.** Kamus 190 MB masuk ke memori linear WASM; perkiraan 300–500 MB
+   per tab. Desktop aman, ponsel kelas menengah berisiko. Akan diukur di Tahap 2;
+   kalau gagal, opsinya: peringatan di UI, atau kamus ringkas khusus lirik
+   (pekerjaan baru, perlu persetujuan).
+2. **UniDic 2.1.2, bukan 3.1.1.** Kosakata lebih tua; kata baru/istilah internet
+   bisa salah segmentasi. Dampaknya ditekan lewat kamus pengecualian.
+3. **Kualitas bacaan.** UniDic memberi bacaan leksikal, bukan pelafalan gaya
+   lirik (ateji, 本気 → "maji"). Ini tepat sasaran kamus pengecualian.
+4. **Bundling WASM di Vite + Worker** belum diuji. Dokumentasi Lindera memakai
+   target `web` (`new URL(..., import.meta.url)`); perlu `optimizeDeps.exclude`
+   dan format worker ES. Diverifikasi di Tahap 1, bukan diasumsikan.
+5. **Bandwidth Pages.** 44 MB per kunjungan pertama; 100 GB/bulan ≈ 2.270
+   kunjungan. Kalau ramai, pindah ke Cloudflare R2/Pages (sudah disiapkan lewat
+   `VITE_URL_KAMUS`).
+6. **Lirik berhak cipta.** Tidak disimpan, tidak diindeks, tidak dibagikan. Situs
+   hanya mengubah berkas yang pengguna berikan.
+
+## 12. Yang secara sadar TIDAK dikerjakan
+
+- Backend, akun, basis data lirik, telemetri.
+- Korea dan Mandarin (hanya disiapkan antarmukanya).
+- Deploy, workflow Pages, branch `gh-pages`.
+- Sinkronisasi otomatis dengan aplikasi Kaset (tombol di app menunggu pemiliknya).
+
+## 13. Keputusan yang sudah disetujui (28 November 2026)
+
+| # | Keputusan |
+| --- | --- |
+| 1 | Kamus 44 MB **diunduh saat build**, disajikan **same-origin**, **tidak di-commit**. Di sisi pengguna, unduhan pertama harus lewat konfirmasi eksplisit "Unduh kamus 44 MB?" (§5.3). |
+| 2 | Memakai **UniDic 2.1.2 + kamus pengecualian**. Riset kamus 3.x yang dipangkas hanya eksperimen lanjutan, **bukan syarat MVP**. |
+| 3 | Nama repo: **KasetLyric** di akun GitHub pemilik proyek. `git remote -v` wajib ditunjukkan dan dikonfirmasi sebelum push pertama. Header LRCLIB: `KasetLyric/0.1 (+URL repo)`, tanpa data pribadi. |
+| 4 | Target akurasi **92% baris / 97% kata**. Ambang CI awal = **angka terukur pertama − 2 poin**, dinaikkan bertahap. Tidak ada klaim 100%. |
+| 5 | Bahasa UI: **Indonesia dengan istilah teknis Inggris**, mengikuti gaya label Kaset (`CARI`, `PRATINJAU`, `UNDUH`, `KAMUS`, `ROMANISASI`). |
+
+Sisa yang belum final dan akan dikonfirmasi saat dibutuhkan: URL repo lengkap
+(untuk `README`/`NOTICE`) dan akun pemilik saat `git remote -v` ditunjukkan
+sebelum push pertama. Browser minimum mengikuti kebutuhan teknis
+(`DecompressionStream`): Chrome/Edge 111+, Firefox 113+, Safari 16.4+, dan
+dicatat di `docs/LIMITATIONS.md` pada Tahap 4.
