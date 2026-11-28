@@ -584,6 +584,58 @@ textarea.k-input {
   color: var(--ink-muted);
 }
 
+.catatan-galat {
+  color: var(--danger);
+}
+
+/* ---------- Hasil pencarian LRCLIB ---------- */
+.daftar-hasil {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+}
+
+.hasil {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.hasil:hover,
+.hasil:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+
+.hasil:focus-visible {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.hasil-judul {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hasil-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
 /* ---------- Opsi gaya ---------- */
 .gaya {
   margin: 0;

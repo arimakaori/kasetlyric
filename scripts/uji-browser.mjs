@@ -132,6 +132,41 @@ async function main() {
 
     await tungguSampai(sesi, "!!document.querySelector('#tempel-lrc')", 20_000, "textarea");
 
+    // Pencarian LRCLIB: ketik, tekan CARI, tunggu hasil, pilih yang pertama.
+    await evaluasi(
+      sesi,
+      `(() => {
+        const input = document.querySelector('#cari-lagu');
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        setter.call(input, 'yoru ni kakeru');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'CARI');
+        tombol.click();
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(
+      sesi,
+      "document.querySelectorAll('.daftar-hasil .hasil').length > 0",
+      20_000,
+      "hasil LRCLIB",
+    );
+    const jumlahHasil = await evaluasi(
+      sesi,
+      "document.querySelectorAll('.daftar-hasil .hasil').length",
+    );
+    process.stdout.write(`cari: ${jumlahHasil} hasil dari LRCLIB\n`);
+
+    await evaluasi(sesi, "document.querySelector('.daftar-hasil .hasil').click(), true");
+    await tungguSampai(
+      sesi,
+      "document.querySelectorAll('.daftar-lirik').length > 0 && document.body.innerText.length > 400",
+      15_000,
+      "lirik hasil pencarian",
+    );
+    process.stdout.write("cari: lirik dimuat ke pratinjau\n");
+
     // Tempel LRC seperti pengguna: set nilai lalu picu event input.
     await evaluasi(
       sesi,

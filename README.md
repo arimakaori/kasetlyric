@@ -9,12 +9,12 @@ basis data lirik.
 
 ## Status
 
-**Tahap 3 — mesin menyala di browser.** Yang sudah jalan: unggah/tempel `.lrc`,
-parser LRC, unduhan kamus UniDic dengan konfirmasi dan progres, romanisasi di
-Web Worker (UI tidak membeku), pratinjau yang bisa disunting per baris, dan
-unduh `.lrc` dalam tiga mode keluaran.
+**Tahap 4 — lengkap secara fungsi.** Yang sudah jalan: cari lagu lewat LRCLIB,
+unggah/tempel `.lrc`, parser LRC, unduhan kamus UniDic dengan konfirmasi dan
+progres, romanisasi di Web Worker, pratinjau yang bisa disunting per baris,
+unduh `.lrc` tiga mode, dan batch `.zip` untuk banyak berkas sekaligus.
 
-Belum ada: pencarian LRCLIB dan unduh batch `.zip`. Itu tahap berikutnya.
+Belum ada: deploy. Situs belum dipublikasikan ke mana pun.
 
 ## Arsitektur singkat
 
@@ -101,6 +101,8 @@ ada klaim 100%; yang ada angka terukur beserta cara mengukurnya.
 
 - Lirik hanya diproses di memori tab. Tidak diunggah, tidak disimpan, tidak
   diindeks.
+- Pencarian lagu memakai LRCLIB dan mengirim kata kunci saja. Tidak ada akun,
+  tidak ada token.
 - Repo ini tidak memuat koleksi lirik berhak cipta. Golden set pengujian
   memakai kalimat sintetis atau kutipan domain publik.
 - Kamus UniDic dipakai di bawah lisensi BSD-3-Clause. Lihat `NOTICE`.
