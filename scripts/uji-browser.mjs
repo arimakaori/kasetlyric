@@ -31,6 +31,7 @@ const CONTOH_LRC = [
   "[ar:KasetLyric]",
   "[00:01.00]夜が明けるまで、ここにいて",
   "[00:05.50]東京へ行こう",
+  "[00:07.00]暗い道でも日々照らす月",
   "[00:09.00]YES YES, まだ終わらない",
 ].join("\n");
 
@@ -232,6 +233,7 @@ async function main() {
         return {
           yoru: teks.includes('Yoru ga akeru made'),
           toukyou: teks.includes('Toukyou e ikou'),
+          hibi: teks.includes('hibi terasu tsuki'),
           latin: teks.includes('YES YES'),
           tombolUnduh: !![...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unduh .lrc'),
         };

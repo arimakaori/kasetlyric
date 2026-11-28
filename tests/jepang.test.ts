@@ -16,12 +16,20 @@ import type { TokenMirip, TokenizerMirip } from "../src/lib/romaji/jepang";
 
 const opsi = (ubah: Partial<OpsiGaya> = {}): OpsiGaya => ({ ...OPSI_BAWAAN, ...ubah });
 
-/** details[0]=POS, [1]=sub-POS, [6]=語彙素読み, [9]=発音形. */
-function token(surface: string, pos: string, baca: string, ucap: string, sub = "*"): TokenMirip {
+/** details[0]=POS, [1]=sub-POS, [6]=語彙素読み, [7]=語彙素, [9]=発音形. */
+function token(
+  surface: string,
+  pos: string,
+  baca: string,
+  ucap: string,
+  sub = "*",
+  lemma = surface,
+): TokenMirip {
   const details = new Array<string>(17).fill("*");
   details[0] = pos;
   details[1] = sub;
   details[6] = baca;
+  details[7] = lemma;
   details[9] = ucap;
   return { surface, details };
 }
@@ -57,7 +65,7 @@ const dasar = [
   token("明ける", "動詞", "アケル", "アケル", "一般"),
   token("ここ", "代名詞", "ココ", "ココ"),
   token("に", "助詞", "ニ", "ニ", "格助詞"),
-  token("いて", "動詞", "イル", "イ", "非自立可能"),
+  token("いて", "動詞", "イル", "イ", "非自立可能", "居る"),
   token("て", "助詞", "テ", "テ", "接続助詞"),
 ];
 
@@ -70,7 +78,7 @@ describe("pemilihan bacaan", () => {
 
   it("memakai 発音形 untuk verba terinfleksi", () => {
     const r = buatRomanizerJepang(
-      tokenizerDari([token("行こう", "動詞", "イク", "イコー", "非自立可能")]),
+      tokenizerDari([token("行こう", "動詞", "イク", "イコー", "非自立可能", "行く")]),
     );
     expect(r.romanisasi("行こう", opsi()).teks).toBe("Ikou");
   });
@@ -80,6 +88,22 @@ describe("pemilihan bacaan", () => {
       tokenizerDari([token("氷", "名詞", "コオリ", "コーリ", "普通名詞")]),
     );
     expect(r.romanisasi("氷", opsi()).teks).toBe("Koori");
+  });
+
+  it("tidak memakai 発音形 bila kata tidak terinfleksi", () => {
+    // 言う punya 発音形 ユー, tetapi bentuk kamusnya イウ; hasilnya harus `iu`.
+    const r = buatRomanizerJepang(tokenizerDari([token("言う", "動詞", "イウ", "ユー", "一般")]));
+    expect(r.romanisasi("言う", opsi()).teks).toBe("Iu");
+  });
+
+  it("menganalisis penanda ulang 々, bukan meneruskannya mentah", () => {
+    const r = buatRomanizerJepang(
+      tokenizerDari([
+        token("日々", "名詞", "ヒビ", "ヒビ", "普通名詞"),
+        token("照らす", "動詞", "テラス", "テラス", "一般"),
+      ]),
+    );
+    expect(r.romanisasi("日々照らす", opsi()).teks).toBe("Hibi terasu");
   });
 
   it("meneruskan kanji apa adanya bila tidak ada bacaan", () => {
@@ -130,7 +154,7 @@ describe("spasi dan penempelan", () => {
   it("menempelkan 助動詞 ke verba sebelumnya", () => {
     const r = buatRomanizerJepang(
       tokenizerDari([
-        token("止まら", "動詞", "トマル", "トマラ", "一般"),
+        token("止まら", "動詞", "トマル", "トマラ", "一般", "止まる"),
         token("ない", "助動詞", "ナイ", "ナイ"),
       ]),
     );
@@ -151,7 +175,7 @@ describe("spasi dan penempelan", () => {
   it("menempelkan 接尾辞", () => {
     const r = buatRomanizerJepang(
       tokenizerDari([
-        token("速", "形容詞", "ハヤイ", "ハヤ", "一般"),
+        token("速", "形容詞", "ハヤイ", "ハヤ", "一般", "速い"),
         token("さ", "接尾辞", "サ", "サ", "名詞的"),
       ]),
     );
@@ -173,7 +197,7 @@ describe("sokuon lintas token", () => {
   it("meneruskan sokuon di ujung token ke kata berikutnya", () => {
     const r = buatRomanizerJepang(
       tokenizerDari([
-        token("頑張っ", "動詞", "ガンバル", "ガンバッ", "一般"),
+        token("頑張っ", "動詞", "ガンバル", "ガンバッ", "一般", "頑張る"),
         token("て", "助詞", "テ", "テ", "接続助詞"),
       ]),
     );
@@ -190,6 +214,36 @@ describe("apostrof", () => {
       ]),
     );
     expect(r.romanisasi("しんよう", opsi()).teks).toBe("Shin'you");
+  });
+});
+
+describe("bacaan bergantung konteks", () => {
+  it("membaca 側 sebagai soba bila berdiri sendiri sebelum に", () => {
+    const r = buatRomanizerJepang(
+      tokenizerDari([
+        token("君", "名詞", "キミ", "キミ", "普通名詞"),
+        token("の", "助詞", "ノ", "ノ", "格助詞"),
+        token("側", "名詞", "ガワ", "ガワ", "普通名詞"),
+        token("に", "助詞", "ニ", "ニ", "格助詞"),
+      ]),
+    );
+    expect(r.romanisasi("君の側に", opsi()).teks).toBe("Kimi no soba ni");
+  });
+
+  it("mempertahankan gawa bila kata benda di depan membentuk komposit", () => {
+    const r = buatRomanizerJepang(
+      tokenizerDari([
+        token("反対", "名詞", "ハンタイ", "ハンタイ", "普通名詞"),
+        token("側", "名詞", "ガワ", "ガワ", "普通名詞"),
+        token("に", "助詞", "ニ", "ニ", "格助詞"),
+      ]),
+    );
+    expect(r.romanisasi("反対側に", opsi()).teks).toBe("Hantai gawa ni");
+  });
+
+  it("membiarkan 側 tanpa に/の apa adanya", () => {
+    const r = buatRomanizerJepang(tokenizerDari([token("側", "名詞", "ガワ", "ガワ", "普通名詞")]));
+    expect(r.romanisasi("側", opsi()).teks).toBe("Gawa");
   });
 });
 

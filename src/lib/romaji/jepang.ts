@@ -17,7 +17,9 @@ export interface TokenizerMirip {
   tokenize(teks: string): TokenMirip[];
 }
 
-const RE_JEPANG = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/;
+// Rentang Jepang, termasuk penanda ulang 々〆〇 (U+3005–U+3007) yang sering
+// muncul di lirik (日々, 時々) dan harus ikut dianalisis, bukan diteruskan mentah.
+const RE_JEPANG = /[\u3005-\u3007\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/;
 const RE_ALFANUMERIK = /[A-Za-z0-9]+/;
 
 const BUKA = new Set(['"', "'", "(", "["]);
@@ -73,16 +75,43 @@ interface InfoToken {
   surface: string;
 }
 
+/**
+ * Bacaan yang bergantung konteks.
+ *
+ * `側` berdiri sendiri lalu diikuti `に`/`の` dibaca そば (君の側に → kimi no soba
+ * ni). Tetapi bila kata benda di depannya membentuk komposit (反対側, 駅側),
+ * bacaannya tetap がわ. Bentuk yang sudah menyatu sebagai satu token seperti
+ * 両側/内側/右側 tidak pernah sampai ke sini.
+ */
+function bacaanKonteks(
+  token: TokenMirip,
+  sebelumnya: TokenMirip | undefined,
+  berikut: TokenMirip | undefined,
+): string | null {
+  if (token.surface !== "側") return null;
+  if (berikut?.surface !== "に" && berikut?.surface !== "の") return null;
+
+  const posSebelum = sebelumnya?.details?.[0] ?? "";
+  if (posSebelum === "名詞" || posSebelum === "接頭辞") return null;
+
+  return "ソバ";
+}
+
 function bacaBacaan(token: TokenMirip): string {
   const pos = token.details?.[0] ?? "";
   const baca = token.details?.[6] ?? "";
   const ucap = token.details?.[9] ?? "";
+  const lemma = token.details?.[7] ?? "";
 
   const sah = (nilai: string) => nilai.length > 0 && nilai !== "*";
 
   // Bentuk terinfleksi: 発音形 (9) mengikuti permukaan, 語彙素読み (6) tidak.
   // Contoh: 行こう → イコー (bukan イク), 止まら → トマラ (bukan トマル).
-  const utamakanUcapan = pos === "動詞" || pos === "形容詞" || pos === "助動詞";
+  //
+  // Tapi bila permukaan sama dengan bentuk kamus, kata itu tidak terinfleksi,
+  // sehingga bacaan kamus yang benar: 言う → イウ, bukan 発音形 ユー.
+  const terinfleksi = lemma.length > 0 && lemma !== "*" && lemma !== token.surface;
+  const utamakanUcapan = (pos === "動詞" || pos === "形容詞" || pos === "助動詞") && terinfleksi;
 
   if (utamakanUcapan) {
     if (sah(ucap)) return ucap;
@@ -177,7 +206,12 @@ function kapitalkan(teks: string): string {
   return teks.slice(0, i) + teks[i]!.toUpperCase() + teks.slice(i + 1);
 }
 
-function romajiToken(token: TokenMirip, opsi: OpsiGaya): Bagian | null {
+function romajiToken(
+  token: TokenMirip,
+  opsi: OpsiGaya,
+  sebelumnya?: TokenMirip,
+  berikut?: TokenMirip,
+): Bagian | null {
   const permukaan = token.surface;
 
   if (permukaan.length === 0) return null;
@@ -200,6 +234,11 @@ function romajiToken(token: TokenMirip, opsi: OpsiGaya): Bagian | null {
   // Ini menghindari bacaan kamus untuk bentuk terinfleksi (いて → イル).
   if (adalahKana(permukaan)) {
     return { jenis: "kata", teks: kanaKeRomaji(permukaan, opsi) };
+  }
+
+  const konteks = bacaanKonteks(token, sebelumnya, berikut);
+  if (konteks !== null) {
+    return { jenis: "kata", teks: kanaKeRomaji(konteks, opsi) };
   }
 
   const bacaan = bacaBacaan(token);
@@ -254,8 +293,9 @@ function bagianDariTeks(teks: string, tokenizer: TokenizerMirip, opsi: OpsiGaya)
     }
 
     let sebelumnya: InfoToken | null = null;
-    for (const t of token) {
-      const b = romajiToken(t, opsi);
+    for (let i = 0; i < token.length; i += 1) {
+      const t = token[i]!;
+      const b = romajiToken(t, opsi, token[i - 1], token[i + 1]);
       if (!b) continue;
 
       if (b.jenis === "kata") {

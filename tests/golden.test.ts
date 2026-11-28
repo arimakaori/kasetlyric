@@ -27,6 +27,7 @@ const AKAR = process.cwd();
 const FOLDER_GOLDEN = join(AKAR, "tests", "golden");
 const BERKAS_PENGEMBANGAN = join(FOLDER_GOLDEN, "jepang.jsonl");
 const BERKAS_TERPISAH = join(FOLDER_GOLDEN, "terpisah.jsonl");
+const BERKAS_TAHAN = join(FOLDER_GOLDEN, "tahan.jsonl");
 const BERKAS_AMBANG = join(FOLDER_GOLDEN, "ambang.json");
 const BERKAS_LAPORAN = join(AKAR, "docs", "AKURASI.md");
 
@@ -93,6 +94,7 @@ function ringkasan(nama: string, laporan: LaporanAkurasi): string[] {
 function tulisLaporan(
   pengembangan: LaporanAkurasi,
   terpisah: LaporanAkurasi,
+  tahan: LaporanAkurasi,
   ambang: Ambang,
 ): string {
   return [
@@ -108,28 +110,38 @@ function tulisLaporan(
     "disamakan dengan `oo`, tanda baca dibuang. Angka **ketat** (spasi dipertahankan)",
     "ikut dilaporkan sebagai informasi, bukan ambang.",
     "",
-    "Dua berkas dipakai, dan keduanya bukan bukti yang setara:",
+    "Tiga berkas dipakai, dan ketiganya bukan bukti yang setara:",
     "",
     "- **Set pengembangan** (`tests/golden/jepang.jsonl`) dipakai untuk menyetel aturan",
     "  dan kamus pengecualian. Angkanya optimistis secara bawaan.",
     "- **Set terpisah** (`tests/golden/terpisah.jsonl`) ditulis dari pengetahuan bacaan",
-    "  tanpa melihat keluaran mesin. **Ambang CI memakai set ini.**",
+    "  tanpa melihat keluaran mesin. **Ambang CI memakai set ini.** Satu barisnya",
+    "  (`側にいて`) kemudian memicu aturan konteks 側; setelah itu baris tersebut",
+    "  tidak lagi sepenuhnya bebas dari penyetelan.",
+    "- **Set tahan** (`tests/golden/tahan.jsonl`) ditulis setelah semua aturan ada dan",
+    "  **tidak pernah dipakai menyetel apa pun**. Angkanya dilaporkan apa adanya,",
+    "  tidak mengunci CI, supaya tetap bisa dilihat sebagai pengukuran bersih.",
     "",
     "## Ringkasan",
     "",
-    "| Metrik | Set terpisah (ambang) | Set pengembangan |",
-    "| --- | --- | --- |",
-    `| Akurasi baris | ${terpisah.akurasiBaris.toFixed(1)}% | ${pengembangan.akurasiBaris.toFixed(1)}% |`,
-    `| Akurasi kata | ${terpisah.akurasiKata.toFixed(1)}% | ${pengembangan.akurasiKata.toFixed(1)}% |`,
-    `| Akurasi baris ketat | ${terpisah.akurasiBarisKetat.toFixed(1)}% | ${pengembangan.akurasiBarisKetat.toFixed(1)}% |`,
+    "| Metrik | Set terpisah (ambang) | Set tahan (bersih) | Set pengembangan |",
+    "| --- | --- | --- | --- |",
+    `| Akurasi baris | ${terpisah.akurasiBaris.toFixed(1)}% | ${tahan.akurasiBaris.toFixed(1)}% | ${pengembangan.akurasiBaris.toFixed(1)}% |`,
+    `| Akurasi kata | ${terpisah.akurasiKata.toFixed(1)}% | ${tahan.akurasiKata.toFixed(1)}% | ${pengembangan.akurasiKata.toFixed(1)}% |`,
+    `| Akurasi baris ketat | ${terpisah.akurasiBarisKetat.toFixed(1)}% | ${tahan.akurasiBarisKetat.toFixed(1)}% | ${pengembangan.akurasiBarisKetat.toFixed(1)}% |`,
     "",
     `Ambang CI saat ini: **${ambang.baris}%** baris · **${ambang.kata}%** kata.`,
     "",
     ...ringkasan("Set terpisah", terpisah),
+    ...ringkasan("Set tahan", tahan),
     ...ringkasan("Set pengembangan", pengembangan),
     "## Baris set terpisah yang belum cocok",
     "",
     ...tabelSalah(terpisah),
+    "",
+    "## Baris set tahan yang belum cocok",
+    "",
+    ...tabelSalah(tahan),
     "",
     "## Baris set pengembangan yang belum cocok",
     "",
@@ -142,6 +154,7 @@ describe("golden set Jepang", () => {
   let romanizer: Romanizer;
   let pengembangan: Pasangan[];
   let terpisah: Pasangan[];
+  let tahan: Pasangan[];
 
   beforeAll(async () => {
     const tokenizer = await tokenizerUniDic();
@@ -149,22 +162,29 @@ describe("golden set Jepang", () => {
     romanizer = buatRomanizerJepang(tokenizer, bacaPengecualian(data));
     pengembangan = await bacaJsonl(BERKAS_PENGEMBANGAN);
     terpisah = await bacaJsonl(BERKAS_TERPISAH);
+    tahan = await bacaJsonl(BERKAS_TAHAN);
   }, 180_000);
 
   it("set terpisah mencapai ambang akurasi", async () => {
     const jalankan = (jp: string) => romanizer.romanisasi(jp, OPSI_BAWAAN).teks;
     const hasilTerpisah = bandingkan(terpisah, jalankan);
     const hasilPengembangan = bandingkan(pengembangan, jalankan);
+    const hasilTahan = bandingkan(tahan, jalankan);
     const ambang = await bacaAmbang(hasilTerpisah);
 
-    await writeFile(BERKAS_LAPORAN, tulisLaporan(hasilPengembangan, hasilTerpisah, ambang), "utf8");
+    await writeFile(
+      BERKAS_LAPORAN,
+      tulisLaporan(hasilPengembangan, hasilTerpisah, hasilTahan, ambang),
+      "utf8",
+    );
 
     process.stdout.write(
       `\nSet terpisah  · baris ${hasilTerpisah.akurasiBaris.toFixed(1)}% · kata ${hasilTerpisah.akurasiKata.toFixed(1)}% · ketat ${hasilTerpisah.akurasiBarisKetat.toFixed(1)}%\n` +
+        `Set tahan     · baris ${hasilTahan.akurasiBaris.toFixed(1)}% · kata ${hasilTahan.akurasiKata.toFixed(1)}% · ketat ${hasilTahan.akurasiBarisKetat.toFixed(1)}%\n` +
         `Set pengembangan · baris ${hasilPengembangan.akurasiBaris.toFixed(1)}% · kata ${hasilPengembangan.akurasiKata.toFixed(1)}%\n`,
     );
 
-    for (const s of hasilTerpisah.salah) {
+    for (const s of [...hasilTerpisah.salah, ...hasilTahan.salah]) {
       process.stdout.write(`  ✗ ${s.jp}\n    acuan: ${s.acuan}\n    hasil: ${s.hasil}\n`);
     }
 

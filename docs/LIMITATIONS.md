@@ -13,18 +13,36 @@ UniDic memilih bacaan paling umum, bukan bacaan yang benar di baris itu.
 
 | Kasus | Keluaran mesin | Yang diharapkan | Kenapa |
 | --- | --- | --- | --- |
-| `側にいて` | Gawa ni ite | Soba ni ite | `側` punya banyak bacaan: soba, gawa, kawa |
 | `明日` | Asu | Ashita | Diatasi lewat `data/overrides.json` |
 | `本気` | Honki | Maji (artistik) | Diatasi lewat `data/overrides.json` |
+| `反対側に` | Hantai gawa ni | Hantai gawa ni | Benar; `側` tetap がわ karena didahului nomina |
+| `君の側に` | Kimi no soba ni | Kimi no soba ni | Benar; `側` sendiri sebelum `に`/`の` dibaca そば |
+
+`側` kini punya aturan konteks: bila berdiri sendiri sebagai token lalu diikuti
+`に` atau `の`, bacaannya そば; bila didahului nomina (反対側, 駅側) tetap がわ.
+Bentuk yang menyatu sebagai satu token (両側, 内側, 外側, 右側) tidak tersentuh.
 
 Kamus pengecualian hanya bisa menambal pola yang **tidak ambigu secara
-posisional**. `側` tidak ditambal karena `両側` (ryougawa), `内側` (uchigawa),
-dan `外側` (sotogawa) akan ikut rusak bila polanya diganti buta.
+posisional**. Untuk sisa ambiguitas seperti `明日` dan `本気`, penambalan tetap
+lewat `data/overrides.json` karena tidak ada aturan posisional yang lebih baik.
 
-**Arah perbaikan:** pencocokan pengecualian sadar-konteks (mis. hanya bila
-diikuti `に` atau `の`), bukan penggantian substring.
+### 2. Rendaku pada kata majemuk tidak diterapkan
 
-### 2. Vokal panjang hanya dikenali dari `ー`
+UniDic memecah sebagian kata majemuk menjadi dua token, dan aturan penempelan
+tidak mengubah konsonan awalnya. `雪景色` → `Yuki keshiki`, padahal dibaca
+*Yukigeshiki*. Hal yang sama berlaku untuk majemuk lain yang mengalami rendaku
+(例: `人々` aman karena satu token, tetapi `花火大会` tetap `Hanabi taikai`).
+
+**Arah perbaikan:** kamus majemuk atau daftar pengecualian untuk pola yang
+sering muncul di lirik. Belum dikerjakan karena menambah ukuran data.
+
+### 3. Ejaan Hepburn vs ejaan populer
+
+Mesin mengikuti Hepburn: `っち` → `tchi` (`ひとりぼっち` → `Hitoribotchi`).
+Ejaan populer `bocchi` tidak dihasilkan. Ini konsisten dengan tabel kana, bukan
+kesalahan baca.
+
+### 4. Vokal panjang hanya dikenali dari `ー`
 
 Bacaan UniDic berupa katakana, jadi vokal panjang muncul sebagai `ー` dan bisa
 ditangani. Permukaan yang seluruhnya kana dipakai apa adanya (supaya `いて`
@@ -39,24 +57,24 @@ butuh info morfologis yang tidak tersedia saat kita memakai permukaan mentah.
 **Dampak:** gaya `macron` dan `oo` tidak konsisten untuk kata yang ditulis
 seluruhnya dengan kana. Gaya `ou` (bawaan) tidak terpengaruh.
 
-### 3. Sokuon lintas token bergantung pada urutan token
+### 5. Sokuon lintas token bergantung pada urutan token
 
 `頑張っ` + `て` ditangani dengan meneruskan penanda sokuon ke token berikutnya.
 Bila analyzer memecah di tempat lain (mis. `頑` + `張って`), hasilnya bisa
 berbeda. Aturan ini bergantung pada perilaku UniDic 2.1.2, bukan jaminan.
 
-### 4. Angka dibaca satu per satu
+### 6. Angka dibaca satu per satu
 
 `123` → `Ichi ni san`, bukan `Hyaku nijuu san`. Untuk lirik ini biasanya benar
 (angka dinyanyikan digit per digit), tapi bukan pembacaan numerik umum.
 
-### 5. Kata serapan Inggris ditulis menurut pelafalan Jepang
+### 7. Kata serapan Inggris ditulis menurut pelafalan Jepang
 
 `サレンダー` → `Sarenda`, `エンドロール` → `Endorooru`. Kalau penulis lirik
 memaksudkan kata Inggris aslinya, itu harus masuk kamus pengecualian. Sudah
 dicontohkan untuk `サレンダー` dan `エンドロール`.
 
-### 6. Kanji tanpa bacaan diteruskan apa adanya
+### 8. Kanji tanpa bacaan diteruskan apa adanya
 
 Token `isUnknown` atau tanpa `details[6]`/`details[9]` dikembalikan sebagai
 kanji. Tidak ada tebakan. Ini disengaja: lebih baik terlihat belum selesai
@@ -64,16 +82,24 @@ daripada salah dengan yakin.
 
 ## Evaluasi
 
-### 7. Set pengembangan bukan bukti akurasi
+### 9. Set pengembangan bukan bukti akurasi
 
 `tests/golden/jepang.jsonl` dipakai untuk menyetel aturan. Angkanya 100% karena
-memang sudah disetel ke sana. Yang dilaporkan sebagai capaian adalah
-`tests/golden/terpisah.jsonl`, yang ditulis tanpa melihat keluaran mesin.
+memang sudah disetel ke sana. Yang dilaporkan sebagai capaian adalah dua set
+lain: `terpisah.jsonl` (ambang CI) dan `tahan.jsonl` (pengukuran bersih).
 
-Dengan 40 baris, satu baris salah = 2,5 poin. Resolusi statistiknya rendah.
+Dua catatan kejujuran:
+
+- `terpisah.jsonl` sempat memicu perbaikan: baris `側にいて` salah, lalu aturan
+  konteks `側` ditambahkan. Setelah itu baris tersebut tidak lagi independen.
+- `tahan.jsonl` ditulis setelah semua aturan ada dan tidak pernah dipakai
+  menyetel. Angkanya 96,0% baris · 99,1% kata (24/25) saat pertama diukur, dan
+  baris yang tersisa adalah rendaku majemuk (`雪景色`).
+
+Dengan 25–40 baris, satu baris salah = 2,5–4 poin. Resolusi statistiknya rendah.
 Angka ini indikator, bukan sertifikat.
 
-### 8. Akurasi kata memakai pencarian substring
+### 10. Akurasi kata memakai pencarian substring
 
 Kata acuan dihitung benar bila muncul utuh di hasil yang spasinya dibuang.
 Ukuran ini murah dan tidak menghukum perbedaan penempatan spasi, tapi bisa
@@ -81,7 +107,7 @@ memberi kredit pada hasil yang kebetulan mengandung potongan yang sama.
 
 ## Platform
 
-### 9. Yang sudah diuji dan yang belum
+### 11. Yang sudah diuji dan yang belum
 
 Sudah diuji lewat `npm run uji:browser` (Chrome headless, CDP): tempel LRC →
 unduh kamus 44 MB → ekstrak → simpan di OPFS → muat WASM → romanisasi, dan
@@ -90,14 +116,14 @@ kunjungan kedua membaca kamus dari OPFS tanpa unduh ulang.
 Belum diuji: Firefox, Safari, perangkat mobile, mode privat (OPFS bisa tidak
 tersedia), dan RAM kecil. Uji asap tidak menangkap masalah kinerja atau memori.
 
-### 10. Perkiraan memori 300–500 MB per tab
+### 12. Perkiraan memori 300–500 MB per tab
 
 Kamus terurai berukuran 190 MB; setelah dimuat ke WASM, kebutuhan memori
 diperkirakan 300–500 MB. **Belum diukur.** Uji asap hanya membuktikan prosesnya
 selesai, bukan bahwa angkanya kecil. Perangkat dengan RAM terbatas bisa gagal
 memuat.
 
-### 11. Kamus 44 MB harus diunduh sekali
+### 13. Kamus 44 MB harus diunduh sekali
 
 Tidak ada kamus mini. Unduhan pertama berat dan butuh konfirmasi eksplisit.
 Setelah tersimpan di OPFS, pemuatan berikutnya lokal.

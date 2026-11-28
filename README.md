@@ -93,9 +93,10 @@ Di sisi pengguna, unduhan pertama selalu lewat konfirmasi eksplisit
 Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md), batasan yang
 diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-Angka dipisah dua: set pengembangan (dipakai menyetel aturan) dan set terpisah
-(ditulis tanpa melihat keluaran mesin). Ambang CI memakai set terpisah. Tidak
-ada klaim 100%; yang ada angka terukur beserta cara mengukurnya.
+Angka dipisah tiga: set pengembangan (dipakai menyetel aturan), set terpisah
+(ditulis tanpa melihat keluaran mesin, dipakai ambang CI), dan set tahan
+(ditulis setelah aturan selesai, tidak pernah dipakai menyetel). Tidak ada klaim
+100%; yang ada angka terukur beserta cara mengukurnya.
 
 ## Privasi & hak cipta
 
