@@ -9,10 +9,13 @@ basis data lirik.
 
 ## Status
 
-**Tahap 1 — kerangka.** Yang sudah ada: token desain, tata letak tiga panel,
-komponen dasar, opsi gaya, perakit keluaran LRC, dan unit test untuk modul
-tersebut. Mesin romanisasi UniDic, pengunduh kamus, pencarian LRCLIB, dan
-pengunduh `.lrc`/`.zip` dipasang pada tahap berikutnya.
+**Tahap 2 — mesin romanisasi.** Yang sudah ada: token desain, tata letak tiga
+panel, komponen dasar, opsi gaya, perakit keluaran LRC, parser LRC, romanizer
+Jepang berbasis UniDic (WASM), kamus pengecualian, dan golden set dengan
+evaluasi akurasi.
+
+Belum ada: integrasi browser (Web Worker + OPFS), unduhan kamus di UI,
+pencarian LRCLIB, dan pengunduh `.lrc`/`.zip`. Itu Tahap 3 dan seterusnya.
 
 ## Kebutuhan
 
@@ -27,6 +30,10 @@ npm install
 npm run dev
 ```
 
+`npm run dev` otomatis menjalankan `scripts/siapkan-kamus.mjs` lebih dulu
+(hook `predev`), jadi kamus 44 MB diunduh sekali di awal. Bila sudah ada,
+langkah ini hanya memverifikasi SHA-256 dan selesai dalam hitungan detik.
+
 Buka alamat yang dicetak Vite (biasanya `http://localhost:5173`).
 
 ## Perintah
@@ -36,9 +43,11 @@ Buka alamat yang dicetak Vite (biasanya `http://localhost:5173`).
 | `npm run dev` | Server pengembangan dengan hot reload |
 | `npm run build` | Typecheck lalu build produksi ke `dist/` |
 | `npm run preview` | Sajikan hasil build seperti produksi |
+| `npm run kamus` | Unduh + verifikasi + ekstrak kamus UniDic |
+| `npm run evaluasi` | Ukur akurasi golden set, tulis `docs/AKURASI.md` |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run test` | Unit test (Vitest) |
+| `npm run test` | Unit test + evaluasi golden set (Vitest) |
 | `npm run format` | Cek format Prettier |
 | `npm run format:write` | Rapikan format otomatis |
 
@@ -62,9 +71,22 @@ npm run build
 ## Kamus UniDic
 
 Kamus UniDic berukuran **44 MB** (190 MB setelah diekstrak) dan **tidak
-disimpan di repo**. Berkas akan diunduh saat build oleh skrip ber-pin SHA-256
-ke `public/kamus/` (folder ini masuk `.gitignore`). Di sisi pengguna, unduhan
-pertama selalu lewat konfirmasi eksplisit, lalu disimpan di perangkat.
+disimpan di repo**. `scripts/siapkan-kamus.mjs` mengunduh berkas ber-pin
+SHA-256, menyimpannya ke `public/kamus/` agar disajikan same-origin, lalu
+mengekstraknya ke `.kamus/unidic/` untuk dipakai evaluasi di Node. Kedua folder
+masuk `.gitignore`.
+
+Di sisi pengguna, unduhan pertama selalu lewat konfirmasi eksplisit
+("Unduh kamus 44 MB?"), lalu disimpan di perangkat.
+
+## Akurasi
+
+Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md), batasan yang
+diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+Angka dipisah dua: set pengembangan (dipakai menyetel aturan) dan set terpisah
+(ditulis tanpa melihat keluaran mesin). Ambang CI memakai set terpisah. Tidak
+ada klaim 100%; yang ada angka terukur beserta cara mengukurnya.
 
 ## Privasi & hak cipta
 

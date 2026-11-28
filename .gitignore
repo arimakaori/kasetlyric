@@ -7,6 +7,7 @@ dist-ssr/
 
 # Kamus UniDic (44 MB, diunduh scripts/siapkan-kamus.mjs, TIDAK di-commit)
 public/kamus/
+.kamus/
 
 # Berkas lingkungan
 .env
