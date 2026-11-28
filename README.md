@@ -53,6 +53,7 @@ Buka alamat yang dicetak Vite (biasanya `http://localhost:5173`).
 | `npm run preview` | Sajikan hasil build seperti produksi |
 | `npm run kamus` | Unduh + verifikasi + ekstrak kamus UniDic |
 | `npm run evaluasi` | Ukur akurasi golden set, tulis `docs/AKURASI.md` |
+| `npm run uji:browser` | Uji asap di Chrome headless: tempel LRC, unduh kamus, romanisasi |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit test + evaluasi golden set (Vitest) |

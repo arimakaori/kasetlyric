@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "evaluasi": "vitest run tests/golden.test.ts",
+    "uji:browser": "node scripts/uji-browser.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
   },

@@ -1,0 +1,225 @@
+/**
+ * Uji asap browser sungguhan lewat Chrome DevTools Protocol.
+ *
+ * Bukan unit test. Skrip ini menyalakan Chrome/Edge headless, membuka situs
+ * dev, menempel LRC, menekan tombol unduh kamus, lalu memeriksa apakah baris
+ * benar-benar berubah menjadi romaji. Dipakai manual saat menutup tahap.
+ *
+ * Pemakaian:
+ *   node scripts/uji-browser.mjs
+ *   node scripts/uji-browser.mjs --chrome "C:\...\chrome.exe" --url http://localhost:5173/
+ */
+
+import { spawn } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const argumen = process.argv.slice(2);
+const ambil = (nama, cadangan) => {
+  const i = argumen.indexOf(nama);
+  return i >= 0 && argumen[i + 1] ? argumen[i + 1] : cadangan;
+};
+
+const PERAMBAN = ambil("--chrome", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
+const URL_SITUS = ambil("--url", "http://localhost:5173/");
+const PROFIL_TETAP = ambil("--profil", "");
+const PORT = 9222;
+
+const CONTOH_LRC = [
+  "[ti:Uji Asap]",
+  "[ar:KasetLyric]",
+  "[00:01.00]夜が明けるまで、ここにいて",
+  "[00:05.50]東京へ行こう",
+  "[00:09.00]YES YES, まだ終わらない",
+].join("\n");
+
+const tidur = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
+
+async function tungguPort() {
+  for (let i = 0; i < 100; i += 1) {
+    try {
+      const respons = await fetch(`http://127.0.0.1:${PORT}/json/version`);
+      if (respons.ok) return respons.json();
+    } catch {
+      // belum siap
+    }
+    await tidur(200);
+  }
+  throw new Error("DevTools tidak pernah siap.");
+}
+
+function hubungkan(wsUrl) {
+  const soket = new WebSocket(wsUrl);
+  const menunggu = new Map();
+  let nomor = 0;
+
+  const siap = new Promise((selesai, gagal) => {
+    soket.addEventListener("open", () => selesai());
+    soket.addEventListener("error", () => gagal(new Error("WebSocket CDP gagal.")));
+  });
+
+  soket.addEventListener("message", (peristiwa) => {
+    const pesan = JSON.parse(peristiwa.data);
+    const tunggu = menunggu.get(pesan.id);
+    if (!tunggu) return;
+    menunggu.delete(pesan.id);
+    if (pesan.error) tunggu.gagal(new Error(pesan.error.message));
+    else tunggu.selesai(pesan.result);
+  });
+
+  const kirim = (method, params = {}) =>
+    new Promise((selesai, gagal) => {
+      nomor += 1;
+      menunggu.set(nomor, { selesai, gagal });
+      soket.send(JSON.stringify({ id: nomor, method, params }));
+    });
+
+  return { siap, kirim, tutup: () => soket.close() };
+}
+
+async function evaluasi(sesi, ekspresi) {
+  const hasil = await sesi.kirim("Runtime.evaluate", {
+    expression: ekspresi,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (hasil.exceptionDetails) {
+    throw new Error(hasil.exceptionDetails.exception?.description ?? "Evaluasi gagal.");
+  }
+  return hasil.result.value;
+}
+
+async function tungguSampai(sesi, ekspresi, batasMs, label) {
+  const mulai = Date.now();
+  while (Date.now() - mulai < batasMs) {
+    if (await evaluasi(sesi, ekspresi)) return;
+    await tidur(500);
+  }
+  throw new Error(`Waktu habis menunggu: ${label}`);
+}
+
+async function main() {
+  const profil = PROFIL_TETAP || (await mkdtemp(join(tmpdir(), "kasetlyric-asap-")));
+
+  const proses = spawn(
+    PERAMBAN,
+    [
+      "--headless=new",
+      `--remote-debugging-port=${PORT}`,
+      `--user-data-dir=${profil}`,
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-extensions",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
+
+  let sesi;
+  try {
+    await tungguPort();
+
+    const target = await (
+      await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_SITUS)}`, {
+        method: "PUT",
+      })
+    ).json();
+
+    sesi = hubungkan(target.webSocketDebuggerUrl);
+    await sesi.siap;
+    await sesi.kirim("Runtime.enable");
+
+    await tungguSampai(sesi, "!!document.querySelector('#tempel-lrc')", 20_000, "textarea");
+
+    // Tempel LRC seperti pengguna: set nilai lalu picu event input.
+    await evaluasi(
+      sesi,
+      `(() => {
+        const area = document.querySelector('#tempel-lrc');
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(area, ${JSON.stringify(CONTOH_LRC)});
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(
+      sesi,
+      "document.body.innerText.includes('夜が明けるまで')",
+      10_000,
+      "baris pratinjau",
+    );
+    process.stdout.write("pratinjau: baris LRC terbaca\n");
+
+    // Unduh kamus (44 MB dari dev server lokal), kecuali sudah tersimpan di OPFS.
+    const perluUnduh = await evaluasi(
+      sesi,
+      `(() => {
+        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unduh kamus');
+        if (!tombol) return false;
+        tombol.click();
+        return true;
+      })()`,
+    );
+    process.stdout.write(
+      perluUnduh ? "kamus: unduhan dimulai\n" : "kamus: sudah tersimpan, tanpa unduh\n",
+    );
+
+    await tungguSampai(
+      sesi,
+      "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Romanisasi' && !b.disabled)",
+      300_000,
+      "kamus siap",
+    );
+    process.stdout.write("kamus: siap\n");
+
+    await evaluasi(
+      sesi,
+      `(() => {
+        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Romanisasi');
+        tombol.click();
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(
+      sesi,
+      "document.body.innerText.includes('Yoru ga akeru made')",
+      120_000,
+      "hasil romaji",
+    );
+
+    const ringkas = await evaluasi(
+      sesi,
+      `(() => {
+        const teks = document.body.innerText;
+        return {
+          yoru: teks.includes('Yoru ga akeru made'),
+          toukyou: teks.includes('Toukyou e ikou'),
+          latin: teks.includes('YES YES'),
+          tombolUnduh: !![...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unduh .lrc'),
+        };
+      })()`,
+    );
+
+    process.stdout.write(`\nhasil: ${JSON.stringify(ringkas)}\n`);
+
+    const gagal = Object.entries(ringkas).filter(([, nilai]) => !nilai);
+    if (gagal.length > 0) {
+      throw new Error(`Pemeriksaan gagal: ${gagal.map(([k]) => k).join(", ")}`);
+    }
+
+    process.stdout.write("\nLULUS: browser sungguhan menghasilkan romaji.\n");
+  } finally {
+    sesi?.tutup();
+    proses.kill();
+    await tidur(500);
+    if (!PROFIL_TETAP) await rm(profil, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+main().catch((galat) => {
+  process.stderr.write(`\nGAGAL: ${galat.message}\n`);
+  process.exitCode = 1;
+});
