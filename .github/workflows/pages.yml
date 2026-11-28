@@ -1,0 +1,64 @@
+name: Deploy ke GitHub Pages
+
+# Deploy hanya berjalan saat main berubah, atau dipicu manual dari tab Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Satu deploy pada satu waktu; jangan batalkan yang sedang berjalan di tengah
+# unggahan 44 MB.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      # Kamus diunduh dari rilis Lindera dan diverifikasi SHA-256 oleh skrip ini.
+      # Tidak pernah masuk repo; hanya masuk artefak build.
+      - name: Siapkan kamus UniDic
+        run: npm run kamus
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Uji
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE: /kasetlyric/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
