@@ -9,12 +9,15 @@ basis data lirik.
 
 ## Status
 
-**Tahap 4 — lengkap secara fungsi.** Yang sudah jalan: cari lagu lewat LRCLIB,
-unggah/tempel `.lrc`, parser LRC, unduhan kamus UniDic dengan konfirmasi dan
-progres, romanisasi di Web Worker, pratinjau yang bisa disunting per baris,
+**Tahap 5 — terpasang.** Situs berjalan di
+<https://arimakaori.github.io/kasetlyric/>. Yang sudah jalan: cari lagu lewat
+LRCLIB, unggah/tempel `.lrc`, parser LRC, unduhan kamus UniDic dengan konfirmasi
+dan progres, romanisasi di Web Worker, pratinjau yang bisa disunting per baris,
 unduh `.lrc` tiga mode, dan batch `.zip` untuk banyak berkas sekaligus.
 
-Belum ada: deploy. Situs belum dipublikasikan ke mana pun.
+Deploy otomatis dari `main` lewat GitHub Actions (`.github/workflows/pages.yml`):
+lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
+44 MB diunduh dan diverifikasi SHA-256 saat build, tidak pernah masuk repo.
 
 ## Arsitektur singkat
 
