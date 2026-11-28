@@ -126,6 +126,11 @@ textarea {
   padding: 0;
 }
 
+/* Panel tanpa padding tetap perlu judul yang sejajar dengan panel lain. */
+.panel-tanpa-pad > .seksi-judul {
+  padding: var(--s-4) var(--s-4) 0;
+}
+
 .bracketed {
   position: relative;
 }
@@ -521,6 +526,33 @@ textarea.k-input {
 .kolom-kiri {
   position: sticky;
   top: var(--s-4);
+  /* Kolom ini lebih tinggi dari layar begitu panel opsi dan kamus ikut terbuka.
+     Tanpa batas tinggi, bagian bawahnya tidak pernah bisa dijangkau selama
+     pratinjau masih panjang. */
+  max-height: calc(100vh - var(--s-4) * 2);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Scrollbar tipis dan selalu terlihat, supaya jelas kolom ini bisa digulir. */
+.kolom-kiri::-webkit-scrollbar {
+  width: 8px;
+}
+
+.kolom-kiri::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kolom-kiri::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.kolom-kiri:hover::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  background-clip: padding-box;
 }
 
 @media (max-width: 1023px) {
@@ -534,6 +566,8 @@ textarea.k-input {
 
   .kolom-kiri {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -667,6 +701,62 @@ textarea.k-input {
 
 .gaya-kontrol {
   min-height: 38px;
+}
+
+/* Contoh nyata di bawah tiap pilihan: yang aktif ditebalkan. */
+.gaya-contoh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.gaya-contoh strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gaya-contoh .redup {
+  opacity: 0.7;
+}
+
+.gaya-contoh-pilihan {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.gaya-contoh-label {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.gaya-contoh-butir {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+/* Titik pemisah menempel pada butir berikutnya, jadi tidak menggantung. */
+.gaya-contoh-butir + .gaya-contoh-butir::before {
+  content: "·";
+  margin-right: 2px;
+  opacity: 0.6;
+}
+
+.gaya-contoh-sumber {
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+.gaya-catatan {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
 }
 
 .gaya-grup {

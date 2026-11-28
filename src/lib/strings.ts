@@ -63,6 +63,21 @@ export const TEKS = {
     sistem: "Sistem",
   },
 
+  gaya: {
+    sistem: "Sistem",
+    sistemCatatan:
+      "Hepburn modifikasi menulis ン sebagai n. Hepburn tradisional memakai m sebelum b, m, dan p.",
+    vokalPanjang: "Vokal panjang",
+    vokalPanjangCatatan:
+      "Hanya berlaku pada ー dari bacaan kamus. Kata yang ditulis penuh dengan kana tetap apa adanya.",
+    partikel: "Partikel",
+    partikelCatatan: "Bentuk baca dipakai untuk lirik; bentuk tulis mengikuti huruf aslinya.",
+    spasiKata: "Spasi per kata",
+    kapitalAwal: "Kapital di awal baris",
+    modifikasi: "modifikasi",
+    tradisional: "tradisional",
+  },
+
   status: {
     siap: "Siap",
     lewat: "Lewat",

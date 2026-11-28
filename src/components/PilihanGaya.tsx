@@ -6,11 +6,88 @@ import type {
   SistemRomaji,
   VokalPanjang,
 } from "../lib/opsiGaya";
+import { kanaKeRomaji } from "../lib/romaji/kana";
+import { TEKS } from "../lib/strings";
 
 interface PilihanGayaProps {
   opsi: OpsiGaya;
   onUbah: (opsi: OpsiGaya) => void;
   nonaktif?: boolean;
+}
+
+/** Satu pilihan dalam baris contoh; yang sedang aktif ditebalkan. */
+function OpsiContoh({ aktif, romaji, label }: { aktif: boolean; romaji: string; label: string }) {
+  return (
+    <span className="gaya-contoh-pilihan">
+      {aktif ? <strong>{romaji}</strong> : <span className="redup">{romaji}</span>}
+      <span className="gaya-contoh-label">({label})</span>
+    </span>
+  );
+}
+
+/** Contoh nyata untuk tiap sistem, dihitung dengan mesin yang sama. */
+function ContohSistem({ opsi }: { opsi: OpsiGaya }) {
+  const modifikasi = kanaKeRomaji("シンブン", { ...opsi, sistem: "hepburn-modifikasi" });
+  const tradisional = kanaKeRomaji("シンブン", { ...opsi, sistem: "hepburn-tradisional" });
+
+  return (
+    <span className="gaya-contoh">
+      <span className="gaya-contoh-sumber">しんぶん →</span>
+      <span className="gaya-contoh-butir">
+        <OpsiContoh
+          aktif={opsi.sistem === "hepburn-modifikasi"}
+          romaji={modifikasi}
+          label={TEKS.gaya.modifikasi}
+        />
+      </span>
+      <span className="gaya-contoh-butir">
+        <OpsiContoh
+          aktif={opsi.sistem === "hepburn-tradisional"}
+          romaji={tradisional}
+          label={TEKS.gaya.tradisional}
+        />
+      </span>
+    </span>
+  );
+}
+
+function ContohVokal({ opsi }: { opsi: OpsiGaya }) {
+  const pilihan: { nilai: VokalPanjang; label: string }[] = [
+    { nilai: "ou", label: "ou" },
+    { nilai: "oo", label: "oo" },
+    { nilai: "macron", label: "ō" },
+  ];
+
+  return (
+    <span className="gaya-contoh">
+      <span className="gaya-contoh-sumber">コーヒー →</span>
+      {pilihan.map((p) => (
+        <span key={p.nilai} className="gaya-contoh-butir">
+          <OpsiContoh
+            aktif={opsi.vokalPanjang === p.nilai}
+            romaji={kanaKeRomaji("コーヒー", { ...opsi, vokalPanjang: p.nilai })}
+            label={p.label}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function ContohPartikel({ opsi }: { opsi: OpsiGaya }) {
+  const konnichi = opsi.partikelWa === "wa" ? "konnichiwa" : "konnichiha";
+  const mizu = opsi.partikelO === "o" ? "mizu o" : "mizu wo";
+  const gakkou = opsi.partikelE === "e" ? "gakkou e" : "gakkou he";
+
+  return (
+    <span className="gaya-contoh">
+      <span>こんにちは → {konnichi}</span>
+      <span aria-hidden="true">·</span>
+      <span>水を → {mizu}</span>
+      <span aria-hidden="true">·</span>
+      <span>学校へ → {gakkou}</span>
+    </span>
+  );
 }
 
 export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps) {
@@ -23,7 +100,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
       <legend className="label">Opsi gaya</legend>
 
       <label className="gaya-baris">
-        <span className="gaya-label">Sistem</span>
+        <span className="gaya-label">{TEKS.gaya.sistem}</span>
         <select
           className="k-input gaya-kontrol"
           value={opsi.sistem}
@@ -32,10 +109,12 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           <option value="hepburn-modifikasi">Hepburn modifikasi</option>
           <option value="hepburn-tradisional">Hepburn tradisional</option>
         </select>
+        <ContohSistem opsi={opsi} />
+        <span className="gaya-catatan">{TEKS.gaya.sistemCatatan}</span>
       </label>
 
       <label className="gaya-baris">
-        <span className="gaya-label">Vokal panjang</span>
+        <span className="gaya-label">{TEKS.gaya.vokalPanjang}</span>
         <select
           className="k-input gaya-kontrol"
           value={opsi.vokalPanjang}
@@ -45,10 +124,12 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           <option value="oo">oo</option>
           <option value="macron">ō</option>
         </select>
+        <ContohVokal opsi={opsi} />
+        <span className="gaya-catatan">{TEKS.gaya.vokalPanjangCatatan}</span>
       </label>
 
       <div className="gaya-grup">
-        <span className="gaya-label">Partikel</span>
+        <span className="gaya-label">{TEKS.gaya.partikel}</span>
         <div className="gaya-partikel">
           <label className="gaya-pasangan">
             <span>は</span>
@@ -84,6 +165,8 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
             </select>
           </label>
         </div>
+        <ContohPartikel opsi={opsi} />
+        <span className="gaya-catatan">{TEKS.gaya.partikelCatatan}</span>
       </div>
 
       <label className="gaya-centang">
@@ -92,7 +175,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           checked={opsi.spasiKata}
           onChange={(e) => ubah("spasiKata", e.target.checked)}
         />
-        <span>Spasi per kata</span>
+        <span>{TEKS.gaya.spasiKata}</span>
       </label>
 
       <label className="gaya-centang">
@@ -101,7 +184,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           checked={opsi.kapitalAwal}
           onChange={(e) => ubah("kapitalAwal", e.target.checked)}
         />
-        <span>Kapital di awal baris</span>
+        <span>{TEKS.gaya.kapitalAwal}</span>
       </label>
     </fieldset>
   );

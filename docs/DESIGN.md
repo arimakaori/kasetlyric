@@ -113,6 +113,9 @@ Dua panel seperti Kaset, dengan kepala bernomor:
 ```
 
 - Desktop ≥ 1024px: tiga kolom (kiri 340px, tengah fleksibel, kanan 240px).
+  Kolom kiri menempel saat halaman digulir, tetapi dibatasi setinggi layar dan
+  bisa digulir sendiri — tanpa itu panel opsi dan kamus di bawahnya tidak
+  pernah terjangkau selama pratinjau masih panjang.
 - 720–1023px: dua kolom; panel unduh pindah ke bawah pratinjau.
 - < 720px: satu kolom bertumpuk; panel kiri jadi bagian yang bisa dilipat,
   aksi utama menempel di bawah (sticky).
@@ -162,6 +165,16 @@ status kamus (`KAMUS: SIAP` / `KAMUS: 62%`), tombol tema.
 
 - Tinggi 44px, border 1px `--line-strong` dengan tepi kiri 3px.
 - Fokus: tepi kiri jadi `--accent` + `box-shadow: inset 0 -2px 0 var(--accent)`.
+
+**Contoh opsi gaya**
+
+- Tiap pilihan (sistem, vokal panjang, partikel) menampilkan contoh dari mesin
+  yang sama, bukan teks statis: `しんぶん → shinbun (modifikasi) · shimbun
+  (tradisional)`.
+- Pilihan aktif ditebalkan, yang lain diredupkan. Contoh berubah begitu pilihan
+  diganti, tanpa tombol terapkan.
+- Tujuannya menjawab "apa dampaknya" tanpa harus mencoba lalu membandingkan
+  hasil sendiri.
 
 **Baris lirik** (pratinjau)
 
