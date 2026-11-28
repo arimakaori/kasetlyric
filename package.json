@@ -6,12 +6,16 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "kamus": "node scripts/siapkan-kamus.mjs",
+    "predev": "node scripts/siapkan-kamus.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/siapkan-kamus.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "evaluasi": "vitest run tests/golden.test.ts",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
   },
@@ -19,6 +23,7 @@
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
+    "lindera-wasm": "7.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
