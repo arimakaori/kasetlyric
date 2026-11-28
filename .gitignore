@@ -1,0 +1,25 @@
+# Dependensi
+node_modules/
+
+# Hasil build
+dist/
+dist-ssr/
+
+# Kamus UniDic (44 MB, diunduh scripts/siapkan-kamus.mjs, TIDAK di-commit)
+public/kamus/
+
+# Berkas lingkungan
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Log
+*.log
+npm-debug.log*
