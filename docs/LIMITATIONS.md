@@ -81,16 +81,21 @@ memberi kredit pada hasil yang kebetulan mengandung potongan yang sama.
 
 ## Platform
 
-### 9. Integrasi browser belum diuji
+### 9. Yang sudah diuji dan yang belum
 
-Analisis di Node sudah terbukti (WASM + kamus dari `.kamus/unidic/`). Integrasi
-Vite + Web Worker + OPFS baru dikerjakan pada Tahap 3.
+Sudah diuji lewat `npm run uji:browser` (Chrome headless, CDP): tempel LRC →
+unduh kamus 44 MB → ekstrak → simpan di OPFS → muat WASM → romanisasi, dan
+kunjungan kedua membaca kamus dari OPFS tanpa unduh ulang.
+
+Belum diuji: Firefox, Safari, perangkat mobile, mode privat (OPFS bisa tidak
+tersedia), dan RAM kecil. Uji asap tidak menangkap masalah kinerja atau memori.
 
 ### 10. Perkiraan memori 300–500 MB per tab
 
 Kamus terurai berukuran 190 MB; setelah dimuat ke WASM, kebutuhan memori
-diperkirakan 300–500 MB. Belum diukur di perangkat nyata. Perangkat dengan RAM
-kecil bisa gagal memuat.
+diperkirakan 300–500 MB. **Belum diukur.** Uji asap hanya membuktikan prosesnya
+selesai, bukan bahwa angkanya kecil. Perangkat dengan RAM terbatas bisa gagal
+memuat.
 
 ### 11. Kamus 44 MB harus diunduh sekali
 
