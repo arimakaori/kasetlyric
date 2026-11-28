@@ -49,6 +49,7 @@ export const TEKS = {
     mengunduh: "Mengunduh",
     mengekstrak: "Mengekstrak",
     menyimpan: "Menyimpan",
+    memuat: "Memuat kamus",
     siap: "Siap",
     gagal: "Kamus gagal dimuat. Periksa koneksi lalu coba lagi.",
     coba: "Coba lagi",

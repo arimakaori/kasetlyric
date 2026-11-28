@@ -1,9 +1,9 @@
 import { TEKS } from "../lib/strings";
 import { formatPersen, formatUkuran } from "../lib/format";
+import type { FaseKamus } from "../lib/kamus/fase";
 import { Tombol } from "./Tombol";
 
-export type FaseKamus =
-  "belum" | "konfirmasi" | "mengunduh" | "mengekstrak" | "menyimpan" | "siap" | "gagal";
+export type { FaseKamus };
 
 interface StatusKamusProps {
   fase: FaseKamus;
@@ -20,6 +20,7 @@ const LABEL_FASE: Record<FaseKamus, string> = {
   mengunduh: TEKS.kamus.mengunduh,
   mengekstrak: TEKS.kamus.mengekstrak,
   menyimpan: TEKS.kamus.menyimpan,
+  memuat: TEKS.kamus.memuat,
   siap: TEKS.kamus.siap,
   gagal: "Gagal",
 };
@@ -29,7 +30,7 @@ const SEGMEN = 20;
 export function StatusKamus({
   fase,
   terunduh = 0,
-  total = 44_210_000,
+  total = 46_359_996,
   onUnduh,
   onNanti,
   onCobaLagi,
@@ -44,7 +45,7 @@ export function StatusKamus({
         <span className="lencana lencana-kamus">{LABEL_FASE[fase]}</span>
       </div>
 
-      {fase === "konfirmasi" ? (
+      {fase === "belum" || fase === "konfirmasi" ? (
         <>
           <p className="kamus-teks">{TEKS.kamus.konfirmasi}</p>
           <div className="kamus-aksi">
@@ -79,7 +80,7 @@ export function StatusKamus({
         </>
       ) : null}
 
-      {fase === "mengekstrak" || fase === "menyimpan" ? (
+      {fase === "mengekstrak" || fase === "menyimpan" || fase === "memuat" ? (
         <p className="kamus-teks mono">{LABEL_FASE[fase]}…</p>
       ) : null}
 

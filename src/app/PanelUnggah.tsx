@@ -12,6 +12,7 @@ interface PanelUnggahProps {
   onUbahOpsi: (opsi: OpsiGaya) => void;
   faseKamus: FaseKamus;
   terunduh: number;
+  total: number;
   onUnduhKamus: () => void;
   onNantiKamus: () => void;
   onCobaLagiKamus: () => void;
@@ -26,6 +27,7 @@ export function PanelUnggah({
   onUbahOpsi,
   faseKamus,
   terunduh,
+  total,
   onUnduhKamus,
   onNantiKamus,
   onCobaLagiKamus,
@@ -109,6 +111,7 @@ export function PanelUnggah({
         <StatusKamus
           fase={faseKamus}
           terunduh={terunduh}
+          total={total}
           onUnduh={onUnduhKamus}
           onNanti={onNantiKamus}
           onCobaLagi={onCobaLagiKamus}

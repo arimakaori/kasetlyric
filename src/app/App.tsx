@@ -3,46 +3,48 @@ import { KepalaSitus } from "./KepalaSitus";
 import { PanelUnggah } from "./PanelUnggah";
 import { PanelPratinjau } from "./PanelPratinjau";
 import { PanelUnduh } from "./PanelUnduh";
+import { useRomanisasi } from "./useRomanisasi";
+import { parseLrc } from "../lib/lrc/parse";
+import { rakitLrc } from "../lib/keluaran";
+import type { ModeKeluaran } from "../lib/keluaran";
 import { bacaOpsi, simpanOpsi } from "../lib/opsiGaya";
 import type { OpsiGaya } from "../lib/opsiGaya";
 import { bacaTema, simpanTema, terapkanTema } from "../lib/tema";
 import type { Tema } from "../lib/tema";
-import type { ModeKeluaran } from "../lib/keluaran";
-import type { BarisLirik } from "../lib/tipe";
-import type { FaseKamus } from "../components/StatusKamus";
+import type { DokumenLrc } from "../lib/tipe";
 
-const POLA_WAKTU = /^\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/;
+const DOKUMEN_KOSONG: DokumenLrc = { metadata: [], baris: [] };
 
-/**
- * Potong baris teks menjadi baris pratinjau. Parser LRC lengkap (tag metadata,
- * offset, multi-timestamp) dipasang di Tahap 2; ini hanya untuk kerangka UI.
- */
-function pratinjauDariTeks(teks: string): BarisLirik[] {
-  return teks
-    .split(/\r?\n/)
-    .map((baris) => baris.trim())
-    .filter((baris) => baris.length > 0 && !/^\[[a-z]+:/i.test(baris))
-    .map((baris) => {
-      const cocok = POLA_WAKTU.exec(baris);
-      const isi = cocok ? baris.slice(cocok[0].length) : baris;
-      const waktu = cocok
-        ? `${cocok[1].padStart(2, "0")}:${cocok[2]}${cocok[3] ? `.${cocok[3]}` : ""}`
-        : null;
+function namaBerkas(dokumen: DokumenLrc): string {
+  const cari = (kunci: string) =>
+    dokumen.metadata.find(([k]) => k.toLowerCase() === kunci)?.[1]?.trim() ?? "";
 
-      return { waktu, asli: isi, romaji: isi, status: "menunggu" as const };
-    });
+  const judul = cari("ti");
+  const artis = cari("ar");
+  const dasar = [artis, judul].filter((x) => x.length > 0).join(" - ");
+
+  return `${dasar.length > 0 ? dasar : "kasetlyric"}.lrc`.replace(/[\\/:*?"<>|]/g, "_");
+}
+
+function unduhTeks(nama: string, isi: string): void {
+  const blob = new Blob([isi], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const tautan = document.createElement("a");
+  tautan.href = url;
+  tautan.download = nama;
+  tautan.click();
+  URL.revokeObjectURL(url);
 }
 
 export function App() {
   const [opsi, setOpsi] = useState<OpsiGaya>(() => bacaOpsi());
   const [tema, setTema] = useState<Tema>(() => bacaTema());
-  const [faseKamus, setFaseKamus] = useState<FaseKamus>("konfirmasi");
-  const [terunduh, setTerunduh] = useState(0);
-  const [baris, setBaris] = useState<BarisLirik[]>([]);
+  const [dokumen, setDokumen] = useState<DokumenLrc>(DOKUMEN_KOSONG);
   const [aktif, setAktif] = useState<number | null>(null);
   const [mode, setMode] = useState<ModeKeluaran>("romaji");
-  const [catatanKamus, setCatatanKamus] = useState<string | null>(null);
-  const [catatanRomanisasi, setCatatanRomanisasi] = useState<string | null>(null);
+  const [catatan, setCatatan] = useState<string | null>(null);
+
+  const { fase, terunduh, total, galat, sibuk, unduh, cobaLagi, romanisasi } = useRomanisasi();
 
   useEffect(() => {
     terapkanTema(tema);
@@ -70,61 +72,97 @@ export function App() {
     terapkanTema(berikut);
   }, [tema]);
 
-  const tanganiBerkas = useCallback(async (berkas: File) => {
-    const teks = await berkas.text();
-    setBaris(pratinjauDariTeks(teks));
-    setAktif(0);
-    setCatatanRomanisasi(null);
+  const muatDokumen = useCallback((teks: string) => {
+    const hasil = parseLrc(teks);
+    setDokumen(hasil);
+    setAktif(hasil.baris.length > 0 ? 0 : null);
+    setCatatan(null);
   }, []);
 
-  const tanganiTempel = useCallback((teks: string) => {
-    setBaris(pratinjauDariTeks(teks));
-    setAktif(0);
-  }, []);
+  const tanganiBerkas = useCallback(
+    async (berkas: File) => {
+      muatDokumen(await berkas.text());
+    },
+    [muatDokumen],
+  );
 
   const ubahBaris = useCallback((indeks: number, romaji: string) => {
-    setBaris((lama) =>
-      lama.map((b, i) => (i === indeks ? { ...b, romaji, status: "diedit" as const } : b)),
-    );
+    setDokumen((lama) => ({
+      ...lama,
+      baris: lama.baris.map((b, i) =>
+        i === indeks ? { ...b, romaji, status: "diedit" as const } : b,
+      ),
+    }));
   }, []);
 
-  const bisaRomanisasi = faseKamus === "siap" && baris.length > 0;
-  const bisaUnduh = baris.length > 0 && baris.some((b) => b.status !== "menunggu");
+  const jalankanRomanisasi = useCallback(async () => {
+    const target = dokumen.baris
+      .map((baris, indeks) => ({ baris, indeks }))
+      .filter(({ baris }) => baris.asli.trim().length > 0);
 
-  const pesanKamus = useMemo(() => {
-    if (faseKamus === "siap") return null;
-    return "Pengunduh kamus 44 MB dipasang pada Tahap 2.";
-  }, [faseKamus]);
+    if (target.length === 0) {
+      setCatatan("Tidak ada baris teks untuk diromanisasi.");
+      return;
+    }
+
+    setCatatan(null);
+
+    try {
+      const hasil = await romanisasi(
+        target.map(({ baris }) => baris.asli),
+        opsi,
+      );
+
+      setDokumen((lama) => {
+        const baris = [...lama.baris];
+        target.forEach(({ indeks, baris: asal }, urutan) => {
+          const romaji = hasil[urutan] ?? "";
+          baris[indeks] = {
+            ...asal,
+            romaji,
+            status: romaji.trim().length > 0 ? "siap" : "lewat",
+          };
+        });
+        return { ...lama, baris };
+      });
+    } catch (galat: unknown) {
+      setCatatan(galat instanceof Error ? galat.message : String(galat));
+    }
+  }, [dokumen, opsi, romanisasi]);
+
+  const adaHasil = useMemo(
+    () => dokumen.baris.some((b) => b.romaji.trim().length > 0),
+    [dokumen.baris],
+  );
+
+  const bisaRomanisasi = fase === "siap" && dokumen.baris.length > 0 && !sibuk;
 
   return (
     <>
-      <KepalaSitus tema={tema} faseKamus={faseKamus} onPutarTema={putarTema} />
+      <KepalaSitus tema={tema} faseKamus={fase} onPutarTema={putarTema} />
 
       <main className="tata-letak">
         <PanelUnggah
           opsi={opsi}
           onUbahOpsi={ubahOpsi}
-          faseKamus={faseKamus}
+          faseKamus={fase}
           terunduh={terunduh}
-          onUnduhKamus={() => {
-            setCatatanKamus(pesanKamus);
-            setTerunduh(0);
-          }}
-          onNantiKamus={() => setCatatanKamus("Romanisasi menunggu kamus diunduh.")}
-          onCobaLagiKamus={() => {
-            setFaseKamus("konfirmasi");
-            setCatatanKamus(null);
-          }}
+          total={total}
+          onUnduhKamus={unduh}
+          onNantiKamus={() => setCatatan("Romanisasi menunggu kamus diunduh.")}
+          onCobaLagiKamus={cobaLagi}
           onBerkas={(berkas) => {
             void tanganiBerkas(berkas);
           }}
-          onTempel={tanganiTempel}
-          onRomanisasi={() => setCatatanRomanisasi("Mesin romanisasi dipasang pada Tahap 2.")}
+          onTempel={muatDokumen}
+          onRomanisasi={() => {
+            void jalankanRomanisasi();
+          }}
           bisaRomanisasi={bisaRomanisasi}
         />
 
         <PanelPratinjau
-          baris={baris}
+          baris={dokumen.baris}
           aktif={aktif}
           onUbahBaris={ubahBaris}
           onPilihBaris={setAktif}
@@ -137,9 +175,9 @@ export function App() {
         <PanelUnduh
           mode={mode}
           onUbahMode={setMode}
-          bisaUnduh={bisaUnduh}
-          onUnduhLrc={() => setCatatanRomanisasi("Pengunduh .lrc dipasang pada Tahap 3.")}
-          onUnduhZip={() => setCatatanRomanisasi("Batch .zip dipasang pada Tahap 3.")}
+          bisaUnduh={adaHasil}
+          onUnduhLrc={() => unduhTeks(namaBerkas(dokumen), rakitLrc(dokumen, mode))}
+          onUnduhZip={() => setCatatan("Batch .zip dipasang pada tahap berikutnya.")}
         />
       </main>
 
@@ -150,14 +188,14 @@ export function App() {
         </span>
       </footer>
 
-      {catatanKamus ? (
-        <p className="catatan-global" role="status">
-          {catatanKamus}
+      {galat ? (
+        <p className="catatan-global" role="alert">
+          {galat}
         </p>
       ) : null}
-      {catatanRomanisasi ? (
+      {catatan ? (
         <p className="catatan-global" role="status">
-          {catatanRomanisasi}
+          {catatan}
         </p>
       ) : null}
     </>

@@ -15,6 +15,7 @@ const LABEL_KAMUS: Record<FaseKamus, string> = {
   mengunduh: "KAMUS: UNDUH",
   mengekstrak: "KAMUS: EKSTRAK",
   menyimpan: "KAMUS: SIMPAN",
+  memuat: "KAMUS: MUAT",
   siap: "KAMUS: SIAP",
   gagal: "KAMUS: GAGAL",
 };

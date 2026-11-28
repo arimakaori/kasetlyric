@@ -9,13 +9,21 @@ basis data lirik.
 
 ## Status
 
-**Tahap 2 — mesin romanisasi.** Yang sudah ada: token desain, tata letak tiga
-panel, komponen dasar, opsi gaya, perakit keluaran LRC, parser LRC, romanizer
-Jepang berbasis UniDic (WASM), kamus pengecualian, dan golden set dengan
-evaluasi akurasi.
+**Tahap 3 — mesin menyala di browser.** Yang sudah jalan: unggah/tempel `.lrc`,
+parser LRC, unduhan kamus UniDic dengan konfirmasi dan progres, romanisasi di
+Web Worker (UI tidak membeku), pratinjau yang bisa disunting per baris, dan
+unduh `.lrc` dalam tiga mode keluaran.
 
-Belum ada: integrasi browser (Web Worker + OPFS), unduhan kamus di UI,
-pencarian LRCLIB, dan pengunduh `.lrc`/`.zip`. Itu Tahap 3 dan seterusnya.
+Belum ada: pencarian LRCLIB dan unduh batch `.zip`. Itu tahap berikutnya.
+
+## Arsitektur singkat
+
+- **Worker** (`src/worker/romanisasi.worker.ts`) memegang WASM dan tokenizer.
+  UI tidak pernah menyentuh analyzer secara langsung.
+- **Kamus** diunduh sekali, diekstrak, lalu disimpan di OPFS lewat
+  `lindera-wasm/opfs`. Kunjungan berikutnya tidak mengunduh lagi.
+- **Lirik** hanya ada di memori tab. Tidak ada backend, tidak ada penyimpanan
+  lirik di mana pun.
 
 ## Kebutuhan
 
