@@ -87,3 +87,12 @@ Arah visual (token, tipografi, pola panel dan baris lirik) diadaptasi dari
 dokumen desain proyek Kaset-E yang berlisensi MIT, ditulis ulang untuk
 KasetLyric. KasetLyric bukan produk resmi Kaset dan tidak berafiliasi dengan
 pemiliknya.
+
+---------------------------------------------------------------------------
+5. Ikon
+---------------------------------------------------------------------------
+
+Ikon Kaset dipakai dengan izin pemilik proyek Kaset. Berkas asli diambil dari
+<https://kaset.cheloarchive.my.id/kaset-icon.png> (256×256) dan diperkecil
+menjadi 32, 180, 192, dan 512 px di `public/ikon/`. Ikon tidak tercakup lisensi
+MIT kode KasetLyric; haknya tetap milik pemiliknya.

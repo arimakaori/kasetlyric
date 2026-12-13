@@ -127,3 +127,20 @@ memuat.
 
 Tidak ada kamus mini. Unduhan pertama berat dan butuh konfirmasi eksplisit.
 Setelah tersimpan di OPFS, pemuatan berikutnya lokal.
+
+### 14. Nama unduhan tidak selalu terbaca benar
+
+Nama berkas dibentuk dari `[ti:]` dan `[ar:]`, lalu diromankan dengan mesin yang
+sama. Konsekuensinya:
+
+- Nama artis Latin tetap apa adanya, tapi nama Jepang bisa salah baca dengan cara
+  yang sama seperti lirik (lihat butir 1). `東京` → `Toukyou` bergantung pada
+  apakah kamus mengenalinya sebagai satu token.
+- Bila romanisasi metadata gagal atau menghasilkan string kosong, teks asli yang
+  sudah dibersihkan dipakai. Berkas tetap terunduh, hanya namanya bukan romaji.
+- Karakter `\ / : * ? " < > |`, titik dan spasi di ujung, serta nama perangkat
+  Windows (`CON`, `NUL`, `COM1`…) dibuang atau diberi awalan. Nama dipotong
+  80 huruf untuk judul dan 60 untuk artis.
+- Tanpa metadata, nama jatuh ke `kasetlyric.lrc` (atau nama berkas asli untuk
+  unduhan batch).
+- Nama tidak dipakai untuk menebak lagu; isi LRC tetap sumber kebenaran.

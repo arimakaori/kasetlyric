@@ -19,6 +19,19 @@ Deploy otomatis dari `main` lewat GitHub Actions (`.github/workflows/pages.yml`)
 lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
 44 MB diunduh dan diverifikasi SHA-256 saat build, tidak pernah masuk repo.
 
+## Antarmuka
+
+- **Bahasa**: English dan Indonesia. Pilihan disimpan di
+  `localStorage` (`kasetlyric:bahasa`); tanpa pilihan tersimpan,
+  `navigator.languages` dipakai — tag `id*` jadi Indonesia, selain itu English.
+  Semua teks berasal dari `src/lib/i18n/`, tidak ada string UI di komponen.
+- **Tema**: `SISTEM | GELAP | TERANG`, bawaan mengikuti sistem, disimpan di
+  `kasetlyric:tema`. Palet dan skala huruf mengikuti `theme.rs` aplikasi Kaset;
+  kuning tidak pernah dipakai sebagai warna teks di tema terang.
+- **Grid latar** bisa dimatikan dari header (`kasetlyric:grid`).
+- **Nama unduhan**: `Judul - Artis.lrc`, judul dan artis diromankan lebih dulu.
+  Bila romanisasi nama gagal, teks asli yang sudah dibersihkan dipakai.
+
 ## Arsitektur singkat
 
 - **Worker** (`src/worker/romanisasi.worker.ts`) memegang WASM dan tokenizer.

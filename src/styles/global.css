@@ -229,7 +229,7 @@ textarea {
 }
 
 .k-btn-utama:disabled {
-  background: var(--accent-dim);
+  background: var(--panel-2);
   border-color: var(--line);
   color: var(--ink-muted);
   box-shadow: none;
@@ -397,7 +397,14 @@ textarea.k-input {
 }
 
 .baris-lirik[data-aktif="true"] .baris-romaji {
-  color: var(--ink);
+  color: var(--accent-ink);
+}
+
+/* Lencana di baris aktif ikut warna tinta aksen, bukan hijau/abu di atas kuning. */
+.baris-lirik[data-aktif="true"] .lencana {
+  border-color: var(--accent-ink);
+  background: transparent;
+  color: var(--accent-ink);
 }
 
 .baris-romaji-bisa-edit {
@@ -541,6 +548,14 @@ textarea.k-input {
 
 .situs-kamus {
   white-space: nowrap;
+}
+
+/* Status kamus di header disembunyikan di layar sempit: panel 01.2 memuat
+   informasi yang sama, dan header jadi muat satu baris. */
+@media (max-width: 899px) {
+  .situs-kamus {
+    display: none;
+  }
 }
 
 .situs-kamus[data-fase="siap"] {

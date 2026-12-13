@@ -69,12 +69,23 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/lib/romaji/kana.ts` — tabel Hepburn sendiri, sokuon, `ン`, `ー`, macron.
 - `src/lib/opsiGaya.ts` — opsi gaya + localStorage (`kasetlyric:opsi-gaya`,
   `VERSI_SKEMA_OPSI`).
-- `src/app/App.tsx` — orkestrasi unggah/tempel/cari, pencarian LRCLIB, batch
-  `.zip`, unduhan.
-- `src/lib/strings.ts` — seluruh teks UI. Jangan menulis string UI di komponen.
-- `src/styles/global.css` — token dan tata letak. Tiga kolom ≥1024px; kolom kiri
-  sticky, dibatasi `max-height: calc(100vh - var(--s-4) * 2)`, bisa digulir
-  sendiri.
+- `src/lib/tema.ts` — tema (`sistem`/`gelap`/`terang`, kunci
+  `kasetlyric:tema`) dan grid latar (`kasetlyric:grid`). `WARNA_TEMA`
+  menyuplai `theme-color`.
+- `src/lib/i18n/id.ts` — bentuk kamus teks; sumber kebenaran tipe. `en.ts`
+  bertipe sama, jadi kunci yang hilang gagal di typecheck. `index.ts` memuat
+  deteksi bahasa (`id*` → Indonesia, lainnya English) dan `isi`/`jamak`;
+  `konteks.tsx` menyediakan `useTeks()`. Jangan menulis string UI di komponen.
+- `src/components/Segmen.tsx` — kontrol tersegmentasi `radiogroup` untuk tema
+  dan bahasa di header.
+- `src/lib/namaBerkas.ts` — nama unduhan `Judul - Artis.lrc`; `sanitasiNama`
+  membuang karakter terlarang, nama perangkat Windows, dan memotong panjang.
+- `src/app/App.tsx` — `App` (state tema/bahasa/grid + penyedia teks) dan
+  `IsiAplikasi` (orkestrasi unggah/tempel/cari, LRCLIB, batch `.zip`, unduhan).
+- `src/styles/tokens.css` — palet dan skala huruf, disalin dari
+  `crates/kaset-desktop/src/theme.rs` proyek Kaset. `global.css` memuat tata
+  letak: tiga kolom ≥1024px; kolom kiri sticky, dibatasi
+  `max-height: calc(100vh - var(--s-4) * 2)`, bisa digulir sendiri.
 - `tests/golden.test.ts` — tiga set, ambang CI, penulis `docs/AKURASI.md`.
 
 Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
@@ -97,6 +108,16 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   bukan teks statis.
 - Spasi per kata dan kapital awal baris adalah opsi tampilan, bukan kebenaran
   bacaan; akurasi dihitung tanpa spasi.
+- Bahasa bawaan English; hanya tag peramban `id*` yang memilih Indonesia.
+  Pilihan manual disimpan di `kasetlyric:bahasa` dan menang atas deteksi.
+- Tema bawaan `sistem`. Palet dari `theme.rs`, bukan `docs/DESIGN-ENDFIELD.md`
+  yang sudah tertinggal. Kuning tidak pernah jadi warna teks di tema terang
+  (`--accent-text`).
+- Nama unduhan selalu `Judul - Artis.lrc` dengan metadata diromankan lebih
+  dulu. Bila romanisasi nama gagal, teks asli yang sudah dibersihkan dipakai —
+  unduhan tidak boleh gagal karena nama.
+- `uji:browser` memakai selektor id/kelas, bukan teks tombol, dan memeriksa
+  nama unduhan lewat `HTMLAnchorElement.prototype.click` yang dicegat.
 
 ## Deploy
 
