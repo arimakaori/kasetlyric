@@ -38,15 +38,3 @@ export function formatPersen(bagian: number, total: number): number {
   const nilai = Math.floor((bagian / total) * 100);
   return Math.min(100, Math.max(0, nilai));
 }
-
-/** Nama berkas aman dari judul lagu: buang karakter yang tidak sah di Windows. */
-export function namaBerkasAman(judul: string, akhiran = ".lrc"): string {
-  const bersih = judul
-    .normalize("NFC")
-    .replace(/[\\/:*?"<>|]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-
-  return (bersih.length > 0 ? bersih : "lirik") + akhiran;
-}

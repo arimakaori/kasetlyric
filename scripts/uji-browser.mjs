@@ -247,6 +247,86 @@ async function main() {
       throw new Error(`Pemeriksaan gagal: ${gagal.map(([k]) => k).join(", ")}`);
     }
 
+    // Nama berkas unduhan: cegat `HTMLAnchorElement.click` dan baca atribut
+    // `download`, tanpa menulis apa pun ke disk.
+    await evaluasi(
+      sesi,
+      `(() => {
+        window.__unduhan = [];
+        if (!window.__cegatUnduh) {
+          const asli = HTMLAnchorElement.prototype.click;
+          HTMLAnchorElement.prototype.click = function () {
+            window.__unduhan.push(this.download);
+            return asli.call(this);
+          };
+          window.__cegatUnduh = true;
+        }
+        document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').click();
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(sesi, "window.__unduhan.length > 0", 15_000, "nama berkas unduhan");
+    const namaUnduh = await evaluasi(sesi, "window.__unduhan[0]");
+    process.stdout.write(`unduh: ${namaUnduh}\n`);
+
+    if (namaUnduh !== "Uji Asap - KasetLyric.lrc") {
+      throw new Error(`Nama berkas tidak sesuai: ${namaUnduh}`);
+    }
+
+    // Metadata Jepang harus jadi romaji di nama berkas, bukan huruf aslinya.
+    const CONTOH_JEPANG = ["[ti:東京]", "[ar:YOASOBI]", "[00:01.00]夜が明ける"].join("\n");
+
+    await evaluasi(
+      sesi,
+      `(() => {
+        const area = document.querySelector('#tempel-lrc');
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(area, ${JSON.stringify(CONTOH_JEPANG)});
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(
+      sesi,
+      "document.body.innerText.includes('夜が明ける')",
+      10_000,
+      "metadata Jepang",
+    );
+
+    // Dokumen baru belum punya romaji, jadi tombol unduh masih mati.
+    await tungguSampai(
+      sesi,
+      "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
+      30_000,
+      "tombol romanisasi aktif lagi",
+    );
+    await evaluasi(sesi, "document.querySelector('#seksi-unggah .k-btn-utama').click(), true");
+    await tungguSampai(
+      sesi,
+      "document.body.innerText.includes('Yoru ga akeru')",
+      60_000,
+      "romaji metadata Jepang",
+    );
+
+    await evaluasi(
+      sesi,
+      `(() => {
+        window.__unduhan = [];
+        document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').click();
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(sesi, "window.__unduhan.length > 0", 15_000, "nama berkas romaji");
+    const namaRomaji = await evaluasi(sesi, "window.__unduhan[0]");
+    process.stdout.write(`unduh (metadata Jepang): ${namaRomaji}\n`);
+
+    if (namaRomaji !== "Toukyou - YOASOBI.lrc") {
+      throw new Error(`Nama berkas romaji tidak sesuai: ${namaRomaji}`);
+    }
+
     // Ganti bahasa ke Indonesia lewat segmen di header: label dan catatan harus
     // ikut berganti tanpa memuat ulang halaman atau kehilangan hasil.
     await evaluasi(
@@ -271,7 +351,7 @@ async function main() {
         const teks = document.body.innerText;
         return {
           lang: document.documentElement.lang,
-          romajiTetap: teks.includes('Yoru ga akeru made'),
+          romajiTetap: teks.includes('Yoru ga akeru'),
           unduh: document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').textContent.trim() === 'Unduh .lrc',
         };
       })()`,

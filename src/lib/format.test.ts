@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDurasi, formatPersen, formatUkuran, namaBerkasAman } from "./format";
+import { formatDurasi, formatPersen, formatUkuran } from "./format";
 
 describe("formatDurasi", () => {
   it("memformat menit dan detik dua digit", () => {
@@ -24,9 +24,15 @@ describe("formatUkuran", () => {
     expect(formatUkuran(46_359_996)).toBe("46,4 MB");
   });
 
+  it("mengikuti pemisah desimal bahasa aktif", () => {
+    expect(formatUkuran(46_359_996, "en")).toBe("46.4 MB");
+    expect(formatUkuran(46_359_996, "id")).toBe("46,4 MB");
+  });
+
   it("turun ke KB dan naik ke GB", () => {
     expect(formatUkuran(500)).toBe("1 KB");
     expect(formatUkuran(2_500_000_000)).toBe("2,5 GB");
+    expect(formatUkuran(2_500_000_000, "en")).toBe("2.5 GB");
   });
 
   it("aman untuk nol dan negatif", () => {
@@ -41,22 +47,5 @@ describe("formatPersen", () => {
     expect(formatPersen(5, 3)).toBe(100);
     expect(formatPersen(-1, 3)).toBe(0);
     expect(formatPersen(1, 0)).toBe(0);
-  });
-});
-
-describe("namaBerkasAman", () => {
-  it("membuang karakter terlarang Windows", () => {
-    expect(namaBerkasAman('Yoru: "Kaze"?')).toBe("Yoru Kaze.lrc");
-  });
-
-  it("memberi cadangan bila kosong", () => {
-    expect(namaBerkasAman("   ")).toBe("lirik.lrc");
-    expect(namaBerkasAman("///")).toBe("lirik.lrc");
-  });
-
-  it("memotong judul panjang", () => {
-    const hasil = namaBerkasAman("あ".repeat(200));
-    expect(hasil.length).toBe(84);
-    expect(hasil.endsWith(".lrc")).toBe(true);
   });
 });

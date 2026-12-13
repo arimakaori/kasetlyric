@@ -19,6 +19,7 @@ import { bacaBahasa, jamak, isi, simpanBahasa } from "../lib/i18n";
 import type { Bahasa } from "../lib/i18n";
 import { PenyediaTeks, useTeks } from "../lib/i18n/konteks";
 import { KUNCI_GALAT_WORKER } from "../lib/kamus/pesan";
+import { namaLrc, namaZip } from "../lib/namaBerkas";
 import { buatZip } from "../lib/zip";
 import type { EntriZip } from "../lib/zip";
 import type { DokumenLrc } from "../lib/tipe";
@@ -38,13 +39,6 @@ type GalatPencarian = { jenis: "kode"; galat: GalatLrclib } | { jenis: "kosong" 
 
 function cariMeta(dokumen: DokumenLrc, kunci: string): string {
   return dokumen.metadata.find(([k]) => k.toLowerCase() === kunci)?.[1]?.trim() ?? "";
-}
-
-function namaDasar(dokumen: DokumenLrc): string {
-  const judul = cariMeta(dokumen, "ti");
-  const artis = cariMeta(dokumen, "ar");
-  const gabung = [artis, judul].filter((x) => x.length > 0).join(" - ");
-  return (gabung.length > 0 ? gabung : "kasetlyric").replace(/[\\/:*?"<>|]/g, "_");
 }
 
 function unduhBlob(nama: string, blob: Blob): void {
@@ -195,6 +189,32 @@ function IsiAplikasi({
     [opsi, romanisasi],
   );
 
+  /**
+   * Nama berkas dari metadata: `Judul - Artis.lrc`, diromankan lebih dulu.
+   *
+   * Bila romanisasi gagal atau kosong, teks asli yang sudah dibersihkan dipakai.
+   * Unduhan tidak boleh gagal hanya karena nama.
+   */
+  const namaDokumen = useCallback(
+    async (dok: DokumenLrc, cadangan: string): Promise<string> => {
+      const judul = cariMeta(dok, "ti");
+      const artis = cariMeta(dok, "ar");
+      if (judul.length === 0 && artis.length === 0) return namaLrc("", "", cadangan);
+
+      try {
+        const hasil = await romanisasiTeks([judul, artis].filter((x) => x.length > 0));
+        let urutan = 0;
+        const judulRomaji = judul.length > 0 ? (hasil[urutan++] ?? "") : "";
+        const artisRomaji = artis.length > 0 ? (hasil[urutan++] ?? "") : "";
+        return namaLrc(judulRomaji || judul, artisRomaji || artis, cadangan);
+      } catch (galatNama: unknown) {
+        if (import.meta.env.DEV) console.warn("[nama]", galatNama);
+        return namaLrc(judul, artis, cadangan);
+      }
+    },
+    [romanisasiTeks],
+  );
+
   const tanganiBerkas = useCallback(
     async (berkas: File[]) => {
       if (berkas.length === 0) return;
@@ -216,9 +236,27 @@ function IsiAplikasi({
         );
         const hasil = await romanisasiTeks(semuaBaris);
 
+        // Nama tiap berkas juga diromankan, sekali jalan untuk semua metadata.
+        const meta = daftar.map(({ dok }) => ({
+          judul: cariMeta(dok, "ti"),
+          artis: cariMeta(dok, "ar"),
+        }));
+        const label = meta
+          .flatMap(({ judul, artis }) => [judul, artis])
+          .filter((x) => x.length > 0);
+        const labelRomaji = label.length > 0 ? await romanisasiTeks(label) : [];
+
+        let posisiLabel = 0;
+        const namaPer = meta.map(({ judul, artis }, i) => {
+          const judulRomaji = judul.length > 0 ? (labelRomaji[posisiLabel++] ?? "") : "";
+          const artisRomaji = artis.length > 0 ? (labelRomaji[posisiLabel++] ?? "") : "";
+          const cadangan = daftar[i]!.nama.replace(/\.lrc$/i, "");
+          return namaLrc(judulRomaji || judul, artisRomaji || artis, cadangan);
+        });
+
         let urutan = 0;
         const dipakai = new Set<string>();
-        const entri: EntriZip[] = daftar.map(({ nama, dok }) => {
+        const entri: EntriZip[] = daftar.map(({ dok }, i) => {
           const baris = dok.baris.map((b) => {
             if (b.asli.trim().length === 0) return b;
             const romaji = hasil[urutan] ?? "";
@@ -226,7 +264,7 @@ function IsiAplikasi({
             return { ...b, romaji, status: romaji.trim().length > 0 ? "siap" : "lewat" } as const;
           });
           return {
-            nama: namaUnik(nama, dipakai),
+            nama: namaUnik(namaPer[i] ?? "", dipakai),
             isi: new TextEncoder().encode(rakitLrc({ ...dok, baris }, mode)),
           };
         });
@@ -334,6 +372,16 @@ function IsiAplikasi({
 
   const bisaRomanisasi = fase === "siap" && dokumen.baris.length > 0 && !sibuk;
 
+  const unduhLrc = useCallback(async () => {
+    const nama = await namaDokumen(dokumen, "kasetlyric");
+    unduhTeks(nama, rakitLrc(dokumen, mode));
+  }, [dokumen, mode, namaDokumen]);
+
+  const unduhSatuZip = useCallback(async () => {
+    const nama = await namaDokumen(dokumen, "kasetlyric");
+    unduhZip(namaZip(nama), [{ nama, isi: new TextEncoder().encode(rakitLrc(dokumen, mode)) }]);
+  }, [dokumen, mode, namaDokumen]);
+
   const galatCariTeks = useMemo(() => {
     if (!galatCari) return null;
     if (galatCari.jenis === "kosong") return t.catatan.cariKosong;
@@ -413,15 +461,12 @@ function IsiAplikasi({
           mode={mode}
           onUbahMode={setMode}
           bisaUnduh={adaHasil}
-          onUnduhLrc={() => unduhTeks(`${namaDasar(dokumen)}.lrc`, rakitLrc(dokumen, mode))}
-          onUnduhZip={() =>
-            unduhZip("kasetlyric-romaji.zip", [
-              {
-                nama: `${namaDasar(dokumen)}.lrc`,
-                isi: new TextEncoder().encode(rakitLrc(dokumen, mode)),
-              },
-            ])
-          }
+          onUnduhLrc={() => {
+            void unduhLrc();
+          }}
+          onUnduhZip={() => {
+            void unduhSatuZip();
+          }}
         />
       </main>
 
