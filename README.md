@@ -4,8 +4,8 @@ Ubah lirik Jepang berformat `.lrc` menjadi **romaji** berbasis **UniDic**. Semua
 pemrosesan berjalan di browser — tidak ada server, tidak ada akun, tidak ada
 basis data lirik.
 
-> Gaya visual terinspirasi estetika sci-fi industrial; tidak berafiliasi dengan
-> pihak mana pun, termasuk aplikasi Kaset. KasetLyric adalah proyek mandiri.
+> Proyek berafiliasi dengan **Kaset**. Gaya visual, ikon, dan nama mengikuti
+> aplikasi Kaset; pengembangan dilakukan dengan izin pemiliknya.
 
 ## Status
 

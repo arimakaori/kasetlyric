@@ -3,12 +3,11 @@
 > Arah visual: terminal industri, sama keluarganya dengan Kaset. Token diambil
 > dari `crates/kaset-desktop/src/theme.rs` proyek Kaset (lisensi MIT) — bukan
 > dari `docs/DESIGN-ENDFIELD.md` yang sudah tertinggal dari kode — lalu
-> disesuaikan untuk kebutuhan situs ini. KasetLyric **bukan** produk resmi Kaset
-> dan tidak berafiliasi dengan pemiliknya.
+> disesuaikan untuk kebutuhan situs ini. KasetLyric berafiliasi dengan Kaset.
 >
-> Gaya visual terinspirasi estetika sci-fi industrial; tidak berafiliasi dengan
-> pihak mana pun. Ikon Kaset dipakai dengan izin pemiliknya dan dicatat di
-> `NOTICE`. Font memakai paket OFL; tidak ada aset lain milik pihak lain.
+> Gaya visual mengikuti aplikasi Kaset; ikon dipakai dengan izin pemiliknya dan
+> dicatat di `NOTICE`. Font memakai paket OFL; tidak ada aset lain milik pihak
+> lain di luar yang tercatat di sana.
 
 ## 1. Karakter
 

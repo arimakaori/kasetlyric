@@ -175,6 +175,6 @@ export const en: KamusTeks = {
 
   kaki: {
     kiri: "KasetLyric · UniDic · no server",
-    kanan: "Visual style inspired by industrial sci-fi aesthetics; not affiliated.",
+    kanan: "Affiliated with Kaset. Visual style follows the app.",
   },
 };

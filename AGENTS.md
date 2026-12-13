@@ -12,8 +12,8 @@ Lirik hanya ada di memori tab dan hilang saat tab ditutup.
 - Situs: <https://arimakaori.github.io/kasetlyric/>
 - Repo: <https://github.com/arimakaori/kasetlyric> (publik, karena Pages di akun
   free butuh repo publik)
-- Lisensi MIT. Gaya visual terinspirasi estetika sci-fi industrial, tidak
-  berafiliasi dengan aplikasi Kaset.
+- Lisensi MIT. Proyek berafiliasi dengan aplikasi Kaset; gaya visual, ikon, dan
+  nama mengikuti aplikasi tersebut.
 
 ## Aturan kerja
 

@@ -181,7 +181,7 @@ export const id = {
 
   kaki: {
     kiri: "KasetLyric · UniDic · tanpa server",
-    kanan: "Gaya visual terinspirasi estetika sci-fi industrial; tidak berafiliasi.",
+    kanan: "Proyek berafiliasi dengan Kaset. Gaya visual mengikuti aplikasinya.",
   },
 } as const;
 

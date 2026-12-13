@@ -50,10 +50,10 @@ describe("App", () => {
 
   it("menerjemahkan catatan kaki sesuai bahasa aktif", () => {
     pakaiBahasa(["id-ID"]);
-    expect(renderToString(<App />)).toContain("tidak berafiliasi");
+    expect(renderToString(<App />)).toContain("berafiliasi dengan Kaset");
 
     vi.unstubAllGlobals();
     pakaiBahasa(["en-US"]);
-    expect(renderToString(<App />)).toContain("not affiliated");
+    expect(renderToString(<App />)).toContain("Affiliated with Kaset");
   });
 });
