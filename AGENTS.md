@@ -40,7 +40,7 @@ npm run dev             # vite dev, kamus disiapkan lewat predev
 npm run build           # tsc --noEmit && vite build
 npm run typecheck       # tsc --noEmit
 npm run lint            # eslint .
-npm test                # vitest run (144 test)
+npm test                # vitest run (semua test)
 npm run evaluasi        # golden test saja + tulis docs/AKURASI.md
 npm run uji:browser     # uji asap Chrome via CDP, butuh dev server jalan
 npm run format:write    # prettier
