@@ -1,53 +1,98 @@
-import { TEKS } from "../lib/strings";
-import type { Tema } from "../lib/tema";
-import { Tombol } from "../components/Tombol";
+import { Segmen } from "../components/Segmen";
+import type { ButirSegmen } from "../components/Segmen";
+import { useTeks } from "../lib/i18n/konteks";
+import type { Bahasa } from "../lib/i18n";
 import type { FaseKamus } from "../components/StatusKamus";
+import type { Grid, Tema } from "../lib/tema";
 
 interface KepalaSitusProps {
   tema: Tema;
+  bahasa: Bahasa;
+  grid: Grid;
   faseKamus: FaseKamus;
-  onPutarTema: () => void;
+  onPilihTema: (tema: Tema) => void;
+  onPilihBahasa: (bahasa: Bahasa) => void;
+  onPutarGrid: () => void;
 }
 
-const LABEL_KAMUS: Record<FaseKamus, string> = {
-  belum: "KAMUS: —",
-  konfirmasi: "KAMUS: BELUM",
-  mengunduh: "KAMUS: UNDUH",
-  mengekstrak: "KAMUS: EKSTRAK",
-  menyimpan: "KAMUS: SIMPAN",
-  memuat: "KAMUS: MUAT",
-  siap: "KAMUS: SIAP",
-  gagal: "KAMUS: GAGAL",
-};
+const IKON = `${import.meta.env.BASE_URL}ikon/kaset-32.png`;
 
-const LABEL_TEMA: Record<Tema, string> = {
-  terang: "TERANG",
-  gelap: "GELAP",
-  sistem: "SISTEM",
-};
+export function KepalaSitus({
+  tema,
+  bahasa,
+  grid,
+  faseKamus,
+  onPilihTema,
+  onPilihBahasa,
+  onPutarGrid,
+}: KepalaSitusProps) {
+  const { t } = useTeks();
 
-export function KepalaSitus({ tema, faseKamus, onPutarTema }: KepalaSitusProps) {
+  const labelKamus: Record<FaseKamus, string> = {
+    belum: t.kepala.kamusBelum,
+    konfirmasi: t.kepala.kamusKonfirmasi,
+    mengunduh: t.kepala.kamusMengunduh,
+    mengekstrak: t.kepala.kamusMengekstrak,
+    menyimpan: t.kepala.kamusMenyimpan,
+    memuat: t.kepala.kamusMemuat,
+    siap: t.kepala.kamusSiap,
+    gagal: t.kepala.kamusGagal,
+  };
+
+  const opsiTema: ButirSegmen<Tema>[] = [
+    { nilai: "sistem", label: t.kepala.temaSistem },
+    { nilai: "gelap", label: t.kepala.temaGelap },
+    { nilai: "terang", label: t.kepala.temaTerang },
+  ];
+
+  const opsiBahasa: ButirSegmen<Bahasa>[] = [
+    { nilai: "en", label: "English" },
+    { nilai: "id", label: "Indonesia" },
+  ];
+
   return (
-    <header className="situs-kepala">
+    <header className="situs-kepala" id="atas">
+      <a className="situs-logo" href="#atas" aria-label={t.kepala.beranda}>
+        <img src={IKON} alt="" width={28} height={28} decoding="async" />
+      </a>
+
       <div className="situs-merek">
-        <span className="situs-nama">{TEKS.merek}</span>
-        <span className="situs-versi mono">{TEKS.versi}</span>
+        <span className="situs-nama">{t.merek}</span>
+        <span className="situs-versi mono">{t.versi}</span>
       </div>
 
       <span className="situs-spacer" />
 
-      <span className="label" data-fase={faseKamus}>
-        {LABEL_KAMUS[faseKamus]}
+      <span className="label situs-kamus" data-fase={faseKamus}>
+        {t.kepala.kamus}: {labelKamus[faseKamus]}
       </span>
 
-      <Tombol
-        varian="redup"
-        onClick={onPutarTema}
-        aria-label={`${TEKS.tema.label}: ${LABEL_TEMA[tema]}. Ganti tema.`}
-        title={`${TEKS.tema.label}: ${LABEL_TEMA[tema]}`}
+      <Segmen
+        label={t.kepala.tema}
+        nilai={tema}
+        opsi={opsiTema}
+        onPilih={onPilihTema}
+        className="segmen-tema"
+      />
+
+      <Segmen
+        label={t.kepala.bahasa}
+        nilai={bahasa}
+        opsi={opsiBahasa}
+        onPilih={onPilihBahasa}
+        className="segmen-bahasa"
+      />
+
+      <button
+        type="button"
+        className="k-btn k-btn-redup saring-grid"
+        aria-pressed={grid === "nyala"}
+        aria-label={`${t.kepala.grid}: ${grid === "nyala" ? t.kepala.gridNyala : t.kepala.gridMati}`}
+        title={`${t.kepala.grid}: ${grid === "nyala" ? t.kepala.gridNyala : t.kepala.gridMati}`}
+        onClick={onPutarGrid}
       >
-        {LABEL_TEMA[tema]}
-      </Tombol>
+        Grid
+      </button>
     </header>
   );
 }

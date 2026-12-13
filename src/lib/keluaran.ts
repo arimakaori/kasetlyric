@@ -3,24 +3,11 @@ import type { BarisLirik, DokumenLrc, MetadataLrc } from "./tipe";
 
 export type ModeKeluaran = "romaji" | "dua-baris" | "romaji-bertag";
 
-export const MODE_KELUARAN: ReadonlyArray<{ id: ModeKeluaran; label: string; keterangan: string }> =
-  [
-    {
-      id: "romaji",
-      label: "Romaji saja",
-      keterangan: "Timestamp dipertahankan, teks Jepang diganti romaji.",
-    },
-    {
-      id: "dua-baris",
-      label: "Dua baris",
-      keterangan: "Teks asli lalu romaji pada timestamp yang sama.",
-    },
-    {
-      id: "romaji-bertag",
-      label: "Romaji + tag",
-      keterangan: "Romaji saja, ditambah tag metadata [re:KasetLyric].",
-    },
-  ];
+/**
+ * Urutan mode keluaran. Label dan keterangannya ada di kamus teks
+ * (`seksi.mode`) supaya ikut bahasa aktif — jangan menaruh teks UI di sini.
+ */
+export const MODE_KELUARAN: ReadonlyArray<ModeKeluaran> = ["romaji", "dua-baris", "romaji-bertag"];
 
 const TAG_KASETLYRIC: [string, string] = ["re", "KasetLyric"];
 

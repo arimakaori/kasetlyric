@@ -7,7 +7,7 @@ import type {
   VokalPanjang,
 } from "../lib/opsiGaya";
 import { kanaKeRomaji } from "../lib/romaji/kana";
-import { TEKS } from "../lib/strings";
+import { useTeks } from "../lib/i18n/konteks";
 
 interface PilihanGayaProps {
   opsi: OpsiGaya;
@@ -27,6 +27,7 @@ function OpsiContoh({ aktif, romaji, label }: { aktif: boolean; romaji: string; 
 
 /** Contoh nyata untuk tiap sistem, dihitung dengan mesin yang sama. */
 function ContohSistem({ opsi }: { opsi: OpsiGaya }) {
+  const { t } = useTeks();
   const modifikasi = kanaKeRomaji("シンブン", { ...opsi, sistem: "hepburn-modifikasi" });
   const tradisional = kanaKeRomaji("シンブン", { ...opsi, sistem: "hepburn-tradisional" });
 
@@ -37,14 +38,14 @@ function ContohSistem({ opsi }: { opsi: OpsiGaya }) {
         <OpsiContoh
           aktif={opsi.sistem === "hepburn-modifikasi"}
           romaji={modifikasi}
-          label={TEKS.gaya.modifikasi}
+          label={t.gaya.modifikasi}
         />
       </span>
       <span className="gaya-contoh-butir">
         <OpsiContoh
           aktif={opsi.sistem === "hepburn-tradisional"}
           romaji={tradisional}
-          label={TEKS.gaya.tradisional}
+          label={t.gaya.tradisional}
         />
       </span>
     </span>
@@ -91,30 +92,32 @@ function ContohPartikel({ opsi }: { opsi: OpsiGaya }) {
 }
 
 export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps) {
+  const { t } = useTeks();
+
   function ubah<K extends keyof OpsiGaya>(kunci: K, nilai: OpsiGaya[K]) {
     onUbah({ ...opsi, [kunci]: nilai });
   }
 
   return (
     <fieldset className="gaya" disabled={nonaktif}>
-      <legend className="label">Opsi gaya</legend>
+      <legend className="label">{t.seksi.opsiGaya}</legend>
 
       <label className="gaya-baris">
-        <span className="gaya-label">{TEKS.gaya.sistem}</span>
+        <span className="gaya-label">{t.gaya.sistem}</span>
         <select
           className="k-input gaya-kontrol"
           value={opsi.sistem}
           onChange={(e) => ubah("sistem", e.target.value as SistemRomaji)}
         >
-          <option value="hepburn-modifikasi">Hepburn modifikasi</option>
-          <option value="hepburn-tradisional">Hepburn tradisional</option>
+          <option value="hepburn-modifikasi">{t.gaya.hepburnModifikasi}</option>
+          <option value="hepburn-tradisional">{t.gaya.hepburnTradisional}</option>
         </select>
         <ContohSistem opsi={opsi} />
-        <span className="gaya-catatan">{TEKS.gaya.sistemCatatan}</span>
+        <span className="gaya-catatan">{t.gaya.sistemCatatan}</span>
       </label>
 
       <label className="gaya-baris">
-        <span className="gaya-label">{TEKS.gaya.vokalPanjang}</span>
+        <span className="gaya-label">{t.gaya.vokalPanjang}</span>
         <select
           className="k-input gaya-kontrol"
           value={opsi.vokalPanjang}
@@ -125,11 +128,11 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           <option value="macron">ō</option>
         </select>
         <ContohVokal opsi={opsi} />
-        <span className="gaya-catatan">{TEKS.gaya.vokalPanjangCatatan}</span>
+        <span className="gaya-catatan">{t.gaya.vokalPanjangCatatan}</span>
       </label>
 
       <div className="gaya-grup">
-        <span className="gaya-label">{TEKS.gaya.partikel}</span>
+        <span className="gaya-label">{t.gaya.partikel}</span>
         <div className="gaya-partikel">
           <label className="gaya-pasangan">
             <span>は</span>
@@ -166,7 +169,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           </label>
         </div>
         <ContohPartikel opsi={opsi} />
-        <span className="gaya-catatan">{TEKS.gaya.partikelCatatan}</span>
+        <span className="gaya-catatan">{t.gaya.partikelCatatan}</span>
       </div>
 
       <label className="gaya-centang">
@@ -175,7 +178,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           checked={opsi.spasiKata}
           onChange={(e) => ubah("spasiKata", e.target.checked)}
         />
-        <span>{TEKS.gaya.spasiKata}</span>
+        <span>{t.gaya.spasiKata}</span>
       </label>
 
       <label className="gaya-centang">
@@ -184,7 +187,7 @@ export function PilihanGaya({ opsi, onUbah, nonaktif = false }: PilihanGayaProps
           checked={opsi.kapitalAwal}
           onChange={(e) => ubah("kapitalAwal", e.target.checked)}
         />
-        <span>{TEKS.gaya.kapitalAwal}</span>
+        <span>{t.gaya.kapitalAwal}</span>
       </label>
     </fieldset>
   );

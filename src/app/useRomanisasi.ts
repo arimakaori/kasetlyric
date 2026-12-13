@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FaseKamus } from "../lib/kamus/fase";
 import { UKURAN_KAMUS } from "../lib/kamus/konstanta";
-import type { PesanDariWorker, PesanKeWorker } from "../lib/kamus/pesan";
+import type { KodeGalatWorker, PesanDariWorker, PesanKeWorker } from "../lib/kamus/pesan";
 import type { OpsiGaya } from "../lib/opsiGaya";
 
 interface Tunggu {
@@ -21,7 +21,8 @@ export interface GunaRomanisasi {
   fase: FaseKamus;
   terunduh: number;
   total: number;
-  galat: string | null;
+  /** Kode galat terakhir; UI yang menerjemahkan. `null` bila bersih. */
+  galat: KodeGalatWorker | null;
   sibuk: boolean;
   unduh: () => void;
   cobaLagi: () => void;
@@ -32,7 +33,7 @@ export function useRomanisasi(): GunaRomanisasi {
   const [fase, setFase] = useState<FaseKamus>("belum");
   const [terunduh, setTerunduh] = useState(0);
   const [total, setTotal] = useState(UKURAN_KAMUS);
-  const [galat, setGalat] = useState<string | null>(null);
+  const [galat, setGalat] = useState<KodeGalatWorker | null>(null);
   const [sibuk, setSibuk] = useState(false);
 
   const pekerja = useRef<Worker | null>(null);
@@ -57,7 +58,11 @@ export function useRomanisasi(): GunaRomanisasi {
       }
 
       if (pesan.jenis === "galat") {
-        setGalat(pesan.pesan);
+        // Teks mentah hanya untuk log pengembang, tidak pernah tampil di UI.
+        if (import.meta.env.DEV) {
+          console.warn("[worker]", pesan.kode, pesan.pesan);
+        }
+        setGalat(pesan.kode);
         setSibuk(false);
         return;
       }

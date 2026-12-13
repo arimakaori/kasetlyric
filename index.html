@@ -1,21 +1,56 @@
 <!doctype html>
-<html lang="id">
+<html lang="en" data-tema="gelap" data-grid="nyala">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0c0d10" />
     <meta
       name="description"
-      content="Ubah lirik Jepang berformat .lrc menjadi romaji berbasis UniDic. Semua diproses di browser, tanpa unggah ke server."
+      content="Convert Japanese .lrc lyrics into UniDic-based romaji. Everything runs in the browser; nothing is uploaded."
     />
     <meta name="robots" content="index, follow" />
-    <title>KasetLyric — Romanisasi lirik .lrc</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/ikon/kaset-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/ikon/kaset-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/ikon/kaset-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/ikon/kaset-512.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="KasetLyric — .lrc lyric romanization" />
+    <meta
+      property="og:description"
+      content="Convert Japanese .lrc lyrics into UniDic-based romaji. Everything runs in the browser; nothing is uploaded."
+    />
+    <meta property="og:image" content="/ikon/kaset-512.png" />
+    <meta name="twitter:card" content="summary" />
+
+    <title>KasetLyric — .lrc lyric romanization</title>
+
+    <!-- Terapkan tema dan grid sebelum render pertama supaya tidak berkedip. -->
+    <script>
+      (function () {
+        try {
+          var akar = document.documentElement;
+          var tema = localStorage.getItem("kasetlyric:tema") || "sistem";
+          var gelap =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var efektif = tema === "sistem" ? (gelap ? "gelap" : "terang") : tema;
+          akar.setAttribute("data-tema", efektif);
+          akar.style.colorScheme = efektif;
+          akar.setAttribute(
+            "data-grid",
+            localStorage.getItem("kasetlyric:grid") === "mati" ? "mati" : "nyala",
+          );
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = efektif === "gelap" ? "#0c0d10" : "#f3f2ec";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
-      KasetLyric membutuhkan JavaScript. Semua pemrosesan lirik berjalan di browser.
-    </noscript>
+    <noscript> KasetLyric requires JavaScript. All lyric processing runs in the browser. </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

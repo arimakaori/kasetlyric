@@ -133,7 +133,9 @@ async function main() {
 
     await tungguSampai(sesi, "!!document.querySelector('#tempel-lrc')", 20_000, "textarea");
 
-    // Pencarian LRCLIB: ketik, tekan CARI, tunggu hasil, pilih yang pertama.
+    // Pencarian LRCLIB: ketik, tekan tombol cari, tunggu hasil, pilih yang pertama.
+    // Selektor memakai id dan kelas, bukan teks tombol, supaya uji tetap jalan
+    // dalam bahasa apa pun.
     await evaluasi(
       sesi,
       `(() => {
@@ -141,8 +143,7 @@ async function main() {
         const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
         setter.call(input, 'yoru ni kakeru');
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'CARI');
-        tombol.click();
+        document.querySelector('.baris-kontrol button').click();
         return true;
       })()`,
     );
@@ -192,7 +193,7 @@ async function main() {
     const perluUnduh = await evaluasi(
       sesi,
       `(() => {
-        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unduh kamus');
+        const tombol = document.querySelector('#seksi-kamus .kamus-aksi .k-btn-utama');
         if (!tombol) return false;
         tombol.click();
         return true;
@@ -204,7 +205,7 @@ async function main() {
 
     await tungguSampai(
       sesi,
-      "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Romanisasi' && !b.disabled)",
+      "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
       300_000,
       "kamus siap",
     );
@@ -213,8 +214,7 @@ async function main() {
     await evaluasi(
       sesi,
       `(() => {
-        const tombol = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Romanisasi');
-        tombol.click();
+        document.querySelector('#seksi-unggah .k-btn-utama').click();
         return true;
       })()`,
     );
@@ -235,7 +235,7 @@ async function main() {
           toukyou: teks.includes('Toukyou e ikou'),
           hibi: teks.includes('hibi terasu tsuki'),
           latin: teks.includes('YES YES'),
-          tombolUnduh: !![...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unduh .lrc'),
+          tombolUnduh: !!document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama:not(:disabled)'),
         };
       })()`,
     );
@@ -245,6 +245,41 @@ async function main() {
     const gagal = Object.entries(ringkas).filter(([, nilai]) => !nilai);
     if (gagal.length > 0) {
       throw new Error(`Pemeriksaan gagal: ${gagal.map(([k]) => k).join(", ")}`);
+    }
+
+    // Ganti bahasa ke Indonesia lewat segmen di header: label dan catatan harus
+    // ikut berganti tanpa memuat ulang halaman atau kehilangan hasil.
+    await evaluasi(
+      sesi,
+      `(() => {
+        const butir = [...document.querySelectorAll('.segmen-bahasa .segmen-butir')];
+        const indonesia = butir.find((b) => b.textContent.trim() === 'Indonesia');
+        indonesia.click();
+        return true;
+      })()`,
+    );
+
+    await tungguSampai(
+      sesi,
+      "document.documentElement.lang === 'id' && document.querySelector('#seksi-unggah .k-btn-utama').textContent.trim() === 'Romanisasi'",
+      10_000,
+      "bahasa Indonesia",
+    );
+    const setelahGanti = await evaluasi(
+      sesi,
+      `(() => {
+        const teks = document.body.innerText;
+        return {
+          lang: document.documentElement.lang,
+          romajiTetap: teks.includes('Yoru ga akeru made'),
+          unduh: document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').textContent.trim() === 'Unduh .lrc',
+        };
+      })()`,
+    );
+    process.stdout.write(`bahasa: ${JSON.stringify(setelahGanti)}\n`);
+
+    if (!setelahGanti.romajiTetap || !setelahGanti.unduh) {
+      throw new Error("Pergantian bahasa menghilangkan hasil atau label.");
     }
 
     process.stdout.write("\nLULUS: browser sungguhan menghasilkan romaji.\n");

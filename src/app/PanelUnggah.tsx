@@ -4,9 +4,9 @@ import { Tombol } from "../components/Tombol";
 import { PilihanGaya } from "../components/PilihanGaya";
 import { StatusKamus } from "../components/StatusKamus";
 import type { FaseKamus } from "../components/StatusKamus";
-import { TEKS } from "../lib/strings";
-import type { OpsiGaya } from "../lib/opsiGaya";
+import { useTeks } from "../lib/i18n/konteks";
 import type { HasilLrclib } from "../lib/lrclib";
+import type { OpsiGaya } from "../lib/opsiGaya";
 
 interface PanelUnggahProps {
   opsi: OpsiGaya;
@@ -28,8 +28,8 @@ interface PanelUnggahProps {
   onPilihHasil: (hasil: HasilLrclib) => void;
 }
 
-function formatDurasi(detik: number): string {
-  if (!Number.isFinite(detik) || detik <= 0) return "--:--";
+function formatDurasi(detik: number, kosong: string): string {
+  if (!Number.isFinite(detik) || detik <= 0) return kosong;
   const menit = Math.floor(detik / 60);
   const sisa = Math.floor(detik % 60);
   return `${menit}:${String(sisa).padStart(2, "0")}`;
@@ -54,6 +54,7 @@ export function PanelUnggah({
   galatCari,
   onPilihHasil,
 }: PanelUnggahProps) {
+  const { t } = useTeks();
   const inputBerkas = useRef<HTMLInputElement>(null);
   const [kueri, setKueri] = useState("");
 
@@ -64,17 +65,17 @@ export function PanelUnggah({
 
   return (
     <div className="kolom kolom-kiri">
-      <Panel nomor="01" judul={TEKS.seksi.unggah} id="seksi-unggah" bracket>
+      <Panel nomor="01" judul={t.seksi.unggah} id="seksi-unggah" bracket>
         <div className="grup">
           <label className="label" htmlFor="cari-lagu">
-            {TEKS.unggah.cariJudul}
+            {t.unggah.cariJudul}
           </label>
           <div className="baris-kontrol">
             <input
               id="cari-lagu"
               className="k-input"
               type="search"
-              placeholder={TEKS.unggah.cariTempat}
+              placeholder={t.unggah.cariTempat}
               autoComplete="off"
               value={kueri}
               onChange={(e) => setKueri(e.target.value)}
@@ -82,8 +83,8 @@ export function PanelUnggah({
                 if (e.key === "Enter") cari();
               }}
             />
-            <Tombol aria-label="Cari lagu" onClick={cari} disabled={sedangCari}>
-              {sedangCari ? "..." : "CARI"}
+            <Tombol aria-label={t.unggah.cariAria} onClick={cari} disabled={sedangCari}>
+              {sedangCari ? "..." : t.unggah.cariAksi}
             </Tombol>
           </div>
 
@@ -100,8 +101,9 @@ export function PanelUnggah({
                   <button type="button" className="hasil" onClick={() => onPilihHasil(h)}>
                     <span className="hasil-judul">{h.judul}</span>
                     <span className="hasil-meta mono">
-                      {h.artis || "tanpa artis"} · {formatDurasi(h.durasi)}
-                      {h.lirikSinkron ? " · sinkron" : " · polos"}
+                      {h.artis || t.hasil.tanpaArtis} ·{" "}
+                      {formatDurasi(h.durasi, t.hasil.tanpaDurasi)}
+                      {h.lirikSinkron ? ` · ${t.hasil.sinkron}` : ` · ${t.hasil.polos}`}
                     </span>
                   </button>
                 </li>
@@ -110,12 +112,12 @@ export function PanelUnggah({
           ) : null}
 
           {!sedangCari && !galatCari && hasilCari.length === 0 ? (
-            <p className="catatan">Pencarian memakai LRCLIB, tanpa akun.</p>
+            <p className="catatan">{t.unggah.infoCari}</p>
           ) : null}
         </div>
 
         <div className="grup">
-          <span className="label">{TEKS.unggah.unggahBerkas}</span>
+          <span className="label">{t.unggah.unggahBerkas}</span>
           <input
             ref={inputBerkas}
             className="sr-only"
@@ -129,20 +131,20 @@ export function PanelUnggah({
             }}
           />
           <Tombol lebar onClick={() => inputBerkas.current?.click()}>
-            Pilih berkas .lrc
+            {t.unggah.pilihBerkas}
           </Tombol>
-          <p className="catatan">Pilih lebih dari satu untuk mengunduh hasil sebagai .zip.</p>
+          <p className="catatan">{t.unggah.infoBerkas}</p>
         </div>
 
         <div className="grup">
           <label className="label" htmlFor="tempel-lrc">
-            {TEKS.unggah.tempelTeks}
+            {t.unggah.tempelTeks}
           </label>
           <textarea
             id="tempel-lrc"
             className="k-input"
             rows={6}
-            placeholder={TEKS.unggah.tempelTempat}
+            placeholder={t.unggah.tempelTempat}
             spellCheck={false}
             onChange={(e) => onTempel(e.target.value)}
           />
@@ -153,17 +155,17 @@ export function PanelUnggah({
           lebar
           onClick={onRomanisasi}
           disabled={!bisaRomanisasi}
-          title={bisaRomanisasi ? undefined : TEKS.kamus.perluKamus}
+          title={bisaRomanisasi ? undefined : t.kamus.perluKamus}
         >
-          {TEKS.unggah.romanisasi}
+          {t.unggah.romanisasi}
         </Tombol>
       </Panel>
 
-      <Panel nomor="01.1" judul={TEKS.unggah.opsiGaya} id="seksi-opsi">
+      <Panel nomor="01.1" judul={t.seksi.opsiGaya} id="seksi-opsi">
         <PilihanGaya opsi={opsi} onUbah={onUbahOpsi} />
       </Panel>
 
-      <Panel nomor="01.2" judul="Kamus" id="seksi-kamus">
+      <Panel nomor="01.2" judul={t.seksi.kamus} id="seksi-kamus">
         <StatusKamus
           fase={faseKamus}
           terunduh={terunduh}

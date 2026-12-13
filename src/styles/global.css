@@ -19,12 +19,17 @@ body {
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-size: var(--grid-sel) var(--grid-sel);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--t-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Grid latar murni hiasan; bisa dimatikan dari header. */
+:root[data-grid="mati"] body {
+  background-image: none;
 }
 
 h1,
@@ -44,7 +49,7 @@ a {
 }
 
 a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--accent-text);
 }
 
 button,
@@ -70,7 +75,7 @@ textarea {
 /* ---------- Label teknis ---------- */
 .label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--t-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -254,7 +259,7 @@ textarea {
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
   border-left-width: 3px;
-  border-radius: 0;
+  border-radius: var(--r-micro);
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -290,8 +295,9 @@ textarea.k-input {
   gap: 4px;
   padding: 1px 6px;
   border: 1px solid var(--line-strong);
+  border-radius: var(--r-micro);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--t-label);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -471,19 +477,47 @@ textarea.k-input {
 
 /* ---------- Header ---------- */
 .situs-kepala {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
-  gap: var(--s-4);
-  height: var(--header-h);
-  padding: 0 var(--s-4);
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-4);
+  min-height: var(--header-h);
+  padding: var(--s-2) var(--s-4);
   border-bottom: 1px solid var(--line);
   background: var(--bg);
+}
+
+.situs-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  text-decoration: none;
+}
+
+.situs-logo img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  image-rendering: auto;
+}
+
+.situs-logo:hover {
+  border-color: var(--accent);
 }
 
 .situs-merek {
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
+  min-width: 0;
 }
 
 .situs-nama {
@@ -503,6 +537,77 @@ textarea.k-input {
 
 .situs-spacer {
   flex: 1;
+}
+
+.situs-kamus {
+  white-space: nowrap;
+}
+
+.situs-kamus[data-fase="siap"] {
+  color: var(--ok);
+}
+
+.situs-kamus[data-fase="gagal"] {
+  color: var(--danger);
+}
+
+/* ---------- Kontrol tersegmentasi ---------- */
+.segmen {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-micro);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.segmen-butir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.segmen-butir:last-child {
+  border-right: 0;
+}
+
+.segmen-butir:hover:not([data-aktif="true"]) {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+.segmen-butir[data-aktif="true"] {
+  background: var(--seg-fill);
+  color: var(--seg-ink);
+}
+
+.saring-grid {
+  min-height: 32px;
+  min-width: 0;
+  padding: 0 var(--s-2);
+  font-size: var(--t-label);
+}
+
+.saring-grid[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 /* ---------- Tata letak ---------- */
@@ -578,11 +683,24 @@ textarea.k-input {
   }
 
   .situs-kepala {
-    padding: 0 var(--s-3);
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-2) var(--s-3);
   }
 
   .situs-versi {
     display: none;
+  }
+
+  /* Di layar sempit kontrol turun ke baris kedua; segmen berbagi lebar. */
+  .segmen-tema,
+  .segmen-bahasa {
+    flex: 1 1 auto;
+  }
+
+  .segmen-butir {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 var(--s-1);
   }
 
   .baris-lirik {
@@ -912,9 +1030,14 @@ textarea.k-input {
 
 .mode-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--t-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Aksen sebagai teks memakai `--accent-text`: kuning di kertas gagal kontras. */
+.mode-opsi[data-aktif="true"] .mode-label {
+  color: var(--accent-text);
 }
 
 .mode-ket {

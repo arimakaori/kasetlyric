@@ -1,50 +1,78 @@
 /* Token desain KasetLyric.
  *
- * Arah visual: terminal industri — hitam, abu kertas, satu aksen kuning,
- * sudut terpotong, label mono. Diadaptasi dari docs/DESIGN-ENDFIELD.md
- * proyek Kaset-E (MIT), ditulis ulang untuk kebutuhan situs ini.
+ * Nilai diambil langsung dari `crates/kaset-desktop/src/theme.rs` proyek Kaset
+ * (MIT, "Tahap 5A"), bukan dari `docs/DESIGN-ENDFIELD.md` yang sudah tertinggal
+ * dari kode. Dua tema memakai token yang sama:
+ *   data-tema="gelap"  → Terminal Malam (bawaan)
+ *   data-tema="terang" → Terminal Kertas
+ *
+ * Aturan kontras yang diwarisi dari Kaset:
+ *   - `--accent` hanya untuk LATAR (dengan `--accent-ink`) atau garis/ikon.
+ *   - Di tema terang, teks aksen memakai `--accent-text` (amber gelap), bukan
+ *     `--accent`. Kuning di atas kertas gagal kontras.
+ *   - Di tema terang, isi bar segmen memakai `--ink`, bukan `--accent`.
+ *
  * Lihat docs/DESIGN.md. Jangan hardcode warna di komponen.
  */
 
-/* ---------- Tema: terang ---------- */
+/* ---------- Tema: gelap (Terminal Malam) ---------- */
 :root,
-:root[data-tema="terang"] {
-  --bg: #e8e8e2;
-  --panel: #f4f4ef;
-  --panel-2: #dadad3;
-  --ink: #111111;
-  --ink-muted: #55554f;
-  --line: rgba(17, 17, 17, 0.14);
-  --line-strong: #111111;
+:root[data-tema="gelap"] {
+  --bg: #0c0d10;
+  --panel: #14161b;
+  --panel-2: #1b1e25;
+  --panel-3: #232730;
+  --ink: #f2f3f6;
+  --ink-muted: #949ba6;
+  --ink-dim: #5c626e;
+  --line: rgba(255, 255, 255, 0.071);
+  --line-strong: rgba(255, 255, 255, 0.141);
 
-  --accent: #ffe600;
-  --accent-ink: #111111;
-  --danger: #e5372e;
-  --ok: #2f8f4e;
+  --accent: #f2da24;
+  --accent-soft: rgba(242, 218, 36, 0.122);
+  --accent-ink: #0c0d10;
+  --accent-text: #f2da24;
+  --danger: #f05252;
+  --ok: #4ade80;
 
-  --grid: rgba(17, 17, 17, 0.05);
-  --accent-dim: rgba(17, 17, 17, 0.1);
-  --accent-edge: rgba(255, 230, 0, 0.55);
+  --seg-fill: #f2da24;
+  --seg-empty: rgba(255, 255, 255, 0.102);
+  --seg-ink: #0c0d10;
+
+  --grid: rgba(255, 255, 255, 0.055);
+
+  /* Nama lama dipertahankan supaya aturan yang ada tetap jalan. */
+  --accent-dim: var(--accent-soft);
+  --accent-edge: rgba(242, 218, 36, 0.7);
 }
 
-/* ---------- Tema: gelap ---------- */
-:root[data-tema="gelap"] {
-  --bg: #0f1011;
-  --panel: #171819;
-  --panel-2: #212325;
-  --ink: #eeeee8;
-  --ink-muted: #b3b3ac;
-  --line: rgba(238, 238, 232, 0.16);
-  --line-strong: #eeeee8;
+/* ---------- Tema: terang (Terminal Kertas) ---------- */
+:root[data-tema="terang"] {
+  --bg: #f3f2ec;
+  --panel: #ffffff;
+  --panel-2: #e8e6dd;
+  --panel-3: #dfddd2;
+  --ink: #12141a;
+  --ink-muted: #535865;
+  --ink-dim: #858b97;
+  --line: rgba(12, 13, 16, 0.078);
+  --line-strong: rgba(12, 13, 16, 0.161);
 
-  --accent: #ffe600;
-  --accent-ink: #111111;
-  --danger: #ff5c52;
-  --ok: #4cc27a;
+  --accent: #e2c200;
+  --accent-soft: rgba(226, 194, 0, 0.161);
+  --accent-ink: #111318;
+  --accent-text: #6b5300;
+  --danger: #d93838;
+  --ok: #2f8f4e;
 
-  --grid: rgba(238, 238, 232, 0.05);
-  --accent-dim: rgba(255, 230, 0, 0.14);
-  --accent-edge: rgba(255, 230, 0, 0.7);
+  --seg-fill: #12141a;
+  --seg-empty: rgba(12, 13, 16, 0.078);
+  --seg-ink: #ffffff;
+
+  --grid: rgba(12, 13, 16, 0.067);
+
+  --accent-dim: var(--accent-soft);
+  --accent-edge: rgba(226, 194, 0, 0.75);
 }
 
 /* ---------- Tipografi, spasi, gerak ---------- */
@@ -52,6 +80,14 @@
   --font-display: "Barlow Condensed", "Oswald", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Skala dari Kaset: 11 / 12 / 13 / 15 / 20 / 28. 11 px batas bawah. */
+  --t-label: 11px;
+  --t-meta: 12px;
+  --t-body: 13px;
+  --t-judul: 15px;
+  --t-kepala: 20px;
+  --t-display: 28px;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -61,9 +97,14 @@
   --s-8: 32px;
   --s-12: 48px;
 
+  /* Grid latar 24 px, sesuai aplikasi. */
+  --grid-sel: 24px;
+
+  /* Kaset memakai sudut 2 px untuk elemen kecil; chamfer hanya untuk panel
+     dan tombol di web, karena `clip-path` tersedia di sini. */
   --cut-sm: 6px;
-  --cut-md: 12px;
-  --cut-lg: 20px;
+  --cut-md: 8px;
+  --r-micro: 2px;
 
   --t-fast: 120ms;
   --t-base: 180ms;

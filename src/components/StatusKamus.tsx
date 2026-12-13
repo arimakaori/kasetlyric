@@ -1,6 +1,6 @@
-import { TEKS } from "../lib/strings";
 import { formatPersen, formatUkuran } from "../lib/format";
 import type { FaseKamus } from "../lib/kamus/fase";
+import { useTeks } from "../lib/i18n/konteks";
 import { Tombol } from "./Tombol";
 
 export type { FaseKamus };
@@ -14,17 +14,6 @@ interface StatusKamusProps {
   onCobaLagi?: () => void;
 }
 
-const LABEL_FASE: Record<FaseKamus, string> = {
-  belum: "Belum dimuat",
-  konfirmasi: "Butuh unduhan",
-  mengunduh: TEKS.kamus.mengunduh,
-  mengekstrak: TEKS.kamus.mengekstrak,
-  menyimpan: TEKS.kamus.menyimpan,
-  memuat: TEKS.kamus.memuat,
-  siap: TEKS.kamus.siap,
-  gagal: "Gagal",
-};
-
 const SEGMEN = 20;
 
 export function StatusKamus({
@@ -35,25 +24,40 @@ export function StatusKamus({
   onNanti,
   onCobaLagi,
 }: StatusKamusProps) {
+  const { t, bahasa } = useTeks();
+
+  const labelFase: Record<FaseKamus, string> = {
+    belum: t.kamus.faseBelum,
+    konfirmasi: t.kamus.faseKonfirmasi,
+    mengunduh: t.kamus.mengunduh,
+    mengekstrak: t.kamus.mengekstrak,
+    menyimpan: t.kamus.menyimpan,
+    memuat: t.kamus.memuat,
+    siap: t.kamus.siap,
+    gagal: t.kamus.faseGagal,
+  };
+
   const persen = fase === "mengunduh" ? formatPersen(terunduh, total) : fase === "siap" ? 100 : 0;
   const terisi = Math.round((persen / 100) * SEGMEN);
+  const terunduhTeks = formatUkuran(terunduh, bahasa);
+  const totalTeks = formatUkuran(total, bahasa);
 
   return (
     <div className="kamus" data-fase={fase}>
       <div className="kamus-kepala">
-        <span className="label">{TEKS.kamus.judul}</span>
-        <span className="lencana lencana-kamus">{LABEL_FASE[fase]}</span>
+        <span className="label">{t.kamus.judul}</span>
+        <span className="lencana lencana-kamus">{labelFase[fase]}</span>
       </div>
 
       {fase === "belum" || fase === "konfirmasi" ? (
         <>
-          <p className="kamus-teks">{TEKS.kamus.konfirmasi}</p>
+          <p className="kamus-teks">{t.kamus.konfirmasi}</p>
           <div className="kamus-aksi">
             <Tombol varian="utama" onClick={onUnduh}>
-              {TEKS.kamus.unduh}
+              {t.kamus.unduh}
             </Tombol>
             <Tombol varian="redup" onClick={onNanti}>
-              {TEKS.kamus.nanti}
+              {t.kamus.nanti}
             </Tombol>
           </div>
         </>
@@ -67,11 +71,11 @@ export function StatusKamus({
             ))}
           </div>
           <p className="kamus-teks mono">
-            {TEKS.kamus.mengunduh} · {persen}% · {formatUkuran(terunduh)} / {formatUkuran(total)}
+            {t.kamus.mengunduh} · {persen}% · {terunduhTeks} / {totalTeks}
           </p>
           <div
             role="progressbar"
-            aria-label={TEKS.kamus.mengunduh}
+            aria-label={t.kamus.mengunduh}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={persen}
@@ -81,18 +85,20 @@ export function StatusKamus({
       ) : null}
 
       {fase === "mengekstrak" || fase === "menyimpan" || fase === "memuat" ? (
-        <p className="kamus-teks mono">{LABEL_FASE[fase]}…</p>
+        <p className="kamus-teks mono">{labelFase[fase]}…</p>
       ) : null}
 
       {fase === "siap" ? (
-        <p className="kamus-teks mono">{TEKS.kamus.ukuran} · tersimpan di perangkat</p>
+        <p className="kamus-teks mono">
+          {t.kamus.ukuran} · {t.kamus.tersimpan}
+        </p>
       ) : null}
 
       {fase === "gagal" ? (
         <>
           <div className="hazard" aria-hidden="true" />
-          <p className="kamus-teks kamus-galat">{TEKS.kamus.gagal}</p>
-          <Tombol onClick={onCobaLagi}>{TEKS.kamus.coba}</Tombol>
+          <p className="kamus-teks kamus-galat">{t.kamus.gagal}</p>
+          <Tombol onClick={onCobaLagi}>{t.kamus.coba}</Tombol>
         </>
       ) : null}
     </div>

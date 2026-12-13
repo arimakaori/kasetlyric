@@ -1,7 +1,7 @@
 import { Panel } from "../components/Panel";
 import { BarisLirik } from "../components/BarisLirik";
 import { Lencana } from "../components/Lencana";
-import { TEKS } from "../lib/strings";
+import { useTeks } from "../lib/i18n/konteks";
 import type { BarisLirik as TipeBaris } from "../lib/tipe";
 
 interface PanelPratinjauProps {
@@ -40,18 +40,19 @@ export function PanelPratinjau({
   onPilihBaris,
   onPilihSumber,
 }: PanelPratinjauProps) {
+  const { t } = useTeks();
   const kosong = baris.length === 0;
 
   return (
     <div className="kolom kolom-tengah">
-      <Panel nomor="02" judul={TEKS.seksi.pratinjau} id="seksi-pratinjau" bracket tanpaPad>
+      <Panel nomor="02" judul={t.seksi.pratinjau} id="seksi-pratinjau" bracket tanpaPad>
         <div className="pratinjau-isi">
           {kosong ? (
             <div className="kosong">
-              <span className="kosong-judul">{TEKS.pratinjau.kosongJudul}</span>
-              <p className="kosong-teks">{TEKS.pratinjau.kosongTeks}</p>
+              <span className="kosong-judul">{t.pratinjau.kosongJudul}</span>
+              <p className="kosong-teks">{t.pratinjau.kosongTeks}</p>
               <button type="button" className="k-btn k-btn-utama" onClick={onPilihSumber}>
-                {TEKS.pratinjau.kosongAksi}
+                {t.pratinjau.kosongAksi}
               </button>
             </div>
           ) : (
@@ -75,8 +76,8 @@ export function PanelPratinjau({
         {kosong ? (
           <div className="contoh">
             <div className="contoh-kepala">
-              <span className="label">{TEKS.pratinjau.contoh}</span>
-              <Lencana status="siap" teks="TATA LETAK" />
+              <span className="label">{t.pratinjau.contoh}</span>
+              <Lencana status="siap" teks={t.pratinjau.lencanaContoh.toUpperCase()} />
             </div>
             <ul className="daftar-lirik">
               {CONTOH.map((b, i) => (

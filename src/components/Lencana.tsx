@@ -1,5 +1,5 @@
 import type { StatusBaris } from "../lib/tipe";
-import { TEKS } from "../lib/strings";
+import { useTeks } from "../lib/i18n/konteks";
 
 const KELAS: Record<StatusBaris, string> = {
   siap: "lencana-siap",
@@ -16,5 +16,6 @@ interface LencanaProps {
 }
 
 export function Lencana({ status, teks }: LencanaProps) {
-  return <span className={`lencana ${KELAS[status]}`}>{teks ?? TEKS.status[status]}</span>;
+  const { t } = useTeks();
+  return <span className={`lencana ${KELAS[status]}`}>{teks ?? t.status[status]}</span>;
 }

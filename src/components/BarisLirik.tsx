@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BarisLirik as TipeBaris } from "../lib/tipe";
-import { TEKS } from "../lib/strings";
+import { useTeks } from "../lib/i18n/konteks";
+import { isi } from "../lib/i18n";
 import { Lencana } from "./Lencana";
 
 interface BarisLirikProps {
@@ -12,6 +13,7 @@ interface BarisLirikProps {
 }
 
 export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikProps) {
+  const { t } = useTeks();
   const [menyunting, setMenyunting] = useState(false);
   const [draf, setDraf] = useState(baris.romaji);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,7 +44,7 @@ export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikP
 
   return (
     <li className="baris-lirik" data-aktif={aktif ? "true" : "false"}>
-      <span className="baris-waktu mono">{baris.waktu ?? "--:--"}</span>
+      <span className="baris-waktu mono">{baris.waktu ?? t.pratinjau.kosongWaktu}</span>
 
       <div className="baris-isi">
         {baris.asli.trim().length > 0 ? <p className="baris-asli">{baris.asli}</p> : null}
@@ -52,7 +54,7 @@ export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikP
             ref={inputRef}
             className="baris-edit"
             value={draf}
-            aria-label={`${TEKS.pratinjau.edit}, baris ${indeks + 1}`}
+            aria-label={isi(t.pratinjau.editBaris, { baris: indeks + 1 })}
             onChange={(e) => setDraf(e.target.value)}
             onBlur={simpan}
             onKeyDown={(e) => {
@@ -70,7 +72,7 @@ export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikP
             type="button"
             className="baris-romaji baris-romaji-bisa-edit"
             onClick={() => setMenyunting(true)}
-            title={TEKS.pratinjau.edit}
+            title={t.pratinjau.edit}
           >
             {baris.romaji}
           </button>

@@ -7,17 +7,34 @@ import { useRomanisasi } from "./useRomanisasi";
 import { parseLrc } from "../lib/lrc/parse";
 import { rakitLrc } from "../lib/keluaran";
 import type { ModeKeluaran } from "../lib/keluaran";
-import { cariLirik } from "../lib/lrclib";
+import { cariLirik, GalatLrclib } from "../lib/lrclib";
 import type { HasilLrclib } from "../lib/lrclib";
 import { bacaOpsi, simpanOpsi } from "../lib/opsiGaya";
 import type { OpsiGaya } from "../lib/opsiGaya";
 import { bacaTema, simpanTema, terapkanTema } from "../lib/tema";
 import type { Tema } from "../lib/tema";
+import { bacaGrid, simpanGrid, terapkanGrid } from "../lib/tema";
+import type { Grid } from "../lib/tema";
+import { bacaBahasa, jamak, isi, simpanBahasa } from "../lib/i18n";
+import type { Bahasa } from "../lib/i18n";
+import { PenyediaTeks, useTeks } from "../lib/i18n/konteks";
+import { KUNCI_GALAT_WORKER } from "../lib/kamus/pesan";
 import { buatZip } from "../lib/zip";
 import type { EntriZip } from "../lib/zip";
 import type { DokumenLrc } from "../lib/tipe";
 
 const DOKUMEN_KOSONG: DokumenLrc = { metadata: [], baris: [] };
+
+/** Catatan status yang disimpan sebagai data, diterjemahkan saat dirender. */
+type Catatan =
+  | { jenis: "memproses"; n: number }
+  | { jenis: "zipSelesai"; n: number }
+  | { jenis: "tanpaBaris" }
+  | { jenis: "tungguKamus" }
+  | { jenis: "dimuat"; judul: string; artis: string; sinkron: boolean };
+
+/** Galat pencarian disimpan sebagai kode supaya ikut berganti bahasa. */
+type GalatPencarian = { jenis: "kode"; galat: GalatLrclib } | { jenis: "kosong" };
 
 function cariMeta(dokumen: DokumenLrc, kunci: string): string {
   return dokumen.metadata.find(([k]) => k.toLowerCase() === kunci)?.[1]?.trim() ?? "";
@@ -61,19 +78,9 @@ function namaUnik(nama: string, dipakai: Set<string>): string {
 }
 
 export function App() {
-  const [opsi, setOpsi] = useState<OpsiGaya>(() => bacaOpsi());
+  const [bahasa, setBahasa] = useState<Bahasa>(() => bacaBahasa());
   const [tema, setTema] = useState<Tema>(() => bacaTema());
-  const [dokumen, setDokumen] = useState<DokumenLrc>(DOKUMEN_KOSONG);
-  const [aktif, setAktif] = useState<number | null>(null);
-  const [mode, setMode] = useState<ModeKeluaran>("romaji");
-  const [catatan, setCatatan] = useState<string | null>(null);
-
-  const [hasilCari, setHasilCari] = useState<HasilLrclib[]>([]);
-  const [sedangCari, setSedangCari] = useState(false);
-  const [galatCari, setGalatCari] = useState<string | null>(null);
-  const pembatalCari = useRef<AbortController | null>(null);
-
-  const { fase, terunduh, total, galat, sibuk, unduh, cobaLagi, romanisasi } = useRomanisasi();
+  const [grid, setGrid] = useState<Grid>(() => bacaGrid());
 
   useEffect(() => {
     terapkanTema(tema);
@@ -88,18 +95,89 @@ export function App() {
     return () => kueri.removeEventListener("change", dengar);
   }, [tema]);
 
+  useEffect(() => {
+    terapkanGrid(grid);
+  }, [grid]);
+
+  const pilihTema = useCallback((baru: Tema) => {
+    setTema(baru);
+    simpanTema(baru);
+    terapkanTema(baru);
+  }, []);
+
+  const putarGrid = useCallback(() => {
+    setGrid((lama) => {
+      const baru: Grid = lama === "nyala" ? "mati" : "nyala";
+      simpanGrid(baru);
+      terapkanGrid(baru);
+      return baru;
+    });
+  }, []);
+
+  const pilihBahasa = useCallback((baru: Bahasa) => {
+    setBahasa(baru);
+    simpanBahasa(baru);
+  }, []);
+
+  return (
+    <PenyediaTeks bahasa={bahasa}>
+      <IsiAplikasi
+        bahasa={bahasa}
+        tema={tema}
+        grid={grid}
+        onPilihTema={pilihTema}
+        onPilihBahasa={pilihBahasa}
+        onPutarGrid={putarGrid}
+      />
+    </PenyediaTeks>
+  );
+}
+
+interface IsiAplikasiProps {
+  bahasa: Bahasa;
+  tema: Tema;
+  grid: Grid;
+  onPilihTema: (tema: Tema) => void;
+  onPilihBahasa: (bahasa: Bahasa) => void;
+  onPutarGrid: () => void;
+}
+
+function IsiAplikasi({
+  bahasa,
+  tema,
+  grid,
+  onPilihTema,
+  onPilihBahasa,
+  onPutarGrid,
+}: IsiAplikasiProps) {
+  const { t } = useTeks();
+
+  const [opsi, setOpsi] = useState<OpsiGaya>(() => bacaOpsi());
+  const [dokumen, setDokumen] = useState<DokumenLrc>(DOKUMEN_KOSONG);
+  const [aktif, setAktif] = useState<number | null>(null);
+  const [mode, setMode] = useState<ModeKeluaran>("romaji");
+  const [catatan, setCatatan] = useState<Catatan | null>(null);
+
+  const [hasilCari, setHasilCari] = useState<HasilLrclib[]>([]);
+  const [sedangCari, setSedangCari] = useState(false);
+  const [galatCari, setGalatCari] = useState<GalatPencarian | null>(null);
+  const pembatalCari = useRef<AbortController | null>(null);
+
+  const { fase, terunduh, total, galat, sibuk, unduh, cobaLagi, romanisasi } = useRomanisasi();
+
+  /* Bahasa ikut menentukan atribut `<html lang>`, judul tab, dan deskripsi. */
+  useEffect(() => {
+    document.documentElement.lang = bahasa;
+    document.title = t.meta.judul;
+
+    const deskripsi = document.querySelector('meta[name="description"]');
+    if (deskripsi) deskripsi.setAttribute("content", t.meta.deskripsi);
+  }, [bahasa, t]);
+
   const ubahOpsi = useCallback((baru: OpsiGaya) => {
     setOpsi(baru);
     simpanOpsi(baru);
   }, []);
-
-  const putarTema = useCallback(() => {
-    const urutan: Tema[] = ["sistem", "gelap", "terang"];
-    const berikut = urutan[(urutan.indexOf(tema) + 1) % urutan.length] ?? "sistem";
-    setTema(berikut);
-    simpanTema(berikut);
-    terapkanTema(berikut);
-  }, [tema]);
 
   const muatDokumen = useCallback((teks: string) => {
     const hasil = parseLrc(teks);
@@ -126,7 +204,7 @@ export function App() {
         return;
       }
 
-      setCatatan(`Mengolah ${berkas.length} berkas…`);
+      setCatatan({ jenis: "memproses", n: berkas.length });
 
       try {
         const daftar = await Promise.all(
@@ -154,9 +232,10 @@ export function App() {
         });
 
         unduhZip("kasetlyric-romaji.zip", entri);
-        setCatatan(`${entri.length} berkas diunduh sebagai .zip.`);
+        setCatatan({ jenis: "zipSelesai", n: entri.length });
       } catch (galatBerkas: unknown) {
-        setCatatan(galatBerkas instanceof Error ? galatBerkas.message : String(galatBerkas));
+        if (import.meta.env.DEV) console.warn("[berkas]", galatBerkas);
+        setCatatan({ jenis: "tanpaBaris" });
       }
     },
     [mode, muatDokumen, romanisasiTeks],
@@ -177,7 +256,7 @@ export function App() {
       .filter(({ baris }) => baris.asli.trim().length > 0);
 
     if (target.length === 0) {
-      setCatatan("Tidak ada baris teks untuk diromanisasi.");
+      setCatatan({ jenis: "tanpaBaris" });
       return;
     }
 
@@ -199,7 +278,8 @@ export function App() {
         return { ...lama, baris };
       });
     } catch (galatJalan: unknown) {
-      setCatatan(galatJalan instanceof Error ? galatJalan.message : String(galatJalan));
+      if (import.meta.env.DEV) console.warn("[romanisasi]", galatJalan);
+      setCatatan({ jenis: "tanpaBaris" });
     }
   }, [dokumen, romanisasiTeks]);
 
@@ -215,11 +295,18 @@ export function App() {
       const hasil = await cariLirik(kueri, pembatal.signal);
       if (pembatal.signal.aborted) return;
       setHasilCari(hasil);
-      if (hasil.length === 0) setGalatCari("Tidak ada hasil. Coba kata kunci lain.");
+      if (hasil.length === 0) setGalatCari({ jenis: "kosong" });
     } catch (galatCariBaru: unknown) {
       if (pembatal.signal.aborted) return;
       setHasilCari([]);
-      setGalatCari(galatCariBaru instanceof Error ? galatCariBaru.message : String(galatCariBaru));
+      setGalatCari(
+        galatCariBaru instanceof GalatLrclib
+          ? { jenis: "kode", galat: galatCariBaru }
+          : {
+              jenis: "kode",
+              galat: new GalatLrclib("lrclibJaringan", {}, { cause: galatCariBaru }),
+            },
+      );
     } finally {
       if (!pembatal.signal.aborted) setSedangCari(false);
     }
@@ -227,14 +314,15 @@ export function App() {
 
   const pilihHasil = useCallback(
     (hasil: HasilLrclib) => {
-      const isi = hasil.lirikSinkron ?? hasil.lirikPolos ?? "";
-      muatDokumen(isi);
+      const teksLirik = hasil.lirikSinkron ?? hasil.lirikPolos ?? "";
+      muatDokumen(teksLirik);
       setHasilCari([]);
-      setCatatan(
-        hasil.lirikSinkron
-          ? `Dimuat: ${hasil.judul} — ${hasil.artis}`
-          : `Dimuat tanpa timestamp: ${hasil.judul} — ${hasil.artis}`,
-      );
+      setCatatan({
+        jenis: "dimuat",
+        judul: hasil.judul,
+        artis: hasil.artis,
+        sinkron: Boolean(hasil.lirikSinkron),
+      });
     },
     [muatDokumen],
   );
@@ -246,9 +334,42 @@ export function App() {
 
   const bisaRomanisasi = fase === "siap" && dokumen.baris.length > 0 && !sibuk;
 
+  const galatCariTeks = useMemo(() => {
+    if (!galatCari) return null;
+    if (galatCari.jenis === "kosong") return t.catatan.cariKosong;
+    return isi(t.galat[galatCari.galat.kode], galatCari.galat.nilai);
+  }, [galatCari, t]);
+
+  const catatanTeks = useMemo(() => {
+    if (!catatan) return null;
+    switch (catatan.jenis) {
+      case "memproses":
+        return jamak(catatan.n, bahasa, t.catatan.memproses);
+      case "zipSelesai":
+        return jamak(catatan.n, bahasa, t.catatan.zipSelesai);
+      case "dimuat":
+        return isi(catatan.sinkron ? t.catatan.dimuat : t.catatan.dimuatTanpaWaktu, {
+          judul: catatan.judul,
+          artis: catatan.artis,
+        });
+      case "tanpaBaris":
+        return t.catatan.tanpaBaris;
+      case "tungguKamus":
+        return t.catatan.tungguKamus;
+    }
+  }, [catatan, bahasa, t]);
+
   return (
     <>
-      <KepalaSitus tema={tema} faseKamus={fase} onPutarTema={putarTema} />
+      <KepalaSitus
+        tema={tema}
+        bahasa={bahasa}
+        grid={grid}
+        faseKamus={fase}
+        onPilihTema={onPilihTema}
+        onPilihBahasa={onPilihBahasa}
+        onPutarGrid={onPutarGrid}
+      />
 
       <main className="tata-letak">
         <PanelUnggah
@@ -258,7 +379,7 @@ export function App() {
           terunduh={terunduh}
           total={total}
           onUnduhKamus={unduh}
-          onNantiKamus={() => setCatatan("Romanisasi menunggu kamus diunduh.")}
+          onNantiKamus={() => setCatatan({ jenis: "tungguKamus" })}
           onCobaLagiKamus={cobaLagi}
           onBerkas={(berkas) => {
             void tanganiBerkas(berkas);
@@ -273,7 +394,7 @@ export function App() {
           }}
           sedangCari={sedangCari}
           hasilCari={hasilCari}
-          galatCari={galatCari}
+          galatCari={galatCariTeks}
           onPilihHasil={pilihHasil}
         />
 
@@ -305,20 +426,18 @@ export function App() {
       </main>
 
       <footer className="situs-kaki">
-        <span className="label">KasetLyric · UniDic · tanpa server</span>
-        <span className="label">
-          Gaya visual terinspirasi estetika sci-fi industrial; tidak berafiliasi.
-        </span>
+        <span className="label">{t.kaki.kiri}</span>
+        <span className="label">{t.kaki.kanan}</span>
       </footer>
 
       {galat ? (
         <p className="catatan-global" role="alert">
-          {galat}
+          {t.galat[KUNCI_GALAT_WORKER[galat]]}
         </p>
       ) : null}
-      {catatan ? (
+      {catatanTeks ? (
         <p className="catatan-global" role="status">
-          {catatan}
+          {catatanTeks}
         </p>
       ) : null}
     </>

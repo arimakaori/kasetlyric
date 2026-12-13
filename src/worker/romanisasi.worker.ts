@@ -10,7 +10,7 @@ import init, { loadDictionaryFromBytes, TokenizerBuilder } from "lindera-wasm";
 import { downloadDictionary, hasDictionary, loadDictionaryFiles } from "lindera-wasm/opfs";
 import dataPengecualian from "../../data/overrides.json";
 import { NAMA_KAMUS, UKURAN_KAMUS, URL_KAMUS } from "../lib/kamus/konstanta";
-import type { PesanDariWorker, PesanKeWorker } from "../lib/kamus/pesan";
+import type { KodeGalatWorker, PesanDariWorker, PesanKeWorker } from "../lib/kamus/pesan";
 import type { OpsiGaya } from "../lib/opsiGaya";
 import { bacaPengecualian } from "../lib/overrides";
 import { buatRomanizerJepang } from "../lib/romaji/jepang";
@@ -28,6 +28,30 @@ function kirim(pesan: PesanDariWorker): void {
 
 function pesanGalat(galat: unknown): string {
   return galat instanceof Error ? galat.message : String(galat);
+}
+
+/**
+ * Petakan galat ke kode yang bisa diterjemahkan UI.
+ *
+ * Hanya kanal galat yang berubah di fase ini: tokenizer, kamus, dan logika
+ * romanisasi tidak disentuh.
+ */
+function kodeGalat(galat: unknown, bawaan: KodeGalatWorker): KodeGalatWorker {
+  if (galat instanceof Error) {
+    const nama = galat.name;
+    if (nama === "QuotaExceededError" || nama === "NotAllowedError") {
+      return "kamus-tidak-tersimpan";
+    }
+    if (/quota|storage|penyimpanan|opfs/i.test(galat.message)) {
+      return "kamus-tidak-tersimpan";
+    }
+  }
+  return bawaan;
+}
+
+/** Laporkan galat ke UI dalam bentuk kode; teks mentah hanya untuk log. */
+function kirimGalat(galat: unknown, bawaan: KodeGalatWorker): void {
+  kirim({ jenis: "galat", kode: kodeGalat(galat, bawaan), pesan: pesanGalat(galat) });
 }
 
 async function buatRomanizer(): Promise<Romanizer> {
@@ -72,7 +96,7 @@ function pastikanRomanizer(): Promise<Romanizer> {
     })
     .catch((galat: unknown) => {
       memuat = null;
-      kirim({ jenis: "galat", pesan: pesanGalat(galat) });
+      kirimGalat(galat, "kamus-gagal");
       kirim({ jenis: "fase", fase: "gagal" });
       throw galat;
     });
@@ -115,7 +139,7 @@ async function unduhKamus(): Promise<void> {
 
     await pastikanRomanizer();
   } catch (galat) {
-    kirim({ jenis: "galat", pesan: pesanGalat(galat) });
+    kirimGalat(galat, "kamus-gagal");
     kirim({ jenis: "fase", fase: "gagal" });
   }
 }

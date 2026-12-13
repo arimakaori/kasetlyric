@@ -16,6 +16,28 @@ export interface HasilLrclib {
   lirikPolos: string | null;
 }
 
+/**
+ * Kode galat pencarian. UI menerjemahkannya lewat kamus teks; `Error.message`
+ * hanya memuat kode yang sama, bukan kalimat siap tampil.
+ */
+export type KodeGalatLrclib = "lrclibWaktu" | "lrclibJaringan" | "lrclibHttp" | "lrclibBalasan";
+
+export class GalatLrclib extends Error {
+  readonly kode: KodeGalatLrclib;
+  readonly nilai: Record<string, string | number>;
+
+  constructor(
+    kode: KodeGalatLrclib,
+    nilai: Record<string, string | number> = {},
+    opsi?: { cause?: unknown },
+  ) {
+    super(kode, opsi);
+    this.name = "GalatLrclib";
+    this.kode = kode;
+    this.nilai = nilai;
+  }
+}
+
 interface MentahLrclib {
   id?: unknown;
   trackName?: unknown;
@@ -28,7 +50,7 @@ interface MentahLrclib {
 }
 
 const DASAR = "https://lrclib.net/api/search";
-const AGEN = "KasetLyric/0.1 (+https://github.com/)";
+const AGEN = "KasetLyric/0.1 (+https://github.com/arimakaori/kasetlyric)";
 const BATAS_MS = 8000;
 
 const teks = (nilai: unknown): string => (typeof nilai === "string" ? nilai : "");
@@ -89,18 +111,18 @@ export async function cariLirik(kueri: string, sinyal?: AbortSignal): Promise<Ha
     });
   } catch (galat: unknown) {
     if (galat instanceof DOMException && galat.name === "TimeoutError") {
-      throw new Error("LRCLIB tidak menjawab dalam 8 detik. Coba lagi.", { cause: galat });
+      throw new GalatLrclib("lrclibWaktu", {}, { cause: galat });
     }
-    throw new Error("Tidak bisa menghubungi LRCLIB. Periksa koneksi.", { cause: galat });
+    throw new GalatLrclib("lrclibJaringan", {}, { cause: galat });
   }
 
   if (!respons.ok) {
-    throw new Error(`LRCLIB menolak permintaan (HTTP ${respons.status}).`);
+    throw new GalatLrclib("lrclibHttp", { status: respons.status });
   }
 
   try {
     return petakanHasil(await respons.json());
   } catch (galat: unknown) {
-    throw new Error("Balasan LRCLIB tidak bisa dibaca.", { cause: galat });
+    throw new GalatLrclib("lrclibBalasan", {}, { cause: galat });
   }
 }

@@ -1,6 +1,6 @@
 import { Panel } from "../components/Panel";
 import { Tombol } from "../components/Tombol";
-import { TEKS } from "../lib/strings";
+import { useTeks } from "../lib/i18n/konteks";
 import { MODE_KELUARAN } from "../lib/keluaran";
 import type { ModeKeluaran } from "../lib/keluaran";
 
@@ -19,45 +19,55 @@ export function PanelUnduh({
   onUnduhLrc,
   onUnduhZip,
 }: PanelUnduhProps) {
+  const { t } = useTeks();
+
   return (
     <div className="kolom kolom-unduh">
-      <Panel nomor="03" judul={TEKS.seksi.unduh} id="seksi-unduh">
+      <Panel nomor="03" judul={t.seksi.unduh} id="seksi-unduh">
         <fieldset className="mode">
-          <legend className="label">{TEKS.unduh.mode}</legend>
+          <legend className="label">{t.unduh.mode}</legend>
 
-          {MODE_KELUARAN.map((m) => (
-            <label key={m.id} className="mode-opsi" data-aktif={mode === m.id ? "true" : "false"}>
-              <input
-                type="radio"
-                name="mode-keluaran"
-                value={m.id}
-                checked={mode === m.id}
-                onChange={() => onUbahMode(m.id)}
-              />
-              <span className="mode-teks">
-                <span className="mode-label">{m.label}</span>
-                <span className="mode-ket">{m.keterangan}</span>
-              </span>
-            </label>
-          ))}
+          {MODE_KELUARAN.map((id) => {
+            const teks =
+              id === "romaji"
+                ? t.mode.romaji
+                : id === "dua-baris"
+                  ? t.mode.duaBaris
+                  : t.mode.romajiBertag;
+            return (
+              <label key={id} className="mode-opsi" data-aktif={mode === id ? "true" : "false"}>
+                <input
+                  type="radio"
+                  name="mode-keluaran"
+                  value={id}
+                  checked={mode === id}
+                  onChange={() => onUbahMode(id)}
+                />
+                <span className="mode-teks">
+                  <span className="mode-label">{teks.label}</span>
+                  <span className="mode-ket">{teks.keterangan}</span>
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
 
         <div className="unduh-aksi">
           <Tombol varian="utama" lebar onClick={onUnduhLrc} disabled={!bisaUnduh}>
-            {TEKS.unduh.unduhLrc}
+            {t.unduh.unduhLrc}
           </Tombol>
           <Tombol lebar onClick={onUnduhZip} disabled={!bisaUnduh}>
-            {TEKS.unduh.unduhZip}
+            {t.unduh.unduhZip}
           </Tombol>
-          {!bisaUnduh ? <p className="catatan">{TEKS.unduh.belumSiap}</p> : null}
+          {!bisaUnduh ? <p className="catatan">{t.unduh.belumSiap}</p> : null}
         </div>
       </Panel>
 
-      <Panel judul="Catatan" id="seksi-catatan">
+      <Panel judul={t.seksi.catatan} id="seksi-catatan">
         <ul className="catatan-daftar">
-          <li>Lirik tidak dikirim ke server. Semua diproses di tab ini.</li>
-          <li>Timestamp dan tag metadata LRC dipertahankan.</li>
-          <li>Baris Latin seperti “YES YES” dibiarkan apa adanya.</li>
+          <li>{t.catatanPanel.server}</li>
+          <li>{t.catatanPanel.waktu}</li>
+          <li>{t.catatanPanel.latin}</li>
         </ul>
       </Panel>
     </div>

@@ -1,5 +1,9 @@
-/** Format durasi detik ke `mm:ss` (atau `h:mm:ss` bila lebih dari satu jam). */
-export function formatDurasi(detik: number): string {
+import { LOKAL } from "./i18n";
+import type { Bahasa } from "./i18n";
+
+/** Format durasi detik ke `mm:ss` (atau `h:mm:ss` bila lebih dari satu jam). */ export function formatDurasi(
+  detik: number,
+): string {
   if (!Number.isFinite(detik) || detik < 0) return "00:00";
 
   const total = Math.floor(detik);
@@ -12,19 +16,20 @@ export function formatDurasi(detik: number): string {
   return jam > 0 ? `${jam}:${dua(menit)}:${dua(sisa)}` : `${dua(menit)}:${dua(sisa)}`;
 }
 
-/** Format byte ke satuan desimal (MB, bukan MiB) dengan koma sebagai pemisah. */
-export function formatUkuran(byte: number): string {
+/** Format byte ke satuan desimal (MB, bukan MiB) sesuai bahasa aktif. */
+export function formatUkuran(byte: number, bahasa: Bahasa = "id"): string {
   if (!Number.isFinite(byte) || byte <= 0) return "0 MB";
 
   const mb = byte / 1_000_000;
+  const lokal = LOKAL[bahasa];
 
   if (mb >= 1000) {
-    return `${(mb / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} GB`;
+    return `${(mb / 1000).toLocaleString(lokal, { maximumFractionDigits: 2 })} GB`;
   }
   if (mb >= 1) {
-    return `${mb.toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`;
+    return `${mb.toLocaleString(lokal, { maximumFractionDigits: 1 })} MB`;
   }
-  return `${(byte / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} KB`;
+  return `${(byte / 1000).toLocaleString(lokal, { maximumFractionDigits: 0 })} KB`;
 }
 
 /** Persen bulat dari dua angka; aman untuk pembagi nol. */
