@@ -71,6 +71,8 @@ export function useRomanisasi(): GunaRomanisasi {
       if (!tunggu) return;
       menunggu.current.delete(pesan.id);
       tunggu.selesai(pesan.teks);
+      // Tanpa ini tombol Romanisasi tetap mati setelah pemakaian pertama.
+      if (menunggu.current.size === 0) setSibuk(false);
     };
 
     pekerja.current = worker;
