@@ -7,6 +7,7 @@ import { PilihanGaya } from "../../components/PilihanGaya";
 import { PilihanMode } from "../../components/PilihanMode";
 import { StatusKamus } from "../../components/StatusKamus";
 import { JudulHalaman } from "../../components/JudulHalaman";
+import { RemahBeranda } from "../../components/RemahBeranda";
 import { PanelPratinjau } from "../PanelPratinjau";
 import { PanelUnduh } from "../PanelUnduh";
 import { useRomanisasi } from "../useRomanisasi";
@@ -406,9 +407,7 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
   return (
     <>
       <div className="kepala-halaman">
-        <a className="remah" href="#/">
-          ← {t.halaman.beranda}
-        </a>
+        <RemahBeranda />
         <JudulHalaman kecil>{t.bahasa.ja.nama}</JudulHalaman>
       </div>
 

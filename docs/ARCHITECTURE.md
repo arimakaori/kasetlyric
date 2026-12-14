@@ -485,9 +485,18 @@ Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
 
 ### 14.9 Verifikasi
 
-- `npm run test` — 202 test, termasuk `tests/rute.test.ts`,
-  `tests/lirikSinkron.test.ts`, dan paritas kunci locale id/en di
-  `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
+- `npm run test` — 205 test, termasuk `tests/rute.test.ts`,
+  `tests/lirikSinkron.test.ts`, `tests/encoding.test.ts`, dan paritas kunci
+  locale id/en di `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
+- `tests/encoding.test.ts` memindai seluruh `src/` untuk BOM UTF-8, urutan
+  mojibake hasil UTF-8 yang dibaca sebagai cp1252, karakter pengganti U+FFFD, dan
+  kendali C1. Test ini ada karena satu berkas pernah ditulis ulang lewat
+  `Get-Content` tanpa `-Encoding` lalu `Set-Content -Encoding utf8`: panah remah
+  di halaman Mandarin/Korea/Inggris berubah jadi dua huruf beraksen plus karakter
+  kendali, dan hanya kelihatan di tangkapan layar.
+- Remah "Beranda" digambar oleh `src/components/RemahBeranda.tsx` dengan SVG
+  inline (`aria-hidden`), bukan karakter panah, supaya tidak bergantung pada
+  encoding berkas.
 - `npm run evaluasi` — angka identik dengan baseline: terpisah 100/100/100,
   tahan 96,0/99,1/80,0, pengembangan 100.
 - `npm run uji:browser` — membuka `#/` dan `#/en`, memastikan **0** permintaan ke

@@ -610,6 +610,9 @@ textarea.k-input {
 }
 
 .remah {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: center;
   align-self: flex-start;
   font-family: var(--font-mono);
   font-size: var(--t-label);
@@ -617,6 +620,11 @@ textarea.k-input {
   text-transform: uppercase;
   color: var(--ink-muted);
   text-decoration: none;
+}
+
+/* Panah remah digambar, bukan diketik: lihat RemahBeranda.tsx. */
+.remah-panah {
+  flex: none;
 }
 
 .remah:hover {

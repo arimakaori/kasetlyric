@@ -177,6 +177,13 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   kamus/WASM/skrip Worker, sementara `#/ja` memuatnya.
 - Jangan mengubah mesin romanisasi, kamus, `data/`, `tests/golden/`, atau logika
   `src/worker/` saat mengerjakan halaman. `npm run evaluasi` harus tetap sama.
+- **Panah dan ikon tidak pernah diketik sebagai karakter.** Remah "Beranda" memakai
+  `src/components/RemahBeranda.tsx` (SVG inline, `aria-hidden`). Alasannya nyata:
+  `←` di `HalamanBahasa.tsx` pernah jadi dua huruf beraksen plus karakter kendali
+  karena berkasnya ditulis ulang lewat `Get-Content` tanpa `-Encoding`.
+- `tests/encoding.test.ts` memindai `src/` untuk BOM, mojibake, U+FFFD, dan
+  kendali C1. Kalau test ini gagal, jangan tambal teksnya — cari berkas yang
+  ditulis alat yang salah baca encoding.
 
 ## Deploy
 
@@ -196,6 +203,13 @@ gh run watch <id> --exit-status
 - Output konsol merusak CJK. Verifikasi isi berkas lewat alat baca berkas atau
   `node -e`, jangan lewat `Get-Content` yang ditampilkan ke konsol.
 - Jangan pakai `Add-Content`/`Set-Content` untuk berkas berisi CJK.
+- **Jangan pernah menulis ulang berkas dengan `Get-Content … | Set-Content`.**
+  `Get-Content` tanpa `-Encoding` membaca UTF-8 sebagai ANSI (cp1252), dan
+  `Set-Content -Encoding utf8` menambahkan BOM. Itu yang membuat `←` di
+  `HalamanBahasa.tsx` dan tanda pisah `—` rusak tanpa terlihat di diff. Untuk
+  menyunting berkas non-ASCII, pakai alat edit, atau skrip Node dengan
+  `fs.readFileSync(f, "utf8")` / `fs.writeFileSync(f, s, "utf8")`. Jangan lewat
+  redirect atau `Out-File` bawaan PowerShell.
 - `Select-Object -First` mematikan pipeline lebih awal; jangan dipakai di tengah
   skrip panjang yang masih perlu jalan.
 - PowerShell kadang melaporkan exit code 1 palsu untuk `git push` karena output

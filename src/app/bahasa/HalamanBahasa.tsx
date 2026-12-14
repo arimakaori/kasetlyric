@@ -1,8 +1,9 @@
-﻿import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelSumber } from "../../components/PanelSumber";
 import type { PesanCari } from "../../components/PanelSumber";
 import { PratinjauTeks } from "../../components/PratinjauTeks";
 import { JudulHalaman } from "../../components/JudulHalaman";
+import { RemahBeranda } from "../../components/RemahBeranda";
 import { PanelUnduh } from "../PanelUnduh";
 import { useTersimpan } from "../gudang";
 import { parseLrc } from "../../lib/lrc/parse";
@@ -62,7 +63,7 @@ interface HalamanBahasaProps {
  *
  * Satu template, satu perilaku: cari lirik bersinkron di LRCLIB atau unggah
  * .lrc, lalu unduh isinya apa adanya. Tidak ada Worker, tidak ada romanisasi,
- * dan tidak ada penyaringan bahasa â€” LRCLIB sendiri tidak menyaringnya.
+ * dan tidak ada penyaringan bahasa — LRCLIB sendiri tidak menyaringnya.
  */
 export function HalamanBahasa({ kode }: HalamanBahasaProps) {
   const { t, bahasa } = useTeks();
@@ -233,9 +234,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
   return (
     <>
       <div className="kepala-halaman">
-        <a className="remah" href="#/">
-          â† {t.halaman.beranda}
-        </a>
+        <RemahBeranda />
         <JudulHalaman kecil>{t.bahasa[kode].nama}</JudulHalaman>
       </div>
 
