@@ -14,14 +14,70 @@ export const id = {
     deskripsi:
       "Ubah lirik Jepang berformat .lrc menjadi romaji berbasis UniDic. Semua diproses di browser, tanpa unggah ke server.",
     noscript: "KasetLyric membutuhkan JavaScript. Semua pemrosesan lirik berjalan di browser.",
+    berandaJudul: "KasetLyric — Lirik .lrc untuk pemutar musikmu",
+    berandaDeskripsi:
+      "Cari lirik .lrc bersinkron atau unggah milikmu, lalu unduh dengan nama berkas yang rapi. Lagu Jepang bisa diromanisasi lebih dulu. Semua diproses di browser.",
   },
 
   merek: "KasetLyric",
   versi: "v0.1 // MIT",
   tagline: "Romanisasi lirik .lrc berbasis UniDic. Semua diproses di browser.",
 
+  beranda: {
+    judul: "Unduh lirik .lrc, siap dipakai di pemutar musikmu.",
+    lead: "KasetLyric mencari lirik bersinkron (.lrc) untuk lagu pilihanmu dan menyimpannya dengan nama berkas yang rapi. Untuk lagu Jepang, liriknya bisa diubah ke romaji dulu. Semua diproses di browser: tanpa akun, tanpa server.",
+    pilihBahasa: "Pilih bahasa lagu",
+    caraKerja: "Cara kerjanya",
+    privasi: "Lirik tidak dikirim ke server mana pun. Tidak ada akun, tidak ada analitik.",
+    langkah: {
+      pilih: {
+        judul: "Pilih bahasa",
+        teks: "Tiap bahasa punya halamannya sendiri.",
+      },
+      cari: {
+        judul: "Cari atau unggah",
+        teks: "Cari judul atau artis, atau unggah .lrc milikmu.",
+      },
+      unduh: {
+        judul: "Unduh",
+        teks: "Berkas tersimpan sebagai “Judul - Artis.lrc”.",
+      },
+    },
+  },
+
+  bahasa: {
+    ja: {
+      nama: "Jepang",
+      aksara: "日本語",
+      deskripsi: "Romanisasi ke romaji berbasis UniDic, lalu unduh.",
+      lencana: "Romaji + unduh",
+    },
+    zh: {
+      nama: "Mandarin",
+      aksara: "中文",
+      deskripsi: "Cari lirik bersinkron dan unduh langsung.",
+      lencana: "Unduh saja",
+    },
+    ko: {
+      nama: "Korea",
+      aksara: "한국어",
+      deskripsi: "Cari lirik bersinkron dan unduh langsung.",
+      lencana: "Unduh saja",
+    },
+    en: {
+      nama: "Inggris",
+      aksara: "EN",
+      deskripsi: "Cari lirik bersinkron dan unduh langsung.",
+      lencana: "Unduh saja",
+    },
+  },
+
+  halaman: {
+    beranda: "Beranda",
+    memuat: "Memuat halaman…",
+  },
+
   kepala: {
-    beranda: "Kembali ke atas",
     tema: "Tema",
     temaSistem: "Sistem",
     temaGelap: "Gelap",

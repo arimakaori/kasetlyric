@@ -26,6 +26,13 @@ const URL_SITUS = ambil("--url", "http://localhost:5173/");
 const PROFIL_TETAP = ambil("--profil", "");
 const PORT = 9222;
 
+/** Uji ini menguji alur romanisasi, jadi selalu berangkat dari halaman Jepang. */
+const URL_UJI = (() => {
+  const alamat = new URL(URL_SITUS);
+  alamat.hash = "#/ja";
+  return alamat.toString();
+})();
+
 const CONTOH_LRC = [
   "[ti:Uji Asap]",
   "[ar:KasetLyric]",
@@ -122,7 +129,7 @@ async function main() {
     await tungguPort();
 
     const target = await (
-      await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_SITUS)}`, {
+      await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_UJI)}`, {
         method: "PUT",
       })
     ).json();

@@ -11,14 +11,70 @@ export const en: KamusTeks = {
     deskripsi:
       "Convert Japanese .lrc lyrics into UniDic-based romaji. Everything runs in the browser; nothing is uploaded.",
     noscript: "KasetLyric requires JavaScript. All lyric processing runs in the browser.",
+    berandaJudul: "KasetLyric — .lrc lyrics for your music player",
+    berandaDeskripsi:
+      "Find synced .lrc lyrics or upload your own, then download them with a clean file name. Japanese songs can be romanized first. Everything runs in the browser.",
   },
 
   merek: "KasetLyric",
   versi: "v0.1 // MIT",
   tagline: "UniDic-based .lrc lyric romanization. Everything runs in the browser.",
 
+  beranda: {
+    judul: "Download .lrc lyrics, ready for your music player.",
+    lead: "KasetLyric finds synced lyrics (.lrc) for the song you pick and saves them with a clean file name. For Japanese songs you can convert the lyrics to romaji first. Everything runs in your browser: no account, no server.",
+    pilihBahasa: "Choose the song’s language",
+    caraKerja: "How it works",
+    privasi: "Lyrics are never sent to a server. No account, no analytics.",
+    langkah: {
+      pilih: {
+        judul: "Pick a language",
+        teks: "Each language has its own page.",
+      },
+      cari: {
+        judul: "Search or upload",
+        teks: "Search by title or artist, or upload your own .lrc.",
+      },
+      unduh: {
+        judul: "Download",
+        teks: "The file is saved as “Title - Artist.lrc”.",
+      },
+    },
+  },
+
+  bahasa: {
+    ja: {
+      nama: "Japanese",
+      aksara: "日本語",
+      deskripsi: "Romanize to romaji with UniDic, then download.",
+      lencana: "Romaji + download",
+    },
+    zh: {
+      nama: "Mandarin",
+      aksara: "中文",
+      deskripsi: "Find synced lyrics and download right away.",
+      lencana: "Download only",
+    },
+    ko: {
+      nama: "Korean",
+      aksara: "한국어",
+      deskripsi: "Find synced lyrics and download right away.",
+      lencana: "Download only",
+    },
+    en: {
+      nama: "English",
+      aksara: "EN",
+      deskripsi: "Find synced lyrics and download right away.",
+      lencana: "Download only",
+    },
+  },
+
+  halaman: {
+    beranda: "Home",
+    memuat: "Loading page…",
+  },
+
   kepala: {
-    beranda: "Back to top",
     tema: "Theme",
     temaSistem: "System",
     temaGelap: "Dark",

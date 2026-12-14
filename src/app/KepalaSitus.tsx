@@ -9,7 +9,8 @@ interface KepalaSitusProps {
   tema: Tema;
   bahasa: Bahasa;
   grid: Grid;
-  faseKamus: FaseKamus;
+  /** `null` di beranda dan halaman non-Jepang: kamus tidak dipakai di sana. */
+  faseKamus: FaseKamus | null;
   onPilihTema: (tema: Tema) => void;
   onPilihBahasa: (bahasa: Bahasa) => void;
   onPutarGrid: () => void;
@@ -51,8 +52,8 @@ export function KepalaSitus({
   ];
 
   return (
-    <header className="situs-kepala" id="atas">
-      <a className="situs-logo" href="#atas" aria-label={t.kepala.beranda}>
+    <header className="situs-kepala">
+      <a className="situs-logo" href="#/" aria-label={t.halaman.beranda}>
         <img src={IKON} alt="" width={28} height={28} decoding="async" />
       </a>
 
@@ -63,9 +64,11 @@ export function KepalaSitus({
 
       <span className="situs-spacer" />
 
-      <span className="label situs-kamus" data-fase={faseKamus}>
-        {t.kepala.kamus}: {labelKamus[faseKamus]}
-      </span>
+      {faseKamus ? (
+        <span className="label situs-kamus" data-fase={faseKamus}>
+          {t.kepala.kamus}: {labelKamus[faseKamus]}
+        </span>
+      ) : null}
 
       <Segmen
         label={t.kepala.tema}
