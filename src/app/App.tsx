@@ -26,6 +26,11 @@ const HalamanJepang = lazy(() =>
   import("./jepang/HalamanJepang").then((modul) => ({ default: modul.HalamanJepang })),
 );
 
+/** Template unduh-saja untuk Mandarin, Korea, dan Inggris. */
+const HalamanBahasa = lazy(() =>
+  import("./bahasa/HalamanBahasa").then((modul) => ({ default: modul.HalamanBahasa })),
+);
+
 export function App() {
   const [bahasa, setBahasa] = useState<Bahasa>(() => bacaBahasa());
   const [tema, setTema] = useState<Tema>(() => bacaTema());
@@ -144,7 +149,11 @@ function Kerangka({ bahasa, tema, grid, onPilihTema, onPilihBahasa, onPutarGrid 
             </p>
           }
         >
-          <HalamanJepang onFaseKamus={laporFase} />
+          {rute.kode === "ja" ? (
+            <HalamanJepang onFaseKamus={laporFase} />
+          ) : (
+            <HalamanBahasa kode={rute.kode} />
+          )}
         </Suspense>
       )}
 

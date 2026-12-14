@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PanelUnggah } from "../PanelUnggah";
+import { Panel } from "../../components/Panel";
+import { Tombol } from "../../components/Tombol";
+import { PanelSumber } from "../../components/PanelSumber";
+import type { PesanCari } from "../../components/PanelSumber";
+import { PilihanGaya } from "../../components/PilihanGaya";
+import { PilihanMode } from "../../components/PilihanMode";
+import { StatusKamus } from "../../components/StatusKamus";
+import { JudulHalaman } from "../../components/JudulHalaman";
 import { PanelPratinjau } from "../PanelPratinjau";
 import { PanelUnduh } from "../PanelUnduh";
 import { useRomanisasi } from "../useRomanisasi";
 import { useTersimpan } from "../gudang";
-import { JudulHalaman } from "../../components/JudulHalaman";
 import { parseLrc } from "../../lib/lrc/parse";
 import { rakitLrc } from "../../lib/keluaran";
 import type { ModeKeluaran } from "../../lib/keluaran";
@@ -16,12 +22,27 @@ import { jamak, isi } from "../../lib/i18n";
 import { useTeks } from "../../lib/i18n/konteks";
 import { KUNCI_GALAT_WORKER } from "../../lib/kamus/pesan";
 import type { FaseKamus } from "../../lib/kamus/fase";
-import { namaLrc, namaZip } from "../../lib/namaBerkas";
+import {
+  NAMA_CADANGAN,
+  NAMA_ZIP_ROMAJI,
+  namaDariSuntingan,
+  namaLrc,
+  namaUnik,
+  namaZip,
+} from "../../lib/namaBerkas";
 import { buatZip } from "../../lib/zip";
 import type { EntriZip } from "../../lib/zip";
 import type { DokumenLrc } from "../../lib/tipe";
 
 const DOKUMEN_KOSONG: DokumenLrc = { metadata: [], baris: [] };
+
+/** Asal lirik aktif, dipakai untuk menyusun nama berkas otomatis. */
+interface Sumber {
+  judul: string;
+  artis: string;
+  /** Nama berkas unggahan tanpa akhiran, bila lirik datang dari unggahan. */
+  berkas: string;
+}
 
 /** Catatan status yang disimpan sebagai data, diterjemahkan saat dirender. */
 type Catatan =
@@ -56,18 +77,6 @@ function unduhZip(nama: string, entri: EntriZip[]): void {
   unduhBlob(nama, new Blob([data as BlobPart], { type: "application/zip" }));
 }
 
-function namaUnik(nama: string, dipakai: Set<string>): string {
-  const dasar = nama.replace(/\.lrc$/i, "");
-  let calon = `${dasar}.lrc`;
-  let n = 2;
-  while (dipakai.has(calon)) {
-    calon = `${dasar} (${n}).lrc`;
-    n += 1;
-  }
-  dipakai.add(calon);
-  return calon;
-}
-
 interface HalamanJepangProps {
   /** Diteruskan ke header supaya indikator kamus ikut status Worker. */
   onFaseKamus: (fase: FaseKamus) => void;
@@ -90,6 +99,8 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
   const [catatan, setCatatan] = useTersimpan<Catatan | null>("ja:catatan", null);
   const [hasilCari, setHasilCari] = useTersimpan<HasilLrclib[]>("ja:hasil", []);
   const [galatCari, setGalatCari] = useTersimpan<GalatPencarian | null>("ja:galatCari", null);
+  const [sumber, setSumber] = useTersimpan<Sumber | null>("ja:sumber", null);
+  const [suntingan, setSuntingan] = useTersimpan<string | null>("ja:suntingan", null);
   const [sedangCari, setSedangCari] = useState(false);
   const pembatalCari = useRef<AbortController | null>(null);
 
@@ -105,13 +116,15 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
   }, []);
 
   const muatDokumen = useCallback(
-    (teks: string) => {
+    (teks: string, asal: Sumber | null) => {
       const hasil = parseLrc(teks);
       setDokumen(hasil);
       setAktif(hasil.baris.length > 0 ? 0 : null);
       setCatatan(null);
+      setSumber(asal);
+      setSuntingan(null);
     },
-    [setAktif, setCatatan, setDokumen],
+    [setAktif, setCatatan, setDokumen, setSumber, setSuntingan],
   );
 
   /** Romanisasi daftar teks, mengembalikan hasil sejajar indeks. */
@@ -123,38 +136,81 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
     [opsi, romanisasi],
   );
 
-  /**
-   * Nama berkas dari metadata: `Judul - Artis.lrc`, diromankan lebih dulu.
-   *
-   * Bila romanisasi gagal atau kosong, teks asli yang sudah dibersihkan dipakai.
-   * Unduhan tidak boleh gagal hanya karena nama.
-   */
-  const namaDokumen = useCallback(
-    async (dok: DokumenLrc, cadangan: string): Promise<string> => {
-      const judul = cariMeta(dok, "ti");
-      const artis = cariMeta(dok, "ar");
-      if (judul.length === 0 && artis.length === 0) return namaLrc("", "", cadangan);
+  const namaSumber = useMemo(
+    () => ({
+      judul: (sumber?.judul || cariMeta(dokumen, "ti")).trim(),
+      artis: (sumber?.artis || cariMeta(dokumen, "ar")).trim(),
+      berkas: sumber?.berkas?.trim() ?? "",
+    }),
+    [dokumen, sumber],
+  );
 
+  /**
+   * Nama berkas otomatis: `Judul - Artis.lrc`.
+   *
+   * Judul dan artis diromankan lebih dulu bila kamus siap; bila romanisasi gagal
+   * atau belum siap, aksara aslinya yang dipakai. Unduhan tidak boleh gagal
+   * hanya karena nama.
+   */
+  const [namaOtomatis, setNamaOtomatis] = useState(() => namaLrc("", "", NAMA_CADANGAN));
+
+  useEffect(() => {
+    let batal = false;
+    const { judul, artis, berkas } = namaSumber;
+    const cadangan = berkas || NAMA_CADANGAN;
+    const pasang = (nama: string) => {
+      if (!batal) setNamaOtomatis(nama);
+    };
+
+    if (judul.length === 0 && artis.length === 0) {
+      pasang(namaLrc("", "", cadangan));
+      return;
+    }
+
+    const apaAdanya = namaLrc(judul, artis, cadangan);
+    if (fase !== "siap") {
+      pasang(apaAdanya);
+      return;
+    }
+
+    void (async () => {
       try {
-        const hasil = await romanisasiTeks([judul, artis].filter((x) => x.length > 0));
+        const daftar = [judul, artis].filter((x) => x.length > 0);
+        const hasil = await romanisasiTeks(daftar);
         let urutan = 0;
         const judulRomaji = judul.length > 0 ? (hasil[urutan++] ?? "") : "";
         const artisRomaji = artis.length > 0 ? (hasil[urutan++] ?? "") : "";
-        return namaLrc(judulRomaji || judul, artisRomaji || artis, cadangan);
+        pasang(namaLrc(judulRomaji || judul, artisRomaji || artis, cadangan));
       } catch (galatNama: unknown) {
         if (import.meta.env.DEV) console.warn("[nama]", galatNama);
-        return namaLrc(judul, artis, cadangan);
+        pasang(apaAdanya);
       }
-    },
-    [romanisasiTeks],
+    })();
+
+    return () => {
+      batal = true;
+    };
+  }, [fase, namaSumber, romanisasiTeks]);
+
+  const nilaiNama = suntingan ?? namaOtomatis;
+  const ubahNama = useCallback(
+    (nilai: string) => setSuntingan(nilai.length > 0 ? nilai : null),
+    [setSuntingan],
   );
+  const namaUnduhan =
+    suntingan && suntingan.trim().length > 0 ? namaDariSuntingan(suntingan) : namaOtomatis;
 
   const tanganiBerkas = useCallback(
     async (berkas: File[]) => {
       if (berkas.length === 0) return;
 
       if (berkas.length === 1) {
-        muatDokumen(await berkas[0]!.text());
+        const satu = berkas[0]!;
+        muatDokumen(await satu.text(), {
+          judul: "",
+          artis: "",
+          berkas: satu.name.replace(/\.lrc$/i, ""),
+        });
         return;
       }
 
@@ -203,7 +259,7 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
           };
         });
 
-        unduhZip("kasetlyric-romaji.zip", entri);
+        unduhZip(NAMA_ZIP_ROMAJI, entri);
         setCatatan({ jenis: "zipSelesai", n: entri.length });
       } catch (galatBerkas: unknown) {
         if (import.meta.env.DEV) console.warn("[berkas]", galatBerkas);
@@ -293,7 +349,7 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
   const pilihHasil = useCallback(
     (hasil: HasilLrclib) => {
       const teksLirik = hasil.lirikSinkron ?? hasil.lirikPolos ?? "";
-      muatDokumen(teksLirik);
+      muatDokumen(teksLirik, { judul: hasil.judul, artis: hasil.artis, berkas: "" });
       setHasilCari([]);
       setCatatan({
         jenis: "dimuat",
@@ -312,20 +368,20 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
 
   const bisaRomanisasi = fase === "siap" && dokumen.baris.length > 0 && !sibuk;
 
-  const unduhLrc = useCallback(async () => {
-    const nama = await namaDokumen(dokumen, "kasetlyric");
-    unduhTeks(nama, rakitLrc(dokumen, mode));
-  }, [dokumen, mode, namaDokumen]);
+  const unduhLrc = useCallback(() => {
+    unduhTeks(namaUnduhan, rakitLrc(dokumen, mode));
+  }, [dokumen, mode, namaUnduhan]);
 
-  const unduhSatuZip = useCallback(async () => {
-    const nama = await namaDokumen(dokumen, "kasetlyric");
-    unduhZip(namaZip(nama), [{ nama, isi: new TextEncoder().encode(rakitLrc(dokumen, mode)) }]);
-  }, [dokumen, mode, namaDokumen]);
+  const unduhSatuZip = useCallback(() => {
+    unduhZip(namaZip(namaUnduhan), [
+      { nama: namaUnduhan, isi: new TextEncoder().encode(rakitLrc(dokumen, mode)) },
+    ]);
+  }, [dokumen, mode, namaUnduhan]);
 
-  const galatCariTeks = useMemo(() => {
+  const pesanCari = useMemo<PesanCari | null>(() => {
     if (!galatCari) return null;
-    if (galatCari.jenis === "kosong") return t.catatan.cariKosong;
-    return isi(t.galat[galatCari.galat.kode], galatCari.galat.nilai);
+    if (galatCari.jenis === "kosong") return { teks: t.catatan.cariKosong, galat: true };
+    return { teks: isi(t.galat[galatCari.galat.kode], galatCari.galat.nilai), galat: true };
   }, [galatCari, t]);
 
   const catatanTeks = useMemo(() => {
@@ -357,31 +413,49 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
       </div>
 
       <main className="tata-letak">
-        <PanelUnggah
-          opsi={opsi}
-          onUbahOpsi={ubahOpsi}
-          faseKamus={fase}
-          terunduh={terunduh}
-          total={total}
-          onUnduhKamus={unduh}
-          onNantiKamus={() => setCatatan({ jenis: "tungguKamus" })}
-          onCobaLagiKamus={cobaLagi}
-          onBerkas={(berkas) => {
-            void tanganiBerkas(berkas);
-          }}
-          onTempel={muatDokumen}
-          onRomanisasi={() => {
-            void jalankanRomanisasi();
-          }}
-          bisaRomanisasi={bisaRomanisasi}
-          onCari={(kueri) => {
-            void cari(kueri);
-          }}
-          sedangCari={sedangCari}
-          hasilCari={hasilCari}
-          galatCari={galatCariTeks}
-          onPilihHasil={pilihHasil}
-        />
+        <div className="kolom kolom-kiri">
+          <PanelSumber
+            onCari={(kueri) => {
+              void cari(kueri);
+            }}
+            sedangCari={sedangCari}
+            hasilCari={hasilCari}
+            pesanCari={pesanCari}
+            onPilihHasil={pilihHasil}
+            onBerkas={(berkas) => {
+              void tanganiBerkas(berkas);
+            }}
+            onTempel={(teks) => muatDokumen(teks, null)}
+            aksi={
+              <Tombol
+                varian="utama"
+                lebar
+                onClick={() => {
+                  void jalankanRomanisasi();
+                }}
+                disabled={!bisaRomanisasi}
+                title={bisaRomanisasi ? undefined : t.kamus.perluKamus}
+              >
+                {t.unggah.romanisasi}
+              </Tombol>
+            }
+          />
+
+          <Panel nomor="01.1" judul={t.seksi.opsiGaya} id="seksi-opsi">
+            <PilihanGaya opsi={opsi} onUbah={ubahOpsi} />
+          </Panel>
+
+          <Panel nomor="01.2" judul={t.seksi.kamus} id="seksi-kamus">
+            <StatusKamus
+              fase={fase}
+              terunduh={terunduh}
+              total={total}
+              onUnduh={unduh}
+              onNanti={() => setCatatan({ jenis: "tungguKamus" })}
+              onCobaLagi={cobaLagi}
+            />
+          </Panel>
+        </div>
 
         <PanelPratinjau
           baris={dokumen.baris}
@@ -395,15 +469,12 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
         />
 
         <PanelUnduh
-          mode={mode}
-          onUbahMode={setMode}
           bisaUnduh={adaHasil}
-          onUnduhLrc={() => {
-            void unduhLrc();
-          }}
-          onUnduhZip={() => {
-            void unduhSatuZip();
-          }}
+          onUnduhLrc={unduhLrc}
+          onUnduhZip={unduhSatuZip}
+          nilaiNama={nilaiNama}
+          onUbahNama={ubahNama}
+          bagianMode={<PilihanMode mode={mode} onUbah={setMode} />}
         />
       </main>
 

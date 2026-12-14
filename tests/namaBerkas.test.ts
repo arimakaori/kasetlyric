@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { namaLrc, namaZip, sanitasiNama } from "../src/lib/namaBerkas";
 
 describe("sanitasiNama", () => {
-  it("membuang karakter yang ditolak sistem berkas", () => {
+  it("mengganti karakter yang ditolak sistem berkas dengan spasi", () => {
     expect(sanitasiNama('Yoru: "Kaze"?')).toBe("Yoru Kaze");
-    expect(sanitasiNama("a/b\\c|d*e<f>g")).toBe("abcdefg");
+    expect(sanitasiNama("a/b\\c|d*e<f>g")).toBe("a b c d e f g");
   });
 
   it("merapikan spasi berlebih", () => {
@@ -51,9 +51,9 @@ describe("namaLrc", () => {
   });
 
   it("memakai cadangan bila keduanya kosong", () => {
-    expect(namaLrc("", "")).toBe("kasetlyric.lrc");
+    expect(namaLrc("", "")).toBe("KasetLyric.lrc");
     expect(namaLrc("", "", "lirik-tempelan")).toBe("lirik-tempelan.lrc");
-    expect(namaLrc("   ", "///", "  ")).toBe("kasetlyric.lrc");
+    expect(namaLrc("   ", "///", "  ")).toBe("KasetLyric.lrc");
   });
 
   it("membersihkan kedua bagian sebelum digabung", () => {
@@ -62,7 +62,7 @@ describe("namaLrc", () => {
 
   it("tidak pernah menghasilkan nama kosong atau akhiran ganda", () => {
     const hasil = namaLrc(".", ".", ".");
-    expect(hasil).toBe("kasetlyric.lrc");
+    expect(hasil).toBe("KasetLyric.lrc");
     expect(hasil.endsWith(".lrc.lrc")).toBe(false);
   });
 });

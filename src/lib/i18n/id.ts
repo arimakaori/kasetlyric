@@ -75,6 +75,12 @@ export const id = {
   halaman: {
     beranda: "Beranda",
     memuat: "Memuat halaman…",
+    cariPetunjuk: "LRCLIB tidak menyaring bahasa; hasil bisa dari bahasa lain.",
+    tanpaSinkron:
+      "LRCLIB tidak punya lirik bersinkron untuk pencarian ini. Coba kata kunci lain, atau unggah .lrc milikmu.",
+    tanpaWaktu:
+      "Teks ini tidak punya timestamp, jadi bukan .lrc bersinkron. Lirik seperti ini tidak bergulir di pemutar musik, jadi unduhan dimatikan.",
+    hanyaUnduh: "Halaman ini hanya mengunduh lirik asli. Tidak ada langkah romanisasi.",
   },
 
   kepala: {
@@ -133,6 +139,8 @@ export const id = {
 
   unduh: {
     mode: "Mode keluaran",
+    namaFile: "Nama file",
+    namaFileBantuan: "Bisa diubah sebelum mengunduh. Kosongkan untuk memakai nama otomatis.",
     unduhLrc: "Unduh .lrc",
     unduhZip: "Unduh .zip",
     belumSiap: "Belum ada hasil untuk diunduh.",

@@ -72,6 +72,12 @@ export const en: KamusTeks = {
   halaman: {
     beranda: "Home",
     memuat: "Loading page…",
+    cariPetunjuk: "LRCLIB does not filter by language; results may be in other languages.",
+    tanpaSinkron:
+      "LRCLIB has no synced lyrics for this search. Try another keyword, or upload your own .lrc.",
+    tanpaWaktu:
+      "This text has no timestamps, so it is not a synced .lrc. Such lyrics do not scroll in a music player, so downloads are disabled.",
+    hanyaUnduh: "This page only downloads the original lyrics. There is no romanization step.",
   },
 
   kepala: {
@@ -130,6 +136,9 @@ export const en: KamusTeks = {
 
   unduh: {
     mode: "Output mode",
+    namaFile: "File name",
+    namaFileBantuan:
+      "You can edit it before downloading. Leave it empty to use the automatic name.",
     unduhLrc: "Download .lrc",
     unduhZip: "Download .zip",
     belumSiap: "Nothing to download yet.",

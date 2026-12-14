@@ -7,7 +7,7 @@
  * menyentuh `base` Vite — aset tetap lewat `import.meta.env.BASE_URL`.
  */
 
-export type KodeLagu = "ja";
+export type KodeLagu = "ja" | "zh" | "ko" | "en";
 
 export type Rute = { halaman: "beranda" } | { halaman: "lagu"; kode: KodeLagu };
 
@@ -16,7 +16,7 @@ export type Rute = { halaman: "beranda" } | { halaman: "lagu"; kode: KodeLagu };
  * daftar ini, jadi menambah kode di sini langsung menambah kartu — tidak ada
  * tautan ke halaman yang belum ada.
  */
-export const KODE_LAGU: readonly KodeLagu[] = ["ja"];
+export const KODE_LAGU: readonly KodeLagu[] = ["ja", "zh", "ko", "en"];
 
 export const RUTE_BERANDA: Rute = { halaman: "beranda" };
 

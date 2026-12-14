@@ -13,6 +13,11 @@ body,
   height: 100%;
 }
 
+/* Header menempel di atas; jangkar tidak boleh berhenti di bawahnya. */
+html {
+  scroll-padding-top: calc(var(--header-h) + var(--s-2));
+}
+
 body {
   margin: 0;
   background-color: var(--bg);
@@ -286,6 +291,12 @@ textarea.k-input {
 
 .k-input::placeholder {
   color: var(--ink-muted);
+}
+
+/* Nama berkas panjang lebih mudah dipindai dengan huruf monospace. */
+.nama-file .k-input {
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 
 /* ---------- Lencana ---------- */
@@ -852,19 +863,30 @@ textarea.k-input {
   background-clip: padding-box;
 }
 
-@media (max-width: 1023px) {
+/* Di bawah 1000px ketiga panel menumpuk. Panel unduh menempel di bawah layar
+   supaya tombolnya selalu terjangkau tanpa menggulir balik ke atas. */
+@media (max-width: 999px) {
   .tata-letak {
-    grid-template-columns: var(--panel-kiri-w) minmax(0, 1fr);
-  }
-
-  .kolom-unduh {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: calc(var(--s-8) + env(safe-area-inset-bottom));
   }
 
   .kolom-kiri {
     position: static;
     max-height: none;
     overflow: visible;
+  }
+
+  .kolom-unduh {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .kolom-unduh > .panel:first-child {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--panel);
+    box-shadow: 0 -10px 24px rgb(0 0 0 / 22%);
   }
 }
 
@@ -899,7 +921,7 @@ textarea.k-input {
 
   .segmen-butir {
     flex: 1;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 var(--s-1);
   }
 
@@ -936,6 +958,15 @@ textarea.k-input {
   color: var(--ink-muted);
 }
 
+/* Catatan di dalam panel yang isinya menempel ke tepi (mis. pratinjau). */
+.catatan-dalam {
+  margin: 0;
+  padding: var(--s-3) var(--s-3) 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
 .catatan-galat {
   color: var(--danger);
 }
@@ -958,6 +989,7 @@ textarea.k-input {
   flex-direction: column;
   gap: 2px;
   width: 100%;
+  min-height: 44px;
   padding: var(--s-2) var(--s-3);
   background: transparent;
   border: 0;
