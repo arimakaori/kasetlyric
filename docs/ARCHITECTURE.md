@@ -3,6 +3,10 @@
 > Status: **Tahap 0 selesai, menunggu persetujuan.** Belum ada kode aplikasi,
 > belum ada `git init`, belum ada deploy.
 >
+> Bagian 1–13 sengaja dibiarkan sebagai arsip keputusan perencanaan. Struktur
+> rute dan halaman yang berlaku sekarang ada di **§14**, ditambahkan pada
+> Tahap 6.
+>
 > Semua angka di dokumen ini hasil pengukuran atau kutipan dokumentasi resmi
 > pada 28 November 2026. Sumber ditulis di tempatnya supaya bisa diperiksa ulang.
 
@@ -314,7 +318,8 @@ Perintah yang direncanakan: `npm run dev`, `npm run build`, `npm run preview`,
 ## 12. Yang secara sadar TIDAK dikerjakan
 
 - Backend, akun, basis data lirik, telemetri.
-- Korea dan Mandarin (hanya disiapkan antarmukanya).
+- Romanisasi Korea dan Mandarin. Keduanya sudah punya halaman sendiri (§14),
+  tetapi hanya untuk mencari dan mengunduh lirik asli — tanpa transformasi.
 - Deploy, workflow Pages, branch `gh-pages`.
 - Sinkronisasi otomatis dengan aplikasi Kaset (tombol di app menunggu pemiliknya).
 
@@ -333,3 +338,159 @@ Sisa yang belum final dan akan dikonfirmasi saat dibutuhkan: URL repo lengkap
 sebelum push pertama. Browser minimum mengikuti kebutuhan teknis
 (`DecompressionStream`): Chrome/Edge 111+, Firefox 113+, Safari 16.4+, dan
 dicatat di `docs/LIMITATIONS.md` pada Tahap 4.
+
+## 14. Rute dan halaman (Tahap 6)
+
+### 14.1 Kenapa hash
+
+GitHub Pages menyajikan berkas statis tanpa penulisan ulang path: membuka
+`/kasetlyric/ja` langsung menghasilkan 404 dari Pages, bukan `index.html`. Rute
+hash (`#/ja`) selalu sampai ke `index.html` yang sama, jadi satu-satunya pilihan
+yang tidak butuh server, tidak butuh `404.html` berisi pengalihan, dan tidak
+menyentuh `base` Vite. Aset tetap lewat `import.meta.env.BASE_URL`.
+
+Router ditulis tangan, tanpa dependensi baru:
+
+| Modul | Tanggung jawab |
+| --- | --- |
+| `src/lib/rute.ts` | `KODE_LAGU`, `uraiHash`, `hashUntuk`; hash tak dikenal → beranda |
+| `src/app/useRute.ts` | Berlangganan `hashchange`, kembalikan rute aktif, gulir ke atas tiap perpindahan |
+
+Bentuk yang diterima: `#/`, `#/ja`, `#/ja/`, `#/JA`, dan hash kosong. Garis
+miring berlebih, spasi di tepi, dan besar kecil huruf diabaikan. Apa pun yang
+tidak dikenal jatuh ke beranda — halaman kosong lebih buruk daripada beranda.
+
+### 14.2 Peta halaman dan pemisahan chunk
+
+| Rute | Komponen | Chunk | Worker/WASM/kamus |
+| --- | --- | --- | --- |
+| `#/` | `app/beranda/Beranda.tsx` | di `index` | tidak pernah |
+| `#/ja` | `app/jepang/HalamanJepang.tsx` (lazy) | `HalamanJepang` | ya, satu-satunya |
+| `#/zh` `#/ko` `#/en` | `app/bahasa/HalamanBahasa.tsx` (lazy) | `HalamanBahasa` | tidak pernah |
+
+`HalamanJepang` memuat `useRomanisasi`, yang membuat Worker di `useEffect` —
+jadi chunk berisi Worker + `lindera-wasm`, dan kamus baru diunduh setelah
+pengguna menekan tombol konfirmasi. `HalamanBahasa` berbagi satu modul untuk tiga
+bahasa; bahasa dipilih lewat prop `kode`, bukan salinan komponen.
+
+Kartu di beranda digambar dari `KODE_LAGU`, jadi tidak mungkin ada tautan ke
+halaman yang belum ada.
+
+### 14.3 State per bahasa
+
+Halaman dilepas dari DOM saat pengguna pindah rute, jadi `useState` biasa akan
+menghapus hasil romanisasi dan lirik yang sedang diolah. `app/gudang.ts`
+menyimpan nilai terakhir di objek modul, dengan kunci berawalan kode bahasa
+(`ja:dokumen`, `zh:mentah`, `ko:suntingan`, …):
+
+```ts
+const [dokumen, setDokumen] = useTersimpan<DokumenLrc>("ja:dokumen", DOKUMEN_KOSONG);
+```
+
+Sifatnya: hanya memori tab (tidak ada `localStorage`/IndexedDB untuk lirik),
+tanpa reset saat ke beranda, dan tidak saling menimpa antar bahasa. Menutup tab
+menghapus semuanya, sesuai janji privasi di README.
+
+State antarmuka yang memang milik pengguna dan bertahan antar sesi tetap di
+`localStorage` dengan kunci sendiri: `kasetlyric:tema`, `kasetlyric:grid`,
+`kasetlyric:bahasa`, `kasetlyric:opsi-gaya`.
+
+### 14.4 Panel bersama
+
+Halaman Jepang dan halaman unduh-saja memakai panel yang sama, dengan bagian
+opsional:
+
+| Komponen | Dipakai | Catatan |
+| --- | --- | --- |
+| `components/PanelSumber.tsx` | semua halaman lagu | cari/unggah/tempel; `aksi` untuk tombol Romanisasi, `infoTambahan` untuk catatan bahasa |
+| `components/PratinjauTeks.tsx` | non-Jepang | pratinjau apa adanya, peringatan bila tidak ada timestamp |
+| `app/PanelPratinjau.tsx` | Jepang | daftar baris + editor romaji per baris |
+| `app/PanelUnduh.tsx` | semua halaman lagu | kolom "Nama file" bisa disunting; `bagianMode` hanya diisi halaman Jepang |
+
+### 14.5 Nama berkas
+
+`src/lib/namaBerkas.ts` memusatkan semua aturan, dan hanya modul ini yang boleh
+membentuk nama:
+
+1. **Sumber bagian nama**, berurutan: hasil pencarian LRCLIB → tag `[ti:]`/`[ar:]`
+   → nama berkas unggahan (tanpa `.lrc`) → `KasetLyric`.
+2. **Bersihkan**: NFKC lebih dulu (huruf lebar penuh dan gabungan karakter jadi
+   bentuk baku), buang karakter tak terlihat (kendali C0/C1, zero-width, BOM),
+   ganti `<>:"/\|?*` dengan spasi, rapikan spasi, buang titik/spasi di ujung.
+   Karakter terlarang diganti spasi, bukan dihapus, supaya `a/b` menjadi `a b`
+   dan bukan `ab`.
+3. **Batas panjang**: 80 huruf judul, 60 artis, 120 nama gabungan — jauh di bawah
+   batas path Windows.
+4. **Nama perangkat** (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`)
+   diberi awalan `_`.
+5. **Bentuk akhir**: `Judul - Artis.lrc`; bagian kosong dilewati.
+6. **Suntingan pengguna**: `namaDariSuntingan` membuang `.lrc` yang ikut diketik
+   lalu menambahkan satu akhiran; isi yang habis setelah dibersihkan jatuh ke
+   `KasetLyric.lrc`.
+7. **Zip**: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`. Batch
+   halaman Jepang → `KasetLyric-romaji.zip`, batch halaman lain →
+   `KasetLyric-lirik.zip`. Duplikat di dalam satu arsip diberi ` (2)`, ` (3)`.
+
+Di halaman Jepang judul dan artis diromankan lebih dulu lewat Worker; bila
+romanisasi gagal, teks yang sudah dibersihkan dipakai. Unduhan tidak boleh gagal
+hanya karena nama.
+
+Suntingan nama bertahan sampai **sumber lirik** berganti (pencarian lain, unggahan
+lain, tempelan lain). Mengganti mode keluaran tidak menyentuhnya, dan
+mengosongkan kolom mengembalikan nama otomatis.
+
+### 14.6 Unduhan non-Jepang harus byte-identik
+
+Halaman Mandarin/Korea/Inggris menyimpan `Uint8Array` hasil `File.arrayBuffer()`
+atau `TextEncoder` dari teks tempelan/LRCLIB, lalu mengunduh byte itu apa adanya.
+
+`rakitLrc` **tidak** boleh dipakai di sana: ia menormalkan timestamp
+(`[1:2]` → `[01:02.00]`) dan menyusun ulang baris, sehingga berkas hasilnya tidak
+lagi sama dengan sumber. Aturan ini dikunci oleh `tests/lirikSinkron.test.ts`.
+
+Lirik tanpa satu pun timestamp tidak ditawarkan: hasil LRCLIB disaring lewat
+`hanyaSinkron`, dan teks tempelan tanpa timestamp mematikan tombol unduh sambil
+menampilkan alasan. Logikanya ada di `src/lib/lirikSinkron.ts`, dipakai bersama
+oleh daftar hasil dan tombol unduh supaya keduanya tidak berbeda pendapat.
+
+### 14.7 Tata letak
+
+- **≥1000px**: tiga kolom (`--panel-kiri-w`, `1fr`, `--panel-unduh-w`). Kolom kiri
+  menempel dan bisa digulir sendiri dengan `max-height: calc(100vh - var(--s-4) * 2)`.
+- **<1000px**: satu kolom; panel unduh menempel di bawah layar
+  (`position: sticky; bottom: 0`) dengan `padding-bottom: env(safe-area-inset-bottom)`.
+- Sasaran sentuh minimal 44px, termasuk butir segmen di header pada layar sempit.
+- Tidak boleh ada gulir horizontal pada 360–1920px; diuji lewat tangkapan layar
+  Chrome headless dan `document.documentElement.scrollWidth`.
+- `@media (prefers-reduced-motion: reduce)` mematikan transisi.
+
+Ambang 1000px dipilih karena di bawah itu kolom unduh yang menempel lebih berguna
+daripada tiga kolom yang sempit.
+
+### 14.8 Anggaran bundel
+
+| Berkas | Sebelum (Tahap 5) | Sesudah (Tahap 6) |
+| --- | --- | --- |
+| `index.js` | 265,71 kB (gzip 83,94) | 243,40 kB (gzip 76,94) |
+| `index.css` | 18,63 kB | 21,96 kB (gzip 4,96) |
+| `HalamanJepang.js` | — (menyatu di `index`) | 23,30 kB (gzip 8,08) |
+| `HalamanBahasa.js` | — | 5,28 kB (gzip 2,27) |
+| `zip.js` | — (menyatu di `index`) | 9,85 kB (gzip 3,98) |
+
+`index` mengecil karena mesin romanisasi dan seluruh halaman Jepang pindah ke
+chunk yang hanya dimuat saat `#/ja` dibuka. `index.css` naik karena gaya beranda,
+kartu bahasa, dan panel yang menempel.
+
+Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
+
+### 14.9 Verifikasi
+
+- `npm run test` — 202 test, termasuk `tests/rute.test.ts`,
+  `tests/lirikSinkron.test.ts`, dan paritas kunci locale id/en di
+  `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
+- `npm run evaluasi` — angka identik dengan baseline: terpisah 100/100/100,
+  tahan 96,0/99,1/80,0, pengembangan 100.
+- `npm run uji:browser` — membuka `#/` dan `#/en`, memastikan **0** permintaan ke
+  kamus/WASM/skrip Worker, lalu menjalankan alur romanisasi di `#/ja` dan
+  memastikan sumber berat memang termuat di sana. Tanpa perbandingan itu,
+  pemeriksaan isolasi bisa lulus secara palsu.

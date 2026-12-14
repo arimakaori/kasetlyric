@@ -27,6 +27,7 @@ export const RUTE_BERANDA: Rute = { halaman: "beranda" };
  */
 export function uraiHash(hash: string): Rute {
   const bersih = hash
+    .trim()
     .replace(/^#/, "")
     .replace(/^\/+/, "")
     .replace(/\/+$/, "")

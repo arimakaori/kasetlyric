@@ -133,7 +133,7 @@ function Kerangka({ bahasa, tema, grid, onPilihTema, onPilihBahasa, onPutarGrid 
         tema={tema}
         bahasa={bahasa}
         grid={grid}
-        faseKamus={rute.halaman === "lagu" ? faseKamus : null}
+        faseKamus={rute.halaman === "lagu" && rute.kode === "ja" ? faseKamus : null}
         onPilihTema={onPilihTema}
         onPilihBahasa={onPilihBahasa}
         onPutarGrid={onPutarGrid}

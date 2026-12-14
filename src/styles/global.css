@@ -863,12 +863,21 @@ textarea.k-input {
   background-clip: padding-box;
 }
 
-/* Di bawah 1000px ketiga panel menumpuk. Panel unduh menempel di bawah layar
-   supaya tombolnya selalu terjangkau tanpa menggulir balik ke atas. */
+/* Bar tombol untuk layar sempit; hanya tampil di sana. Selektor diberi awalan
+   `.kolom-unduh` supaya menang atas `.unduh-aksi { display: flex }` yang
+   ditulis setelah blok ini. */
+.kolom-unduh .unduh-aksi-bawah {
+  display: none;
+}
+
+/* Di bawah 1000px ketiga panel menumpuk. Begitu ada yang bisa diunduh, tombolnya
+   pindah ke bar di dasar layar supaya tidak perlu menggulir balik ke panel 03
+   setelah membaca pratinjau yang panjang. Bar ini sengaja di luar `.panel`:
+   `clip-path` pada panel mengurung keturunan `position: fixed`. */
 @media (max-width: 999px) {
   .tata-letak {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: calc(var(--s-8) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--s-8) + 128px + env(safe-area-inset-bottom));
   }
 
   .kolom-kiri {
@@ -877,16 +886,26 @@ textarea.k-input {
     overflow: visible;
   }
 
-  .kolom-unduh {
-    padding-bottom: env(safe-area-inset-bottom);
+  .kolom-unduh .unduh-aksi-panel {
+    display: none;
   }
 
-  .kolom-unduh > .panel:first-child {
-    position: sticky;
+  .kolom-unduh .unduh-aksi-bawah {
+    display: flex;
+    position: fixed;
+    right: 0;
     bottom: 0;
-    z-index: 5;
+    left: 0;
+    z-index: 30;
+    padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-strong);
     background: var(--panel);
-    box-shadow: 0 -10px 24px rgb(0 0 0 / 22%);
+    box-shadow: 0 -12px 28px rgb(0 0 0 / 28%);
+  }
+
+  /* Tanpa hasil, tidak ada yang perlu ditempel di bawah layar. */
+  .kolom-unduh .unduh-aksi-bawah[data-siap="false"] {
+    display: none;
   }
 }
 

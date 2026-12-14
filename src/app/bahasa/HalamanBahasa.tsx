@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useMemo, useRef, useState } from "react";
 import { PanelSumber } from "../../components/PanelSumber";
 import type { PesanCari } from "../../components/PanelSumber";
 import { PratinjauTeks } from "../../components/PratinjauTeks";
@@ -8,6 +8,7 @@ import { useTersimpan } from "../gudang";
 import { parseLrc } from "../../lib/lrc/parse";
 import { cariLirik, GalatLrclib } from "../../lib/lrclib";
 import type { HasilLrclib } from "../../lib/lrclib";
+import { hanyaSinkron, punyaWaktu } from "../../lib/lirikSinkron";
 import { jamak, isi } from "../../lib/i18n";
 import { useTeks } from "../../lib/i18n/konteks";
 import {
@@ -61,7 +62,7 @@ interface HalamanBahasaProps {
  *
  * Satu template, satu perilaku: cari lirik bersinkron di LRCLIB atau unggah
  * .lrc, lalu unduh isinya apa adanya. Tidak ada Worker, tidak ada romanisasi,
- * dan tidak ada penyaringan bahasa — LRCLIB sendiri tidak menyaringnya.
+ * dan tidak ada penyaringan bahasa â€” LRCLIB sendiri tidak menyaringnya.
  */
 export function HalamanBahasa({ kode }: HalamanBahasaProps) {
   const { t, bahasa } = useTeks();
@@ -77,7 +78,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
 
   const teks = useMemo(() => (mentah ? new TextDecoder("utf-8").decode(mentah) : ""), [mentah]);
   const dokumen = useMemo(() => parseLrc(teks), [teks]);
-  const punyaWaktu = useMemo(() => dokumen.baris.some((b) => b.waktu !== null), [dokumen.baris]);
+  const punyaWaktuDokumen = useMemo(() => punyaWaktu(dokumen), [dokumen]);
 
   const muat = useCallback(
     (isi: Uint8Array, asal: Sumber | null) => {
@@ -126,7 +127,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
 
         // Hanya lirik bersinkron yang ditawarkan: tanpa timestamp, lirik tidak
         // bergulir di pemutar musik.
-        const sinkron = semua.filter((h) => h.lirikSinkron !== null);
+        const sinkron = hanyaSinkron(semua);
         setHasilCari(sinkron);
         if (sinkron.length === 0) setGalatCari({ jenis: "kosong" });
       } catch (galatCariBaru: unknown) {
@@ -207,7 +208,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
     [bahasa, muat, setCatatan, t],
   );
 
-  const bisaUnduh = mentah !== null && dokumen.baris.length > 0 && punyaWaktu;
+  const bisaUnduh = mentah !== null && dokumen.baris.length > 0 && punyaWaktuDokumen;
 
   const unduhLrc = useCallback(() => {
     if (!mentah) return;
@@ -233,7 +234,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
     <>
       <div className="kepala-halaman">
         <a className="remah" href="#/">
-          ← {t.halaman.beranda}
+          â† {t.halaman.beranda}
         </a>
         <JudulHalaman kecil>{t.bahasa[kode].nama}</JudulHalaman>
       </div>
@@ -258,7 +259,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
 
         <PratinjauTeks
           baris={dokumen.baris}
-          punyaWaktu={punyaWaktu}
+          punyaWaktu={punyaWaktuDokumen}
           onPilihSumber={() => {
             document.getElementById("seksi-unggah")?.scrollIntoView({ block: "start" });
             document.getElementById("tempel-lrc")?.focus();
@@ -272,6 +273,7 @@ export function HalamanBahasa({ kode }: HalamanBahasaProps) {
           nilaiNama={nilaiNama}
           onUbahNama={ubahNama}
           catatanTambah={t.halaman.hanyaUnduh}
+          catatanLatin={false}
         />
       </main>
 

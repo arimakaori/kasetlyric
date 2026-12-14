@@ -1,19 +1,29 @@
 # KasetLyric
 
-Ubah lirik Jepang berformat `.lrc` menjadi **romaji** berbasis **UniDic**. Semua
-pemrosesan berjalan di browser — tidak ada server, tidak ada akun, tidak ada
-basis data lirik.
+Cari lirik `.lrc`, unduh dengan nama berkas yang rapi, dan untuk lagu Jepang
+ubah dulu ke **romaji** berbasis **UniDic**. Semua pemrosesan berjalan di
+browser — tidak ada server, tidak ada akun, tidak ada basis data lirik.
 
 > Proyek berafiliasi dengan **Kaset**. Gaya visual, ikon, dan nama mengikuti
 > aplikasi Kaset; pengembangan dilakukan dengan izin pemiliknya.
 
 ## Status
 
-**Tahap 5 — terpasang.** Situs berjalan di
-<https://arimakaori.github.io/kasetlyric/>. Yang sudah jalan: cari lagu lewat
-LRCLIB, unggah/tempel `.lrc`, parser LRC, unduhan kamus UniDic dengan konfirmasi
-dan progres, romanisasi di Web Worker, pratinjau yang bisa disunting per baris,
-unduh `.lrc` tiga mode, dan batch `.zip` untuk banyak berkas sekaligus.
+**Tahap 6 — beranda dan halaman per bahasa.** Situs berjalan di
+<https://arimakaori.github.io/kasetlyric/>.
+
+| Rute | Isi |
+| --- | --- |
+| `#/` | Beranda: penjelasan, empat kartu bahasa, cara kerja, catatan privasi |
+| `#/ja` | Jepang: cari/unggah/tempel, romanisasi UniDic, unduh `.lrc`/`.zip` |
+| `#/zh` | Mandarin: cari lirik bersinkron atau unggah, unduh apa adanya |
+| `#/ko` | Korea: sama seperti Mandarin |
+| `#/en` | Inggris: sama seperti Mandarin |
+
+Halaman Jepang adalah satu-satunya yang memuat Web Worker, WASM Lindera, dan
+kamus UniDic, dan chunk-nya dimuat belakangan (`React.lazy`). Beranda serta
+halaman Mandarin/Korea/Inggris tidak pernah menyentuhnya — sudah diperiksa oleh
+`npm run uji:browser` lewat daftar permintaan jaringan.
 
 Deploy otomatis dari `main` lewat GitHub Actions (`.github/workflows/pages.yml`):
 lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
@@ -21,7 +31,10 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
 
 ## Antarmuka
 
-- **Bahasa**: English dan Indonesia. Pilihan disimpan di
+- **Rute**: hash, bukan path, karena GitHub Pages tidak menulis ulang permintaan
+  ke `index.html`. Router ditulis tangan (`src/lib/rute.ts`, `src/app/useRute.ts`),
+  tanpa dependensi baru. Hash tak dikenal jatuh ke beranda.
+- **Bahasa antarmuka**: English dan Indonesia. Pilihan disimpan di
   `localStorage` (`kasetlyric:bahasa`); tanpa pilihan tersimpan,
   `navigator.languages` dipakai — tag `id*` jadi Indonesia, selain itu English.
   Semua teks berasal dari `src/lib/i18n/`, tidak ada string UI di komponen.
@@ -29,8 +42,17 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
   `kasetlyric:tema`. Palet dan skala huruf mengikuti `theme.rs` aplikasi Kaset;
   kuning tidak pernah dipakai sebagai warna teks di tema terang.
 - **Grid latar** bisa dimatikan dari header (`kasetlyric:grid`).
-- **Nama unduhan**: `Judul - Artis.lrc`, judul dan artis diromankan lebih dulu.
-  Bila romanisasi nama gagal, teks asli yang sudah dibersihkan dipakai.
+- **Nama unduhan**: `Judul - Artis.lrc`. Urutan sumber nama: hasil pencarian
+  LRCLIB → tag `[ti:]`/`[ar:]` → nama berkas unggahan → `KasetLyric`. Di halaman
+  Jepang judul dan artis diromankan lebih dulu; bila romanisasi gagal, teks asli
+  yang sudah dibersihkan dipakai.
+- **Kolom "Nama file"** di panel unduh bisa disunting. Suntingan bertahan sampai
+  sumber lirik berganti; mengosongkan kolom kembali ke nama otomatis. Karakter
+  yang ditolak Windows menjadi spasi, bentuk Unicode dinormalkan NFKC, dan nama
+  perangkat (`CON`, `NUL`, `COM1`, …) diberi awalan garis bawah.
+- **Tata letak**: tiga kolom di ≥1000px. Di bawahnya panel menumpuk dan panel
+  unduh menempel di bawah layar (dengan `safe-area-inset-bottom`), jadi tombol
+  unduh selalu terjangkau tanpa menggulir balik.
 
 ## Arsitektur singkat
 
@@ -38,8 +60,15 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
   UI tidak pernah menyentuh analyzer secara langsung.
 - **Kamus** diunduh sekali, diekstrak, lalu disimpan di OPFS lewat
   `lindera-wasm/opfs`. Kunjungan berikutnya tidak mengunduh lagi.
+- **State halaman** disimpan di gudang modul (`src/app/gudang.ts`), per kode
+  bahasa, hanya di memori tab. Pindah ke beranda dan kembali tidak menghapus
+  hasil; menutup tab menghapus semuanya.
 - **Lirik** hanya ada di memori tab. Tidak ada backend, tidak ada penyimpanan
   lirik di mana pun.
+- **Halaman non-Jepang** menyimpan byte mentah unggahan (`Uint8Array`) dan
+  mengunduhnya kembali tanpa lewat `rakitLrc`, jadi timestamp dan urutan baris
+  tetap identik dengan berkas sumber. Hanya lirik bertimestamp yang ditawarkan;
+  teks tanpa timestamp mematikan tombol unduh.
 
 ## Kebutuhan
 

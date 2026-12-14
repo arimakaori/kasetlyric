@@ -27,11 +27,19 @@ const PROFIL_TETAP = ambil("--profil", "");
 const PORT = 9222;
 
 /** Uji ini menguji alur romanisasi, jadi selalu berangkat dari halaman Jepang. */
-const URL_UJI = (() => {
+const URL_DASAR = (() => {
   const alamat = new URL(URL_SITUS);
-  alamat.hash = "#/ja";
+  alamat.hash = "";
   return alamat.toString();
 })();
+
+const URL_UJI = `${URL_DASAR}#/ja`;
+
+/**
+ * Sumber yang hanya boleh dimuat di halaman Jepang: skrip Worker, WASM Lindera,
+ * dan arsip kamus. Beranda serta halaman unduh-saja tidak boleh menyentuhnya.
+ */
+const SUMBER_BERAT = "kamus|lindera|wasm|romanisasi\\.worker";
 
 const CONTOH_LRC = [
   "[ti:Uji Asap]",
@@ -107,6 +115,29 @@ async function tungguSampai(sesi, ekspresi, batasMs, label) {
   throw new Error(`Waktu habis menunggu: ${label}`);
 }
 
+/** Buka tab baru pada hash tertentu; tiap tab punya sesi CDP sendiri. */
+async function bukaTab(hash) {
+  const target = await (
+    await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_DASAR + hash)}`, {
+      method: "PUT",
+    })
+  ).json();
+  const sesi = hubungkan(target.webSocketDebuggerUrl);
+  await sesi.siap;
+  await sesi.kirim("Runtime.enable");
+  return sesi;
+}
+
+/** Hitung permintaan kamus, WASM, dan skrip Worker yang sudah terjadi di tab. */
+function hitungSumberBerat(sesi) {
+  return evaluasi(
+    sesi,
+    `performance.getEntriesByType('resource').filter((r) => new RegExp(${JSON.stringify(
+      SUMBER_BERAT,
+    )}).test(r.name)).length`,
+  );
+}
+
 async function main() {
   const profil = PROFIL_TETAP || (await mkdtemp(join(tmpdir(), "kasetlyric-asap-")));
 
@@ -127,6 +158,32 @@ async function main() {
   let sesi;
   try {
     await tungguPort();
+
+    // Isolasi rute: beranda dan halaman unduh-saja tidak boleh memuat Worker,
+    // WASM, atau kamus. Bila nanti halaman Jepang benar-benar memuatnya, uji ini
+    // tetap bermakna karena angkanya dibandingkan.
+    for (const [hash, penanda] of [
+      ["#/", ".kartu-bahasa a"],
+      ["#/en", "#nama-file"],
+    ]) {
+      const tab = await bukaTab(hash);
+      try {
+        await tungguSampai(
+          tab,
+          `!!document.querySelector('${penanda}')`,
+          20_000,
+          `halaman ${hash}`,
+        );
+        await tidur(2_000);
+        const berat = await hitungSumberBerat(tab);
+        process.stdout.write(`isolasi ${hash}: ${berat} sumber kamus/wasm/worker\n`);
+        if (berat !== 0) {
+          throw new Error(`${hash} memuat sumber yang seharusnya hanya ada di halaman Jepang.`);
+        }
+      } finally {
+        tab.tutup();
+      }
+    }
 
     const target = await (
       await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_UJI)}`, {
@@ -217,6 +274,14 @@ async function main() {
       "kamus siap",
     );
     process.stdout.write("kamus: siap\n");
+
+    // Bukti bahwa pemeriksaan isolasi di atas punya gigi: halaman ini memang
+    // memuat sumber berat yang di sana harus nol.
+    const beratJepang = await hitungSumberBerat(sesi);
+    process.stdout.write(`isolasi #/ja: ${beratJepang} sumber kamus/wasm/worker\n`);
+    if (beratJepang === 0) {
+      throw new Error("Halaman Jepang tidak memuat kamus/WASM seperti yang diharapkan.");
+    }
 
     await evaluasi(
       sesi,

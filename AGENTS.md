@@ -5,9 +5,18 @@ menyentuh apa pun.
 
 ## Apa ini
 
-Pengubah lirik Jepang `.lrc` menjadi romaji berbasis UniDic, berjalan penuh di
-browser. Tanpa backend, tanpa akun, tanpa telemetri, tanpa basis data lirik.
-Lirik hanya ada di memori tab dan hilang saat tab ditutup.
+Alat lirik `.lrc`: cari di LRCLIB, unduh dengan nama berkas yang rapi, dan untuk
+lagu Jepang ubah dulu ke romaji berbasis UniDic. Berjalan penuh di browser.
+Tanpa backend, tanpa akun, tanpa telemetri, tanpa basis data lirik. Lirik hanya
+ada di memori tab dan hilang saat tab ditutup.
+
+Situs terdiri dari beranda dan empat halaman bahasa:
+
+| Rute | Isi |
+| --- | --- |
+| `#/` | Beranda: kartu bahasa, cara kerja, catatan privasi |
+| `#/ja` | Jepang: romanisasi UniDic penuh, unduh `.lrc`/`.zip` |
+| `#/zh` `#/ko` `#/en` | Cari/unggah lirik bersinkron, unduh byte apa adanya |
 
 - Situs: <https://arimakaori.github.io/kasetlyric/>
 - Repo: <https://github.com/arimakaori/kasetlyric> (publik, karena Pages di akun
@@ -26,11 +35,14 @@ Lirik hanya ada di memori tab dan hilang saat tab ditutup.
 4. Jangan pernah meminta token atau kata sandi. Push memakai `gh` yang sudah
    login sebagai `arimakaori`.
 5. Sebelum menyatakan sesuatu selesai: `npm run typecheck`, `npm run lint`,
-   `npm test`, `npm run build` harus hijau. Laporkan jujur yang tidak dijalankan.
+   `npm test`, `npm run build` harus hijau, dan `npm run evaluasi` harus sama
+   dengan baseline. Laporkan jujur yang tidak dijalankan.
 6. Jangan menyimpan lirik berhak cipta di repo. Golden set memakai kalimat
    sintetis atau potongan pendek.
 7. Jangan mengklaim akurasi 100%. Angka ada di `docs/AKURASI.md`, dihasilkan
    `npm run evaluasi`.
+8. Jangan push atau merge ke `main` tanpa perintah eksplisit. Branch kerja boleh
+   di-push.
 
 ## Perintah
 
@@ -54,6 +66,29 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 
 ## Arsitektur
 
+- `src/lib/rute.ts` — `KODE_LAGU = ["ja","zh","ko","en"]`, `uraiHash`,
+  `hashUntuk`. Hash, bukan path, karena GitHub Pages tidak menulis ulang
+  permintaan ke `index.html`. Hash tak dikenal jatuh ke beranda. Router ditulis
+  tangan; jangan menambah dependensi router.
+- `src/app/useRute.ts` — berlangganan `hashchange`, menggulir ke atas tiap
+  perpindahan.
+- `src/app/App.tsx` — `App` (tema/bahasa/grid + penyedia teks) dan `Kerangka`
+  (header, halaman aktif, footer). `HalamanJepang` dan `HalamanBahasa` dimuat
+  lewat `React.lazy`.
+- `src/app/jepang/HalamanJepang.tsx` — alur romanisasi penuh. Satu-satunya tempat
+  yang memakai `useRomanisasi`, jadi satu-satunya rute yang boleh memuat Worker,
+  WASM, dan kamus.
+- `src/app/bahasa/HalamanBahasa.tsx` — template bersama `zh`/`ko`/`en`. Bahasa
+  dipilih lewat prop `kode`, state diberi awalan kode tersebut.
+- `src/app/gudang.ts` — `useTersimpan(kunci, awal)` menyimpan state di objek
+  modul supaya tidak hilang saat pindah rute. Hanya memori tab; tidak ada
+  localStorage untuk lirik. Kunci selalu berawalan kode bahasa.
+- `src/lib/lirikSinkron.ts` — `hanyaSinkron` (saring hasil LRCLIB) dan
+  `punyaWaktu`. Dipakai bersama daftar hasil dan tombol unduh.
+- `src/components/PanelSumber.tsx`, `src/components/PratinjauTeks.tsx`,
+  `src/app/PanelUnduh.tsx` — panel bersama. `bagianMode`, `aksi`, dan
+  `catatanTambah` opsional, jadi halaman non-Jepang tidak menampilkan kontrol
+  romanisasi.
 - `src/worker/romanisasi.worker.ts` — memegang WASM Lindera dan tokenizer. UI
   tidak pernah menyentuh analyzer langsung.
 - `src/lib/kamus/konstanta.ts` — `URL_KAMUS` memakai `import.meta.env.BASE_URL`,
@@ -76,17 +111,23 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   bertipe sama, jadi kunci yang hilang gagal di typecheck. `index.ts` memuat
   deteksi bahasa (`id*` → Indonesia, lainnya English) dan `isi`/`jamak`;
   `konteks.tsx` menyediakan `useTeks()`. Jangan menulis string UI di komponen.
+  Kunci halaman baru masuk ke `beranda`, `bahasa`, `halaman`, dan
+  `unduh.namaFile`.
 - `src/components/Segmen.tsx` — kontrol tersegmentasi `radiogroup` untuk tema
   dan bahasa di header.
-- `src/lib/namaBerkas.ts` — nama unduhan `Judul - Artis.lrc`; `sanitasiNama`
-  membuang karakter terlarang, nama perangkat Windows, dan memotong panjang.
-- `src/app/App.tsx` — `App` (state tema/bahasa/grid + penyedia teks) dan
-  `IsiAplikasi` (orkestrasi unggah/tempel/cari, LRCLIB, batch `.zip`, unduhan).
+- `src/lib/namaBerkas.ts` — satu-satunya tempat pembentukan nama unduhan:
+  `sanitasiNama` (NFKC, karakter terlarang → spasi, batas 80/60/120, nama
+  perangkat Windows), `namaLrc`, `namaDariSuntingan`, `namaZip`, `namaUnik`,
+  serta `NAMA_ZIP_ROMAJI`/`NAMA_ZIP_LIRIK`/`NAMA_CADANGAN`.
 - `src/styles/tokens.css` — palet dan skala huruf, disalin dari
   `crates/kaset-desktop/src/theme.rs` proyek Kaset. `global.css` memuat tata
-  letak: tiga kolom ≥1024px; kolom kiri sticky, dibatasi
-  `max-height: calc(100vh - var(--s-4) * 2)`, bisa digulir sendiri.
+  letak: tiga kolom ≥1000px; kolom kiri sticky, dibatasi
+  `max-height: calc(100vh - var(--s-4) * 2)`, bisa digulir sendiri. Di bawah
+  1000px panel menumpuk dan panel unduh menempel di bawah
+  (`env(safe-area-inset-bottom)`).
 - `tests/golden.test.ts` — tiga set, ambang CI, penulis `docs/AKURASI.md`.
+- `tests/rute.test.ts`, `tests/lirikSinkron.test.ts`, `tests/namaBerkas.test.ts`
+  — rute, penyaringan lirik bersinkron, dan aturan nama berkas.
 
 Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
 `docs/LIMITATIONS.md`, `docs/AKURASI.md`.
@@ -113,11 +154,29 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
 - Tema bawaan `sistem`. Palet dari `theme.rs`, bukan `docs/DESIGN-ENDFIELD.md`
   yang sudah tertinggal. Kuning tidak pernah jadi warna teks di tema terang
   (`--accent-text`).
-- Nama unduhan selalu `Judul - Artis.lrc` dengan metadata diromankan lebih
-  dulu. Bila romanisasi nama gagal, teks asli yang sudah dibersihkan dipakai —
-  unduhan tidak boleh gagal karena nama.
+- Nama unduhan selalu `Judul - Artis.lrc` dengan sumber berurutan: hasil LRCLIB
+  → `[ti:]`/`[ar:]` → nama berkas unggahan → `KasetLyric`. Di halaman Jepang
+  metadata diromankan lebih dulu; bila romanisasi gagal, teks asli yang sudah
+  dibersihkan dipakai — unduhan tidak boleh gagal karena nama.
+- Karakter terlarang di nama diganti **spasi**, bukan dihapus, dan NFKC
+  dijalankan lebih dulu. Test lama yang mengharapkan `"abcdefg"` sudah diubah.
+- Nama zip: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`; batch
+  Jepang `KasetLyric-romaji.zip`; batch bahasa lain `KasetLyric-lirik.zip`.
+- Halaman non-Jepang mengunduh **byte mentah** yang tersimpan, bukan hasil
+  `rakitLrc` — timestamp tidak boleh ditulis ulang. Dikunci
+  `tests/lirikSinkron.test.ts`.
+- Penyaringan lirik bersinkron hanya di halaman non-Jepang. Halaman Jepang tetap
+  menerima lirik polos karena romanisasi berguna untuk teks apa pun.
+- Suntingan nama berkas bertahan sampai sumber lirik berganti; mengganti mode
+  keluaran tidak menyentuhnya; kolom kosong kembali ke nama otomatis.
+- Ambang tata letak tiga kolom **1000px** (bukan 1024px). Di bawahnya panel unduh
+  menempel di bawah layar.
 - `uji:browser` memakai selektor id/kelas, bukan teks tombol, dan memeriksa
-  nama unduhan lewat `HTMLAnchorElement.prototype.click` yang dicegat.
+  nama unduhan lewat `HTMLAnchorElement.prototype.click` yang dicegat. Skrip ini
+  juga memastikan `#/` dan `#/en` memuat **nol** permintaan ke
+  kamus/WASM/skrip Worker, sementara `#/ja` memuatnya.
+- Jangan mengubah mesin romanisasi, kamus, `data/`, `tests/golden/`, atau logika
+  `src/worker/` saat mengerjakan halaman. `npm run evaluasi` harus tetap sama.
 
 ## Deploy
 

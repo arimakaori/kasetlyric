@@ -105,16 +105,50 @@ Kata acuan dihitung benar bila muncul utuh di hasil yang spasinya dibuang.
 Ukuran ini murah dan tidak menghukum perbedaan penempatan spasi, tapi bisa
 memberi kredit pada hasil yang kebetulan mengandung potongan yang sama.
 
+## Halaman bahasa
+
+### 15. LRCLIB tidak menyaring bahasa
+
+Halaman Mandarin, Korea, dan Inggris mengirim kata kunci ke LRCLIB apa adanya.
+LRCLIB tidak punya parameter bahasa dan tidak memfilter hasilnya, jadi pencarian
+lagu Mandarin bisa mengembalikan hasil berbahasa Jepang atau Inggris. Halaman
+menampilkan catatan ini di bawah kolom cari; tidak ada penyaringan otomatis,
+karena menebak bahasa dari aksara akan membuang hasil yang sah (lagu Mandarin
+dengan judul Latin, lirik campur, dan seterusnya).
+
+### 16. Halaman non-Jepang hanya menawarkan lirik bertimestamp
+
+Tanpa timestamp, lirik tidak bergulir di pemutar musik, jadi halaman
+Mandarin/Korea/Inggris menyaring hasil LRCLIB ke yang punya `lirikSinkron` dan
+mematikan tombol unduh bila teks tempelan tidak punya satu pun timestamp.
+Berkas yang diunduh adalah byte sumber apa adanya — tidak ada penulisan ulang
+timestamp, tidak ada normalisasi urutan baris, tidak ada romanisasi.
+
+Kalau yang dibutuhkan justru lirik polos tanpa waktu, halaman ini bukan alat
+yang tepat: berkasnya akan ditolak sebagai "tidak bersinkron" alih-alih diunduh.
+
+### 17. Hanya romanisasi Jepang
+
+Mandarin (pinyin), Korea (romanisasi), dan Inggris tidak punya langkah
+transformasi. Mesin UniDic hanya untuk Jepang, dan menambah romanisasi pinyin
+atau RR Korea berarti kamus baru plus aturan baru — pekerjaan yang belum
+direncanakan.
+
 ## Platform
 
 ### 11. Yang sudah diuji dan yang belum
 
 Sudah diuji lewat `npm run uji:browser` (Chrome headless, CDP): tempel LRC →
 unduh kamus 44 MB → ekstrak → simpan di OPFS → muat WASM → romanisasi, dan
-kunjungan kedua membaca kamus dari OPFS tanpa unduh ulang.
+kunjungan kedua membaca kamus dari OPFS tanpa unduh ulang. Uji yang sama juga
+memastikan `#/` dan `#/en` tidak memuat satu pun permintaan ke kamus, WASM, atau
+skrip Worker, sementara `#/ja` memuatnya.
 
-Belum diuji: Firefox, Safari, perangkat mobile, mode privat (OPFS bisa tidak
-tersedia), dan RAM kecil. Uji asap tidak menangkap masalah kinerja atau memori.
+Belum diuji: Firefox, Safari, perangkat mobile sungguhan, mode privat (OPFS bisa
+tidak tersedia), dan RAM kecil. Uji asap tidak menangkap masalah kinerja atau
+memori. Pemeriksaan tata letak (360–1920px) dilakukan lewat tangkapan layar
+Chrome headless, bukan perangkat fisik; `safe-area-inset-bottom` pada panel unduh
+yang menempel belum terlihat di emulasi tanpa notch.
 
 ### 12. Perkiraan memori 300–500 MB per tab
 
@@ -130,17 +164,19 @@ Setelah tersimpan di OPFS, pemuatan berikutnya lokal.
 
 ### 14. Nama unduhan tidak selalu terbaca benar
 
-Nama berkas dibentuk dari `[ti:]` dan `[ar:]`, lalu diromankan dengan mesin yang
-sama. Konsekuensinya:
+Nama berkas dibentuk dari hasil pencarian LRCLIB, lalu `[ti:]` dan `[ar:]`, lalu
+nama berkas unggahan, lalu `KasetLyric`. Di halaman Jepang judul dan artis
+diromankan dengan mesin yang sama. Konsekuensinya:
 
 - Nama artis Latin tetap apa adanya, tapi nama Jepang bisa salah baca dengan cara
   yang sama seperti lirik (lihat butir 1). `東京` → `Toukyou` bergantung pada
   apakah kamus mengenalinya sebagai satu token.
 - Bila romanisasi metadata gagal atau menghasilkan string kosong, teks asli yang
   sudah dibersihkan dipakai. Berkas tetap terunduh, hanya namanya bukan romaji.
-- Karakter `\ / : * ? " < > |`, titik dan spasi di ujung, serta nama perangkat
-  Windows (`CON`, `NUL`, `COM1`…) dibuang atau diberi awalan. Nama dipotong
-  80 huruf untuk judul dan 60 untuk artis.
-- Tanpa metadata, nama jatuh ke `kasetlyric.lrc` (atau nama berkas asli untuk
-  unduhan batch).
+- Karakter `\ / : * ? " < > |` diganti spasi (bukan dihapus, supaya kata tidak
+  menempel), titik dan spasi di ujung dibuang, nama dinormalkan NFKC lebih dulu,
+  dan nama perangkat Windows (`CON`, `NUL`, `COM1`…) diberi awalan garis bawah.
+  Nama dipotong 80 huruf untuk judul, 60 untuk artis, 120 untuk nama gabungan.
+- Tanpa metadata dan tanpa nama berkas, nama jatuh ke `KasetLyric.lrc` (atau nama
+  berkas asli untuk unduhan batch).
 - Nama tidak dipakai untuk menebak lagu; isi LRC tetap sumber kebenaran.
