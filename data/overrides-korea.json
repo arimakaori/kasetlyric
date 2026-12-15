@@ -63,5 +63,15 @@
     "pola": "집현전",
     "bacaan": "jiphyeonjeon",
     "catatan": "ㅎ awal morfem kedua tetap ditulis h (RR: Jiphyeonjeon), bukan jipyeonjeon."
+  },
+  {
+    "pola": "갈잎의",
+    "bacaan": "gallipui",
+    "catatan": "갈잎 [갈립]: ㄹㄹ ditulis ll, bukan r; 조사 의 ditulis ui. Mesin tanpa override menulis garipui."
+  },
+  {
+    "pola": "못잊어",
+    "bacaan": "monnijeo",
+    "catatan": "ㄴ 첨가 di batas morfem: 못잊어 [몬니저]. Butuh pengetahuan leksikal, bukan aturan bunyi."
   }
 ]

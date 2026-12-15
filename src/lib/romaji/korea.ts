@@ -318,15 +318,36 @@ const DASAR_H: Record<string, string> = {
   ㅀ: "ㄹ",
 };
 
-/** ㅎ + 예사소리 → 거센소리. ㅅ tidak berubah selain ㅎ-nya hilang. */
+/**
+ * ㅎ + 예사소리 → 거센소리. ㅅ menjadi ㅆ (닿소 [다쏘], 좋소 [조쏘]).
+ * 표준 발음법 제12항 1 dan 2.
+ */
 const ASPIRASI_DARI_H: Record<string, string> = {
   ㄱ: "ㅋ",
   ㄷ: "ㅌ",
+  ㅅ: "ㅆ",
   ㅈ: "ㅊ",
 };
 
 /**
+ * 받침 yang dinetralkan jadi [ㄷ] lalu bertemu ㅎ awal → ㅌ.
+ * 표준 발음법 제12항 붙임 2: 옷 한 벌 [오탄벌], 낮 한때 [나탄때],
+ * 꽃 한 송이 [꼬탄송이], 숱하다 [수타다]. Jadi 못해 [모태] → motae.
+ * Bentuk 히/혀 ditangani lebih dulu lewat PINDAH_KE_H (꽂히다 → kkochida).
+ * ㄱ/ㅂ sengaja tidak ikut: h tetap ditulis pada 체언 (묵호 Mukho).
+ */
+const ASPIRASI_KE_H: Record<string, string> = {
+  ㄷ: "ㅌ",
+  ㅅ: "ㅌ",
+  ㅆ: "ㅌ",
+  ㅈ: "ㅌ",
+  ㅊ: "ㅌ",
+  ㅌ: "ㅌ",
+};
+
+/**
  * 온set yang menempel ke 받침 di depan ㅎ+ㅣ/ㅕ (굳히다 guchida, 잡혀 japyeo).
+ * ㄵ + 히 → ㄴㅊ (앉히다 [안치다], 표준 발음법 제12항 붙임 1).
  * Bentuk 비음/유음 tidak ikut: ㅎ tetap ditulis h pada kata majemuk.
  */
 const PINDAH_KE_H: Record<string, string | [string, string]> = {
@@ -334,6 +355,7 @@ const PINDAH_KE_H: Record<string, string | [string, string]> = {
   ㄷ: "ㅊ",
   ㅂ: "ㅍ",
   ㅈ: "ㅊ",
+  ㄵ: ["ㄴ", "ㅊ"],
   ㄺ: ["ㄹ", "ㅋ"],
   ㄼ: ["ㄹ", "ㅍ"],
 };
@@ -416,6 +438,15 @@ function atur(kiri: Suku, kanan: Suku): boolean {
       }
     }
 
+    // 받침 ㅅ/ㅆ/ㅈ/ㅊ/ㅌ/ㄷ + ㅎ → 거센소리 (못해 [모태] motae).
+    // ㅎ lenyap bersama 받침, jadi 비음화 berikutnya tidak lagi melihatnya.
+    const ganti = ASPIRASI_KE_H[kiri.akhir];
+    if (ganti !== undefined) {
+      kiri.akhir = "";
+      kanan.awal = ganti;
+      return true;
+    }
+
     // Selain bentuk 히/혀, ㅎ awal tetap ditulis h: 묵호 Mukho, 국화 gukhwa.
     return berubah;
   }
@@ -439,13 +470,9 @@ function atur(kiri: Suku, kanan: Suku): boolean {
   if (dasarH !== undefined) {
     if (kanan.awal === "ㄴ" || kanan.awal === "ㅁ") {
       kiri.akhir = kanan.awal === "ㅁ" ? "ㅁ" : "ㄴ";
-    } else if (kanan.awal === "ㅇ" && dasarH === "ㄹ") {
-      // ㅀ + vokal → ㄹㄹ: 뚫어 [뚤러] ttulleo. ㅎ lenyap, ㄹ tetap dan
-      // ditambah satu lagi di onset.
-      kiri.akhir = "ㄹ";
-      kanan.awal = "ㄹ";
     } else if (kanan.awal === "ㅇ") {
-      // ㅎ lenyap, dasar 받침 pindah lewat 연음 di bawah.
+      // 제12항 4: ㅎ lenyap di depan 모음으로 시작된 어미·접미사, lalu dasar
+      // 받침 pindah lewat 연음: 싫어 [시러] sireo, 뚫어 [뚜러] ttureo.
       kiri.akhir = dasarH;
     } else {
       const ganti = ASPIRASI_DARI_H[kanan.awal];

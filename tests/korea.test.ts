@@ -58,7 +58,7 @@ describe("RR Korea — aturan bunyi sehari-hari", () => {
     ["좋아", "joa"],
     ["많아", "mana"],
     ["많다", "manta"],
-    ["뚫어", "ttulleo"],
+    ["뚫어", "ttureo"],
     ["앉아", "anja"],
     ["없어", "eopseo"],
     ["읽어", "ilgeo"],
@@ -70,6 +70,43 @@ describe("RR Korea — aturan bunyi sehari-hari", () => {
 
   it.each(contoh)("%s → %s", (masukan, harapan) => {
     expect(rom(masukan)).toBe(harapan);
+  });
+});
+
+describe("RR Korea — 받침 ㅎ (표준 발음법 제12항)", () => {
+  // Kalimat di bawah bukan baris golden: ditulis untuk mengunci tiap pasal.
+  // - 제12항 1: ㅎ(ㄶ, ㅀ) 뒤에 ㄱ/ㄷ/ㅈ → ㅋ/ㅌ/ㅊ.
+  // - 제12항 2: ㄱ/ㄷ/ㅂ/ㅈ 뒤에 ㅎ → ㅋ/ㅌ/ㅍ/ㅊ. ㅎ + ㅅ → ㅆ.
+  // - 제12항 붙임 2: 받침 yang berbunyi [ㄷ] (ㅅ/ㅆ/ㅈ/ㅊ/ㅌ) + ㅎ → ㅌ.
+  //   국어의 로마자 표기법 제3장 제1항 4: ㅎ을 밝혀 적지 않고 소리 나는 대로.
+  // - 제12항 4: ㅎ(ㄶ, ㅀ) 뒤에 모음으로 시작된 어미 → ㅎ lenyap.
+  const contoh: ReadonlyArray<[string, string, string]> = [
+    ["못해", "motae", "붙임 2"],
+    ["못해도", "motaedo", "붙임 2"],
+    ["못하면", "motamyeon", "붙임 2"],
+    ["못한", "motan", "붙임 2"],
+    ["꽃향기", "kkotyanggi", "붙임 2"],
+    ["숱하다", "sutada", "붙임 2"],
+    ["무엇하리", "mueotari", "붙임 2"],
+    ["앉히다", "anchida", "붙임 1 (ㄵ + 히)"],
+    ["얹히다", "eonchida", "붙임 1 (ㄵ + 히)"],
+    ["닿소", "dasso", "제12항 2 (ㅎ + ㅅ → ㅆ)"],
+    ["좋소", "josso", "제12항 2 (ㅎ + ㅅ → ㅆ)"],
+    ["않고", "anko", "제12항 1 (ㄶ + ㄱ)"],
+    ["잊힐", "ichil", "구개음화 + 거센소리"],
+    ["꽂히다", "kkochida", "구개음화 + 거센소리"],
+    ["싫어", "sireo", "제12항 4"],
+    ["뚫어", "ttureo", "제12항 4"],
+    ["잃어", "ireo", "제12항 4"],
+  ];
+
+  it.each(contoh)("%s → %s (%s)", (masukan, harapan) => {
+    expect(rom(masukan)).toBe(harapan);
+  });
+
+  it("tidak meluluhkan h untuk 체언 ㄱ/ㅂ (묵호, 집현전)", () => {
+    expect(rom("묵호")).toBe("mukho");
+    expect(rom("집현전")).toBe("jiphyeonjeon");
   });
 });
 
