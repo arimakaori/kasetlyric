@@ -1,0 +1,67 @@
+[
+  {
+    "pola": "신문로",
+    "bacaan": "sinmunno",
+    "catatan": "Kata majemuk 신문+로: ㄴ+ㄹ diucapkan ㄴㄴ (RR: Sinmunno), bukan ㄹㄹ."
+  },
+  {
+    "pola": "의견란",
+    "bacaan": "uigyeonnan",
+    "catatan": "Kata majemuk: ㄴ+ㄹ diucapkan ㄴㄴ."
+  },
+  {
+    "pola": "생산량",
+    "bacaan": "saengsannyang",
+    "catatan": "Kata majemuk 생산+량: ㄴ+ㄹ diucapkan ㄴㄴ."
+  },
+  {
+    "pola": "학여울",
+    "bacaan": "hangnyeoul",
+    "catatan": "ㄴ 첨가 di batas morfem (RR: Hangnyeoul)."
+  },
+  {
+    "pola": "색연필",
+    "bacaan": "saengnyeonpil",
+    "catatan": "ㄴ 첨가: 색연필 [생년필]."
+  },
+  {
+    "pola": "솜이불",
+    "bacaan": "somnibul",
+    "catatan": "ㄴ 첨가: 솜이불 [솜니불]."
+  },
+  {
+    "pola": "한여름",
+    "bacaan": "hannyeoreum",
+    "catatan": "ㄴ 첨가: 한여름 [한녀름]."
+  },
+  {
+    "pola": "서울역",
+    "bacaan": "seoullyeok",
+    "catatan": "ㄹ 첨가: 서울역 [서울력]."
+  },
+  {
+    "pola": "알약",
+    "bacaan": "allyak",
+    "catatan": "ㄹ 첨가: 알약 [알략] (RR: allyak)."
+  },
+  {
+    "pola": "물약",
+    "bacaan": "mullyak",
+    "catatan": "ㄹ 첨가: 물약 [물략]."
+  },
+  {
+    "pola": "꽃잎",
+    "bacaan": "kkonnip",
+    "catatan": "ㄴ 첨가: 꽃잎 [꼰닙] (RR: kkonnip)."
+  },
+  {
+    "pola": "담요",
+    "bacaan": "damnyo",
+    "catatan": "ㄴ 첨가: 담요 [담뇨]."
+  },
+  {
+    "pola": "집현전",
+    "bacaan": "jiphyeonjeon",
+    "catatan": "ㅎ awal morfem kedua tetap ditulis h (RR: Jiphyeonjeon), bukan jipyeonjeon."
+  }
+]
