@@ -106,7 +106,6 @@ Tidak ada.
 
 | Baris Korea | Bacaan sementara | Sumber | Alasan |
 | --- | --- | --- | --- |
-| 기억해 | gieokhae | — | ㅎ setelah ㄱ: RR tidak memberi contoh verba ini. Bisa gieokhae atau gieokae. |
 | 생각해 | saenggakhae | — | Sama seperti 기억해; penulisan ㅎ yang luluh belum dipastikan. |
 | 따뜻한 | ttatteutan | — | [따뜨탄] per 표준 발음법 제12항 붙임 2; mesin sudah menulis ttatteutan. Acuan lama ttatteuthan keliru; baris tetap di daftar periksa sampai penutur mengonfirmasi. |
 | 축하 | chukha | — | Diucapkan [추카]; penulisan h belum dipastikan. |
@@ -121,7 +120,7 @@ Tidak ada.
 | 떼를 지어 좇이는 바다는 어디 | ttereul jieo jojjineun badaneun eodi | — | 좇이는 [조지] atau [조치]: bacaan ㄷ/ㅈ sebelum 이 belum dipastikan untuk kata ini. Sumber: 바다 — 김소월 (1921). |
 | 나 지금 행복해 | na jigeum haengbokaesseo | baris sintetis (gaya lirik modern) | 행복해 [행보캐]: ㄱ + ㅎ → ㅋ (제12항 2) atau h dipertahankan? Belum diputuskan. |
 | 그냥 생각해 | geunyang saenggakae | baris sintetis (gaya lirik modern) | 생각해 [생가캐]: sama seperti 행복해. |
-| 기억해 | gieokae | baris sintetis (gaya lirik modern) | 기억해 [기어캐]: sama seperti 행복해. |
+| 기억해 | gieokhae | baris sintetis (gaya lirik modern) | Bacaan sementara: gieokhae (h ditulis) atau gieokae (ㄱ + ㅎ → ㅋ, 표준 발음법 제12항 2). Kebijakan -해 belum diputuskan; lihat docs/KEBIJAKAN-KOREA-HA.md. Entri ini satu-satunya untuk 기억해. |
 | 축하해 | chukahae | baris sintetis (gaya lirik modern) | 축하 [추카]: ㄱ + ㅎ → ㅋ. |
 | 인터넷에서 봤어 | inteonesseo bwasseo | baris sintetis (kata serapan) | 인터넷에서 [인터네세서] atau [인터넷써서]? Dua bacaan terdengar. |
 | 너 없인 못 살아 | neo eopsin mot sara | baris sintetis (gaya lirik modern) | 못 살아 lintas kata: [모싸라] atau [몯싸라]? Bacaan belum pasti. |

@@ -1,40 +1,58 @@
 # Daftar Periksa Penutur Korea
 
-Satu berkas untuk dibawa ke penutur asli. Isinya semua tempat mesin masih
-menggantung: baris yang saya sendiri tandai ragu, baris yang dulu mesin dan
-pembanding sama-sama salah, koreksi acuan emas saya, dan seluruh selisih
-terhadap pembanding independen. Tidak ada baris di sini yang dihitung sebagai
-benar di angka akurasi.
+Satu berkas untuk dibawa ke penutur asli. Bagian §0 adalah pertanyaan kebijakan
+yang butuh jawaban cepat; sisanya tempat mesin masih menggantung. Tidak ada baris
+di sini yang dihitung sebagai benar di angka akurasi.
 
-Jumlah: 19 baris ragu · 3 baris yang dulu dua-duanya salah · 6 koreksi acuan emas · 90 selisih pembanding.
+Jumlah: 5 pertanyaan kebijakan · 18 baris ragu · 3 baris yang dulu
+dua-duanya salah · 6 koreksi acuan emas · 90
+selisih pembanding.
 
-Cara membaca: §A hanya berisi bacaan sementara, bukan keluaran mesin, supaya
-penutur menilai dari kaidah dan bukan dari kebiasaan mesin. Angka resmi ada di
-`docs/AKURASI-KOREA.md`; tidak satu pun baris di bawah ikut dihitung di sana.
+Kolom **Dipakai di lirik umum?** adalah perkiraan, bukan pengukuran lirik:
+token Korea yang muncul ≥ 100 kali pada 50.000 kata teratas korpus subtitle
+OpenSubtitles 2018 (FrequencyWords, MIT) ditandai "ya", sisanya "jarang".
+
+## 0. Pertanyaan kebijakan `-해` (jawab ini dulu)
+
+Untuk tiap baris, pilih **A** (tulis `h`) atau **B** (luluh jadi `ㅋ/ㅌ/ㅍ/ㅊ`).
+Latar lengkap dan kutipan pasalnya ada di
+[`docs/KEBIJAKAN-KOREA-HA.md`](KEBIJAKAN-KOREA-HA.md).
+
+| Contoh di lirik | Bacaan A — `ㅎ` ditulis | Bacaan B — `ㅎ` luluh | Dipakai di lirik umum? | Catatan |
+| --- | --- | --- | --- | --- |
+| 꽃향기 가득해 | gadeukhae | gadeukae | jarang | 용언 (가득하다); butir 4 → ㅋ |
+| 나 지금 행복해 | haengbokhae | haengbokae | ya | 용언 (행복하다); butir 4 → ㅋ |
+| 그냥 생각해 | saenggakhae | saenggakae | ya | 용언 (생각하다); butir 4 → ㅋ |
+| 우리 다시 시작해 | sijakhae | sijakae | ya | 용언 (시작하다); butir 4 → ㅋ |
+| 축하해 | chukhahae | chukahae | ya | 용언 (축하하다); `축하` → [추카] |
+
+Catatan untuk penutur: `축하` (nomina) tetap **chukha** menurut klausa 다만,
+sedangkan `축하해` (bentuk 용언) menjadi **chukahae**. `사랑해` tidak
+terpengaruh karena 받침nya `ㅇ`; ia tetap **saranghae**. `못해` sudah
+**motae** dan tidak perlu diputuskan.
 
 ## A. Baris ragu (tidak dihitung)
 
-| Baris Korea | Bacaan sementara | Sumber | Alasan keraguan |
-| --- | --- | --- | --- |
-| 기억해 | gieokhae | — | ㅎ setelah ㄱ: RR tidak memberi contoh verba ini. Bisa gieokhae atau gieokae. |
-| 생각해 | saenggakhae | — | Sama seperti 기억해; penulisan ㅎ yang luluh belum dipastikan. |
-| 따뜻한 | ttatteutan | — | [따뜨탄] per 표준 발음법 제12항 붙임 2; mesin sudah menulis ttatteutan. Acuan lama ttatteuthan keliru; baris tetap di daftar periksa sampai penutur mengonfirmasi. |
-| 축하 | chukha | — | Diucapkan [추카]; penulisan h belum dipastikan. |
-| 너의 | neoui | — | Partikel 의: RR menulis ui, pelafalan [에]. Perlu keputusan gaya. |
-| 몇 명 | myeot myeong | — | Lintas kata mati menghasilkan myeot myeong; pelafalan [면명] butuh opsi lintas kata. |
-| 김민준 | gimminjun | — | Nama diri: tidak ada logika nama; bacaan perlu override bila dipakai. |
-| 이서연 | iseoyeon | — | Nama diri. |
-| 박지훈 | bakjihun | — | Nama diri. |
-| 끝나지 | kkeunnaji | — | Nasalisasi ㄲ + ㄴ: [끈나지], belum diuji terhadap contoh resmi. |
-| 한국 사람 | hanguk saram | — | Lintas kata mati; pelafalan [한국싸람] tidak ditulis. |
-| 행복했어 | haengbokaesseo | — | ㅎ setelah ㄱ (행복+했): RR tidak memberi contoh; bisa haengbokhaesseo atau haengbokaesseo. |
-| 떼를 지어 좇이는 바다는 어디 | ttereul jieo jojjineun badaneun eodi | — | 좇이는 [조지] atau [조치]: bacaan ㄷ/ㅈ sebelum 이 belum dipastikan untuk kata ini. Sumber: 바다 — 김소월 (1921). |
-| 나 지금 행복해 | na jigeum haengbokaesseo | baris sintetis (gaya lirik modern) | 행복해 [행보캐]: ㄱ + ㅎ → ㅋ (제12항 2) atau h dipertahankan? Belum diputuskan. |
-| 그냥 생각해 | geunyang saenggakae | baris sintetis (gaya lirik modern) | 생각해 [생가캐]: sama seperti 행복해. |
-| 기억해 | gieokae | baris sintetis (gaya lirik modern) | 기억해 [기어캐]: sama seperti 행복해. |
-| 축하해 | chukahae | baris sintetis (gaya lirik modern) | 축하 [추카]: ㄱ + ㅎ → ㅋ. |
-| 인터넷에서 봤어 | inteonesseo bwasseo | baris sintetis (kata serapan) | 인터넷에서 [인터네세서] atau [인터넷써서]? Dua bacaan terdengar. |
-| 너 없인 못 살아 | neo eopsin mot sara | baris sintetis (gaya lirik modern) | 못 살아 lintas kata: [모싸라] atau [몯싸라]? Bacaan belum pasti. |
+| Baris Korea | Bacaan sementara | Dipakai di lirik umum? | Sumber | Alasan keraguan |
+| --- | --- | --- | --- | --- |
+| 생각해 | saenggakhae | ya | — | Sama seperti 기억해; penulisan ㅎ yang luluh belum dipastikan. |
+| 따뜻한 | ttatteutan | ya | — | [따뜨탄] per 표준 발음법 제12항 붙임 2; mesin sudah menulis ttatteutan. Acuan lama ttatteuthan keliru; baris tetap di daftar periksa sampai penutur mengonfirmasi. |
+| 축하 | chukha | jarang | — | Diucapkan [추카]; penulisan h belum dipastikan. |
+| 너의 | neoui | ya | — | Partikel 의: RR menulis ui, pelafalan [에]. Perlu keputusan gaya. |
+| 몇 명 | myeot myeong | ya | — | Lintas kata mati menghasilkan myeot myeong; pelafalan [면명] butuh opsi lintas kata. |
+| 김민준 | gimminjun | jarang | — | Nama diri: tidak ada logika nama; bacaan perlu override bila dipakai. |
+| 이서연 | iseoyeon | jarang | — | Nama diri. |
+| 박지훈 | bakjihun | jarang | — | Nama diri. |
+| 끝나지 | kkeunnaji | ya | — | Nasalisasi ㄲ + ㄴ: [끈나지], belum diuji terhadap contoh resmi. |
+| 한국 사람 | hanguk saram | ya | — | Lintas kata mati; pelafalan [한국싸람] tidak ditulis. |
+| 행복했어 | haengbokaesseo | jarang | — | ㅎ setelah ㄱ (행복+했): RR tidak memberi contoh; bisa haengbokhaesseo atau haengbokaesseo. |
+| 떼를 지어 좇이는 바다는 어디 | ttereul jieo jojjineun badaneun eodi | ya | — | 좇이는 [조지] atau [조치]: bacaan ㄷ/ㅈ sebelum 이 belum dipastikan untuk kata ini. Sumber: 바다 — 김소월 (1921). |
+| 나 지금 행복해 | na jigeum haengbokaesseo | ya | baris sintetis (gaya lirik modern) | 행복해 [행보캐]: ㄱ + ㅎ → ㅋ (제12항 2) atau h dipertahankan? Belum diputuskan. |
+| 그냥 생각해 | geunyang saenggakae | ya | baris sintetis (gaya lirik modern) | 생각해 [생가캐]: sama seperti 행복해. |
+| 기억해 | gieokhae | ya | baris sintetis (gaya lirik modern) | Bacaan sementara: gieokhae (h ditulis) atau gieokae (ㄱ + ㅎ → ㅋ, 표준 발음법 제12항 2). Kebijakan -해 belum diputuskan; lihat docs/KEBIJAKAN-KOREA-HA.md. Entri ini satu-satunya untuk 기억해. |
+| 축하해 | chukahae | ya | baris sintetis (gaya lirik modern) | 축하 [추카]: ㄱ + ㅎ → ㅋ. |
+| 인터넷에서 봤어 | inteonesseo bwasseo | ya | baris sintetis (kata serapan) | 인터넷에서 [인터네세서] atau [인터넷써서]? Dua bacaan terdengar. |
+| 너 없인 못 살아 | neo eopsin mot sara | ya | baris sintetis (gaya lirik modern) | 못 살아 lintas kata: [모싸라] atau [몯싸라]? Bacaan belum pasti. |
 
 ## B. Baris yang dulu mesin dan pembanding sama-sama salah
 
@@ -42,10 +60,10 @@ penutur menilai dari kaidah dan bukan dari kebiasaan mesin. Angka resmi ada di
 | --- | --- | --- | --- | --- |
 | 뒷문 밖에는 갈잎의 노래 | gallipui | garimui | gallipui | mesin sudah benar lewat override; pembanding salah dua kali (ㄴ/ㄹ dan 의) |
 | 못잊어 생각이 나겠지요 | monnijeo | mosijeo | monnijeo | mesin sudah benar lewat override; pembanding melewatkan ㄴ 첨가 |
-| 행복했어 | haengbokhaesseo | haengbokhaeneo | haengbokaesseo (ragu) | satu-satunya yang masih menggantung: ㄱ + ㅎ |
+| 행복했어 | haengbokhaesseo | haengbokhaeneo | haengbokaesseo (ragu) | masih menggantung: ㄱ + ㅎ, lihat §0 |
 
 Dua yang pertama sudah tidak menggantung setelah `data/overrides-korea.json`
-diisi; yang tersisa hanya `행복했어`.
+diisi; yang tersisa hanya `행복했어`, dan jawabannya bergantung pada §0.
 
 ## C. Koreksi acuan emas saya
 

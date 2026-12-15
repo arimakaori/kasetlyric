@@ -25,7 +25,7 @@ menurunkan ambang; kalau mesin membaik, naikkan angkanya secara sadar.
 | `korea-tahan-2.jsonl` | 32 baris | Set tahan dari sumber yang tidak dipakai menyetel; ambang 95/95 |
 | `korea-tahan-3.jsonl` | 41 baris | 시조, 《님의 침묵》, 민요; belum dilihat saat aturan ㅎ diperbaiki; ambang 95/95 |
 | `korea-modern.jsonl` | 50 baris (44 dihitung, 6 `ragu`) | Baris sintetis gaya lirik modern; ambang 95/95 |
-| `korea-perlu-diperiksa.jsonl` | 13 baris | `ragu: true`; **tidak dihitung sama sekali** |
+| `korea-perlu-diperiksa.jsonl` | 12 baris | `ragu: true`; **tidak dihitung sama sekali** |
 
 `korea-ambang.json` diisi tangan (95% baris, 95% kata untuk set terpisah, dan
 95/95 juga untuk set tahan 2, tahan 3, serta gaya modern), bukan hasil pembekuan
