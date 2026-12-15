@@ -366,12 +366,21 @@ tidak dikenal jatuh ke beranda — halaman kosong lebih buruk daripada beranda.
 | --- | --- | --- | --- |
 | `#/` | `app/beranda/Beranda.tsx` | di `index` | tidak pernah |
 | `#/ja` | `app/jepang/HalamanJepang.tsx` (lazy) | `HalamanJepang` | ya, satu-satunya |
-| `#/zh` `#/ko` `#/en` | `app/bahasa/HalamanBahasa.tsx` (lazy) | `HalamanBahasa` | tidak pernah |
+| `#/ko` | `app/korea/HalamanKorea.tsx` (lazy) | `HalamanKorea` | tidak pernah |
+| `#/zh` `#/en` | `app/bahasa/HalamanBahasa.tsx` (lazy) | `HalamanBahasa` | tidak pernah |
 
 `HalamanJepang` memuat `useRomanisasi`, yang membuat Worker di `useEffect` —
 jadi chunk berisi Worker + `lindera-wasm`, dan kamus baru diunduh setelah
-pengguna menekan tombol konfirmasi. `HalamanBahasa` berbagi satu modul untuk tiga
-bahasa; bahasa dipilih lewat prop `kode`, bukan salinan komponen.
+pengguna menekan tombol konfirmasi. `HalamanBahasa` berbagi satu modul untuk
+Mandarin dan Inggris; bahasa dipilih lewat prop `kode`, bukan salinan komponen.
+
+Halaman Korea dipisah dari `HalamanBahasa` karena ia punya langkah romanisasi
+sendiri: mesin RR berjalan langsung di UI (tanpa Worker, tanpa kamus, tanpa
+jaringan), opsi gayanya berbeda, dan unduhannya ditulis lewat `rakitLrc`.
+Menumpangkannya ke `HalamanBahasa` akan menyeret mesin Korea ke chunk yang juga
+dipakai `#/zh` dan `#/en`. Tombol Romanisasi di `PanelSumber` dan
+`PanelPratinjau` yang dipakai bersama tetap dipakai ulang, jadi tidak ada
+salinan alur.
 
 Kartu di beranda digambar dari `KODE_LAGU`, jadi tidak mungkin ada tautan ke
 halaman yang belum ada.
@@ -393,19 +402,21 @@ menghapus semuanya, sesuai janji privasi di README.
 
 State antarmuka yang memang milik pengguna dan bertahan antar sesi tetap di
 `localStorage` dengan kunci sendiri: `kasetlyric:tema`, `kasetlyric:grid`,
-`kasetlyric:bahasa`, `kasetlyric:opsi-gaya`.
+`kasetlyric:bahasa`, `kasetlyric:opsi-gaya`, `kasetlyric:opsi-korea`.
 
 ### 14.4 Panel bersama
 
-Halaman Jepang dan halaman unduh-saja memakai panel yang sama, dengan bagian
-opsional:
+Halaman Jepang, halaman Korea, dan halaman unduh-saja memakai panel yang sama,
+dengan bagian opsional:
 
 | Komponen | Dipakai | Catatan |
 | --- | --- | --- |
-| `components/PanelSumber.tsx` | semua halaman lagu | cari/unggah/tempel; `aksi` untuk tombol Romanisasi, `infoTambahan` untuk catatan bahasa |
+| `components/PanelSumber.tsx` | semua halaman lagu | cari/unggah/tempel; `aksi` untuk tombol Romanisasi (Jepang, Korea), `infoTambahan` untuk catatan bahasa |
 | `components/PratinjauTeks.tsx` | non-Jepang | pratinjau apa adanya, peringatan bila tidak ada timestamp |
-| `app/PanelPratinjau.tsx` | Jepang | daftar baris + editor romaji per baris |
-| `app/PanelUnduh.tsx` | semua halaman lagu | kolom "Nama file" bisa disunting; `bagianMode` hanya diisi halaman Jepang |
+| `app/PanelPratinjau.tsx` | Jepang, Korea | daftar baris + editor romaji per baris; dipecah ke chunk sendiri karena dipakai dua halaman |
+| `app/PanelUnduh.tsx` | semua halaman lagu | kolom "Nama file" bisa disunting; `bagianMode` hanya diisi halaman Jepang dan Korea |
+| `components/PilihanGaya.tsx` | Jepang | sistem Hepburn, vokal panjang, partikel, spasi kata |
+| `components/PilihanGayaKorea.tsx` | Korea | hanya `lintasKata` dan `kapitalAwal`; contoh dihitung mesin RR yang sama |
 
 ### 14.5 Nama berkas
 
@@ -428,8 +439,9 @@ membentuk nama:
    lalu menambahkan satu akhiran; isi yang habis setelah dibersihkan jatuh ke
    `KasetLyric.lrc`.
 7. **Zip**: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`. Batch
-   halaman Jepang → `KasetLyric-romaji.zip`, batch halaman lain →
-   `KasetLyric-lirik.zip`. Duplikat di dalam satu arsip diberi ` (2)`, ` (3)`.
+   halaman Jepang → `KasetLyric-romaji.zip`, batch Korea →
+   `KasetLyric-romaja.zip`, batch Mandarin/Inggris → `KasetLyric-lirik.zip`.
+   Duplikat di dalam satu arsip diberi ` (2)`, ` (3)`.
 
 Di halaman Jepang judul dan artis diromankan lebih dulu lewat Worker; bila
 romanisasi gagal, teks yang sudah dibersihkan dipakai. Unduhan tidak boleh gagal
@@ -441,17 +453,23 @@ mengosongkan kolom mengembalikan nama otomatis.
 
 ### 14.6 Unduhan non-Jepang harus byte-identik
 
-Halaman Mandarin/Korea/Inggris menyimpan `Uint8Array` hasil `File.arrayBuffer()`
+Halaman Mandarin dan Inggris menyimpan `Uint8Array` hasil `File.arrayBuffer()`
 atau `TextEncoder` dari teks tempelan/LRCLIB, lalu mengunduh byte itu apa adanya.
 
 `rakitLrc` **tidak** boleh dipakai di sana: ia menormalkan timestamp
 (`[1:2]` → `[01:02.00]`) dan menyusun ulang baris, sehingga berkas hasilnya tidak
 lagi sama dengan sumber. Aturan ini dikunci oleh `tests/lirikSinkron.test.ts`.
 
-Lirik tanpa satu pun timestamp tidak ditawarkan: hasil LRCLIB disaring lewat
-`hanyaSinkron`, dan teks tempelan tanpa timestamp mematikan tombol unduh sambil
-menampilkan alasan. Logikanya ada di `src/lib/lirikSinkron.ts`, dipakai bersama
-oleh daftar hasil dan tombol unduh supaya keduanya tidak berbeda pendapat.
+Halaman Jepang dan Korea justru **wajib** memakai `rakitLrc`: keduanya mengganti
+isi baris dengan romaji, jadi byte sumber tidak mungkin dipertahankan. Keduanya
+juga menerima lirik polos tanpa timestamp, karena romanisasi tetap berguna untuk
+teks apa pun.
+
+Lirik tanpa satu pun timestamp tidak ditawarkan di halaman Mandarin/Inggris:
+hasil LRCLIB disaring lewat `hanyaSinkron`, dan teks tempelan tanpa timestamp
+mematikan tombol unduh sambil menampilkan alasan. Logikanya ada di
+`src/lib/lirikSinkron.ts`, dipakai bersama oleh daftar hasil dan tombol unduh
+supaya keduanya tidak berbeda pendapat.
 
 ### 14.7 Tata letak
 
@@ -469,25 +487,33 @@ daripada tiga kolom yang sempit.
 
 ### 14.8 Anggaran bundel
 
-| Berkas | Sebelum (Tahap 5) | Sesudah (Tahap 6) |
+| Berkas | Sebelum (Tahap 6) | Sesudah (Tahap 7, Korea) |
 | --- | --- | --- |
-| `index.js` | 265,71 kB (gzip 83,94) | 243,40 kB (gzip 76,94) |
-| `index.css` | 18,63 kB | 21,96 kB (gzip 4,96) |
-| `HalamanJepang.js` | — (menyatu di `index`) | 23,30 kB (gzip 8,08) |
-| `HalamanBahasa.js` | — | 5,28 kB (gzip 2,27) |
-| `zip.js` | — (menyatu di `index`) | 9,85 kB (gzip 3,98) |
+| `index.js` | 243,40 kB (gzip 76,94) | 244,49 kB (gzip 77,42) |
+| `index.css` | 21,96 kB (gzip 4,96) | 22,03 kB (gzip 4,98) |
+| `HalamanJepang.js` | 23,30 kB (gzip 8,08) | 19,32 kB (gzip 6,85) |
+| `HalamanKorea.js` | — | 14,49 kB (gzip 5,71) |
+| `HalamanBahasa.js` | 5,28 kB (gzip 2,27) | 5,22 kB (gzip 2,23) |
+| `PanelPratinjau.js` | — (menyatu di `HalamanJepang`) | 4,17 kB (gzip 1,71) |
+| `zip.js` | 9,85 kB (gzip 3,98) | 10,20 kB (gzip 4,14) |
 
-`index` mengecil karena mesin romanisasi dan seluruh halaman Jepang pindah ke
-chunk yang hanya dimuat saat `#/ja` dibuka. `index.css` naik karena gaya beranda,
-kartu bahasa, dan panel yang menempel.
+`index` hampir tidak bergerak: mesin Korea (14,49 kB mentah, 5,71 kB gzip) masuk
+ke chunk `HalamanKorea` yang hanya dimuat di `#/ko`, dan tidak ada dependensi
+baru di `package.json`. `HalamanJepang` justru mengecil karena `PanelPratinjau`
+dipecah ke chunk sendiri yang dipakai bersama halaman Korea. `zip.js` tidak
+berubah kodenya; selisihnya hanya batas chunk.
 
 Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
 
 ### 14.9 Verifikasi
 
-- `npm run test` — 205 test, termasuk `tests/rute.test.ts`,
-  `tests/lirikSinkron.test.ts`, `tests/encoding.test.ts`, dan paritas kunci
-  locale id/en di `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
+- `npm run test` — 258 test, termasuk `tests/rute.test.ts`,
+  `tests/lirikSinkron.test.ts`, `tests/korea.test.ts`,
+  `tests/opsiKorea.test.ts`, `tests/encoding.test.ts`, dan paritas kunci locale
+  id/en di `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
+- `tests/korea.test.ts` memuat 20 contoh resmi RR beserta tabel aturan
+  sehari-hari; `tests/golden-korea.test.ts` mengukur tiga set dan menulis
+  `docs/AKURASI-KOREA.md`.
 - `tests/encoding.test.ts` memindai seluruh `src/` untuk BOM UTF-8, urutan
   mojibake hasil UTF-8 yang dibaca sebagai cp1252, karakter pengganti U+FFFD, dan
   kendali C1. Test ini ada karena satu berkas pernah ditulis ulang lewat
@@ -497,9 +523,35 @@ Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
 - Remah "Beranda" digambar oleh `src/components/RemahBeranda.tsx` dengan SVG
   inline (`aria-hidden`), bukan karakter panah, supaya tidak bergantung pada
   encoding berkas.
-- `npm run evaluasi` — angka identik dengan baseline: terpisah 100/100/100,
-  tahan 96,0/99,1/80,0, pengembangan 100.
-- `npm run uji:browser` — membuka `#/` dan `#/en`, memastikan **0** permintaan ke
-  kamus/WASM/skrip Worker, lalu menjalankan alur romanisasi di `#/ja` dan
+- `npm run evaluasi` — angka Jepang identik dengan baseline: terpisah
+  100/100/100, tahan 96,0/99,1/80,0, pengembangan 100. Perintah ini sekarang juga
+  menjalankan golden Korea.
+- `npm run uji:browser` — membuka `#/`, `#/en`, dan `#/ko`, memastikan **0**
+  permintaan ke kamus/WASM/skrip Worker, menjalankan alur Korea (tempel →
+  romanisasi → unduh `Uji Korea - KasetLyric.lrc`), lalu alur Jepang dan
   memastikan sumber berat memang termuat di sana. Tanpa perbandingan itu,
   pemeriksaan isolasi bisa lulus secara palsu.
+
+### 14.10 Mesin Korea
+
+`src/lib/romaji/korea.ts` adalah turunan `hangul-romanizer` 0.1.0 (MIT, teks
+lisensi tetap di header berkas dan di `NOTICE` §3). Tabel jamo dan pendekatan
+dekomposisinya dipakai; urutan aturan, penanganan ㅎ, opsi lintas kata, dan
+pipeline pengecualian ditulis ulang.
+
+- **Bentuk**: fungsi murni, sinkron, tanpa I/O. `buatRomanizerKorea(daftar)`
+  mengembalikan `RomanizerKorea` (`src/lib/romaji/index.ts`), antarmuka yang
+  terpisah dari `Romanizer` Jepang karena opsinya berbeda.
+- **Urutan aturan** penting dan tidak boleh ditukar: ㅎ+ㅣ/ㅕ → 구개음화 →
+  받침 ㅎ → 연음 → 비음화/유음화. Urutan lama membuat `신라` jadi `sinna`.
+- **Pengecualian** lewat `data/overrides-korea.json` dan `potongPengecualian`
+  yang sama dengan Jepang. Isinya bacaan yang butuh morfologi: ㄴ 첨가, kata
+  majemuk ㄴ+ㄹ, dan ㅎ awal morfem.
+- **Opsi** hanya dua dan keduanya soal tampilan: `lintasKata` (bawaan mati) dan
+  `kapitalAwal` (bawaan mati). Disimpan di `kasetlyric:opsi-korea` dengan
+  `VERSI_SKEMA_OPSI_KOREA`; bentuk lain di `src/lib/opsiKorea.ts`, bukan
+  `opsiGaya.ts`.
+- **Ambang golden** terpisah di `tests/golden/korea-ambang.json` (95/95), bukan
+  angka Jepang dan bukan angka hasil pembekuan otomatis.
+- **Tanpa dependensi runtime baru**: tidak ada entri `hangul-romanizer` di
+  `package.json`, jadi tidak ada yang bisa berubah diam-diam lewat `npm update`.

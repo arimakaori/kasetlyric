@@ -16,7 +16,8 @@ Situs terdiri dari beranda dan empat halaman bahasa:
 | --- | --- |
 | `#/` | Beranda: kartu bahasa, cara kerja, catatan privasi |
 | `#/ja` | Jepang: romanisasi UniDic penuh, unduh `.lrc`/`.zip` |
-| `#/zh` `#/ko` `#/en` | Cari/unggah lirik bersinkron, unduh byte apa adanya |
+| `#/ko` | Korea: romanisasi Revised Romanization, unduh `.lrc`/`.zip` |
+| `#/zh` `#/en` | Cari/unggah lirik bersinkron, unduh byte apa adanya |
 
 - Situs: <https://arimakaori.github.io/kasetlyric/>
 - Repo: <https://github.com/arimakaori/kasetlyric> (publik, karena Pages di akun
@@ -53,7 +54,7 @@ npm run build           # tsc --noEmit && vite build
 npm run typecheck       # tsc --noEmit
 npm run lint            # eslint .
 npm test                # vitest run (semua test)
-npm run evaluasi        # golden test saja + tulis docs/AKURASI.md
+npm run evaluasi        # golden test Jepang + Korea + tulis docs/AKURASI*.md
 npm run uji:browser     # uji asap Chrome via CDP, butuh dev server jalan
 npm run format:write    # prettier
 ```
@@ -73,12 +74,14 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/app/useRute.ts` — berlangganan `hashchange`, menggulir ke atas tiap
   perpindahan.
 - `src/app/App.tsx` — `App` (tema/bahasa/grid + penyedia teks) dan `Kerangka`
-  (header, halaman aktif, footer). `HalamanJepang` dan `HalamanBahasa` dimuat
-  lewat `React.lazy`.
+  (header, halaman aktif, footer). `HalamanJepang`, `HalamanKorea`, dan
+  `HalamanBahasa` dimuat lewat `React.lazy`.
 - `src/app/jepang/HalamanJepang.tsx` — alur romanisasi penuh. Satu-satunya tempat
   yang memakai `useRomanisasi`, jadi satu-satunya rute yang boleh memuat Worker,
   WASM, dan kamus.
-- `src/app/bahasa/HalamanBahasa.tsx` — template bersama `zh`/`ko`/`en`. Bahasa
+- `src/app/korea/HalamanKorea.tsx` — alur romanisasi RR Korea. Memakai mesin
+  sinkron langsung di UI: tanpa Worker, tanpa kamus, tanpa jaringan.
+- `src/app/bahasa/HalamanBahasa.tsx` — template bersama `zh`/`en`. Bahasa
   dipilih lewat prop `kode`, state diberi awalan kode tersebut.
 - `src/app/gudang.ts` — `useTersimpan(kunci, awal)` menyimpan state di objek
   modul supaya tidak hilang saat pindah rute. Hanya memori tab; tidak ada
@@ -102,6 +105,18 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   `details[6]`; permukaan kana dipakai apa adanya; `bacaanKonteks` menangani
   `側` (そば vs がわ).
 - `src/lib/romaji/kana.ts` — tabel Hepburn sendiri, sokuon, `ン`, `ー`, macron.
+- `src/lib/romaji/korea.ts` — mesin Revised Romanization. Turunan
+  `hangul-romanizer` 0.1.0 (MIT, header lisensi di berkas + `NOTICE` §3), ditulis
+  ulang pada urutan aturan dan penanganan ㅎ. Sinkron, tanpa I/O.
+- `src/lib/opsiKorea.ts` — opsi Korea (`lintasKata`, `kapitalAwal`) +
+  localStorage `kasetlyric:opsi-korea`, `VERSI_SKEMA_OPSI_KOREA`.
+- `src/lib/evaluasiKorea.ts` — metrik Korea: akurasi utama **mempertahankan
+  spasi** (beda dari Jepang, spasi kata Korea bagian dari ejaan).
+- `data/overrides-korea.json` — bacaan yang butuh morfologi: ㄴ 첨가, kata
+  majemuk ㄴ+ㄹ, ㅎ awal morfem. Dibaca lewat `bacaPengecualian` yang sama.
+- `src/components/PilihanGayaKorea.tsx` — opsi Korea; contoh dihitung mesin RR.
+- `tests/korea.test.ts` (20 contoh resmi RR), `tests/golden-korea.test.ts`,
+  `tests/opsiKorea.test.ts`.
 - `src/lib/opsiGaya.ts` — opsi gaya + localStorage (`kasetlyric:opsi-gaya`,
   `VERSI_SKEMA_OPSI`).
 - `src/lib/tema.ts` — tema (`sistem`/`gelap`/`terang`, kunci
@@ -118,7 +133,7 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/lib/namaBerkas.ts` — satu-satunya tempat pembentukan nama unduhan:
   `sanitasiNama` (NFKC, karakter terlarang → spasi, batas 80/60/120, nama
   perangkat Windows), `namaLrc`, `namaDariSuntingan`, `namaZip`, `namaUnik`,
-  serta `NAMA_ZIP_ROMAJI`/`NAMA_ZIP_LIRIK`/`NAMA_CADANGAN`.
+  serta `NAMA_ZIP_ROMAJI`/`NAMA_ZIP_ROMAJA`/`NAMA_ZIP_LIRIK`/`NAMA_CADANGAN`.
 - `src/styles/tokens.css` — palet dan skala huruf, disalin dari
   `crates/kaset-desktop/src/theme.rs` proyek Kaset. `global.css` memuat tata
   letak: tiga kolom ≥1000px; kolom kiri sticky, dibatasi
@@ -161,20 +176,35 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
 - Karakter terlarang di nama diganti **spasi**, bukan dihapus, dan NFKC
   dijalankan lebih dulu. Test lama yang mengharapkan `"abcdefg"` sudah diubah.
 - Nama zip: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`; batch
-  Jepang `KasetLyric-romaji.zip`; batch bahasa lain `KasetLyric-lirik.zip`.
+  Jepang `KasetLyric-romaji.zip`; batch Korea `KasetLyric-romaja.zip`; batch
+  Mandarin/Inggris `KasetLyric-lirik.zip`. Mandarin nanti memakai
+  `KasetLyric-pinyin.zip`.
 - Halaman non-Jepang mengunduh **byte mentah** yang tersimpan, bukan hasil
   `rakitLrc` — timestamp tidak boleh ditulis ulang. Dikunci
-  `tests/lirikSinkron.test.ts`.
-- Penyaringan lirik bersinkron hanya di halaman non-Jepang. Halaman Jepang tetap
-  menerima lirik polos karena romanisasi berguna untuk teks apa pun.
+  `tests/lirikSinkron.test.ts`. Pengecualian: halaman **Korea** memakai
+  `rakitLrc` seperti Jepang, karena isi barisnya diganti romaji.
+- Penyaringan lirik bersinkron hanya di halaman Mandarin/Inggris. Halaman Jepang
+  dan Korea tetap menerima lirik polos karena romanisasi berguna untuk teks apa
+  pun.
+- Korea memakai Revised Romanization (국어의 로마자 표기법, 2000), huruf kecil,
+  spasi sumber dipertahankan, aturan lintas spasi **mati** secara bawaan.
+  경음화 tidak ditulis. Hanya ㄴ 첨가, kata majemuk ㄴ+ㄹ, dan ㅎ awal morfem yang
+  lewat `data/overrides-korea.json`; nama diri tidak punya logika khusus.
+- Ambang golden Korea **95/95**, diisi tangan, bukan pembekuan otomatis. Baris
+  yang bacaannya belum terverifikasi wajib `ragu: true` di
+  `korea-perlu-diperiksa.jsonl` dan tidak dihitung.
+- Halaman Korea punya chunk sendiri (`HalamanKorea`) dan mesinnya sinkron di UI.
+  Jangan menambahkan Worker/kamus/jaringan ke sana; `uji:browser` memastikan
+  `#/ko` memuat nol sumber berat.
 - Suntingan nama berkas bertahan sampai sumber lirik berganti; mengganti mode
   keluaran tidak menyentuhnya; kolom kosong kembali ke nama otomatis.
 - Ambang tata letak tiga kolom **1000px** (bukan 1024px). Di bawahnya panel unduh
   menempel di bawah layar.
 - `uji:browser` memakai selektor id/kelas, bukan teks tombol, dan memeriksa
   nama unduhan lewat `HTMLAnchorElement.prototype.click` yang dicegat. Skrip ini
-  juga memastikan `#/` dan `#/en` memuat **nol** permintaan ke
-  kamus/WASM/skrip Worker, sementara `#/ja` memuatnya.
+  juga memastikan `#/`, `#/en`, dan `#/ko` memuat **nol** permintaan ke
+  kamus/WASM/skrip Worker, sementara `#/ja` memuatnya, lalu menjalankan alur
+  romanisasi Korea dan Jepang.
 - Jangan mengubah mesin romanisasi, kamus, `data/`, `tests/golden/`, atau logika
   `src/worker/` saat mengerjakan halaman. `npm run evaluasi` harus tetap sama.
 - **Panah dan ikon tidak pernah diketik sebagai karakter.** Remah "Beranda" memakai

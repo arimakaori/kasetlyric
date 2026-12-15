@@ -1,28 +1,31 @@
 # KasetLyric
 
 Cari lirik `.lrc`, unduh dengan nama berkas yang rapi, dan untuk lagu Jepang
-ubah dulu ke **romaji** berbasis **UniDic**. Semua pemrosesan berjalan di
-browser — tidak ada server, tidak ada akun, tidak ada basis data lirik.
+ubah dulu ke **romaji** berbasis **UniDic**; untuk lagu Korea, ubah ke
+**romanisasi RR**. Semua pemrosesan berjalan di browser — tidak ada server,
+tidak ada akun, tidak ada basis data lirik.
 
 > Proyek berafiliasi dengan **Kaset**. Gaya visual, ikon, dan nama mengikuti
 > aplikasi Kaset; pengembangan dilakukan dengan izin pemiliknya.
 
 ## Status
 
-**Tahap 6 — beranda dan halaman per bahasa.** Situs berjalan di
+**Tahap 7 — romanisasi Korea.** Situs berjalan di
 <https://arimakaori.github.io/kasetlyric/>.
 
 | Rute | Isi |
 | --- | --- |
 | `#/` | Beranda: penjelasan, empat kartu bahasa, cara kerja, catatan privasi |
 | `#/ja` | Jepang: cari/unggah/tempel, romanisasi UniDic, unduh `.lrc`/`.zip` |
+| `#/ko` | Korea: cari/unggah/tempel, romanisasi Revised Romanization, unduh `.lrc`/`.zip` |
 | `#/zh` | Mandarin: cari lirik bersinkron atau unggah, unduh apa adanya |
-| `#/ko` | Korea: sama seperti Mandarin |
 | `#/en` | Inggris: sama seperti Mandarin |
 
 Halaman Jepang adalah satu-satunya yang memuat Web Worker, WASM Lindera, dan
-kamus UniDic, dan chunk-nya dimuat belakangan (`React.lazy`). Beranda serta
-halaman Mandarin/Korea/Inggris tidak pernah menyentuhnya — sudah diperiksa oleh
+kamus UniDic, dan chunk-nya dimuat belakangan (`React.lazy`). Halaman Korea punya
+chunk sendiri untuk mesin RR-nya — mesin itu berupa tabel aturan bunyi, berjalan
+langsung di UI tanpa Worker, kamus, atau jaringan. Beranda serta halaman
+Mandarin/Korea/Inggris tidak pernah memuat sumber berat kamus — sudah diperiksa
 `npm run uji:browser` lewat daftar permintaan jaringan.
 
 Deploy otomatis dari `main` lewat GitHub Actions (`.github/workflows/pages.yml`):
@@ -65,10 +68,15 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
   hasil; menutup tab menghapus semuanya.
 - **Lirik** hanya ada di memori tab. Tidak ada backend, tidak ada penyimpanan
   lirik di mana pun.
-- **Halaman non-Jepang** menyimpan byte mentah unggahan (`Uint8Array`) dan
+- **Halaman Mandarin/Inggris** menyimpan byte mentah unggahan (`Uint8Array`) dan
   mengunduhnya kembali tanpa lewat `rakitLrc`, jadi timestamp dan urutan baris
   tetap identik dengan berkas sumber. Hanya lirik bertimestamp yang ditawarkan;
   teks tanpa timestamp mematikan tombol unduh.
+- **Halaman Korea** memakai mesin RR sinkron (`src/lib/romaji/korea.ts`) dan
+  menulis ulang isi baris, jadi unduhannya lewat `rakitLrc` seperti halaman
+  Jepang. Bacaan yang butuh morfologi (`신문로`, `꽃잎`, `학여울`) ditambal lewat
+  `data/overrides-korea.json`; daftar batasnya ada di
+  [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## Kebutuhan
 
@@ -97,8 +105,8 @@ Buka alamat yang dicetak Vite (biasanya `http://localhost:5173`).
 | `npm run build` | Typecheck lalu build produksi ke `dist/` |
 | `npm run preview` | Sajikan hasil build seperti produksi |
 | `npm run kamus` | Unduh + verifikasi + ekstrak kamus UniDic |
-| `npm run evaluasi` | Ukur akurasi golden set, tulis `docs/AKURASI.md` |
-| `npm run uji:browser` | Uji asap di Chrome headless: tempel LRC, unduh kamus, romanisasi |
+| `npm run evaluasi` | Ukur akurasi golden set Jepang + Korea, tulis `docs/AKURASI.md` dan `docs/AKURASI-KOREA.md` |
+| `npm run uji:browser` | Uji asap di Chrome headless: tempel LRC, unduh kamus, romanisasi Jepang + Korea |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit test + evaluasi golden set (Vitest) |
@@ -135,13 +143,16 @@ Di sisi pengguna, unduhan pertama selalu lewat konfirmasi eksplisit
 
 ## Akurasi
 
-Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md), batasan yang
+Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md) (Jepang) dan
+[`docs/AKURASI-KOREA.md`](docs/AKURASI-KOREA.md) (Korea), batasan yang
 diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 Angka dipisah tiga: set pengembangan (dipakai menyetel aturan), set terpisah
 (ditulis tanpa melihat keluaran mesin, dipakai ambang CI), dan set tahan
 (ditulis setelah aturan selesai, tidak pernah dipakai menyetel). Tidak ada klaim
-100%; yang ada angka terukur beserta cara mengukurnya.
+100%; yang ada angka terukur beserta cara mengukurnya. Ambang Korea terpisah
+dari Jepang, dan baris yang bacaannya belum terverifikasi tidak dihitung sama
+sekali.
 
 ## Privasi & hak cipta
 

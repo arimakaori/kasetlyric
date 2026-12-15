@@ -116,23 +116,86 @@ menampilkan catatan ini di bawah kolom cari; tidak ada penyaringan otomatis,
 karena menebak bahasa dari aksara akan membuang hasil yang sah (lagu Mandarin
 dengan judul Latin, lirik campur, dan seterusnya).
 
-### 16. Halaman non-Jepang hanya menawarkan lirik bertimestamp
+### 16. Mandarin dan Inggris hanya mengunduh byte mentah
 
-Tanpa timestamp, lirik tidak bergulir di pemutar musik, jadi halaman
-Mandarin/Korea/Inggris menyaring hasil LRCLIB ke yang punya `lirikSinkron` dan
-mematikan tombol unduh bila teks tempelan tidak punya satu pun timestamp.
+Halaman Mandarin dan Inggris menyaring hasil LRCLIB ke yang punya `lirikSinkron`
+dan mematikan tombol unduh bila teks tempelan tidak punya satu pun timestamp.
 Berkas yang diunduh adalah byte sumber apa adanya — tidak ada penulisan ulang
 timestamp, tidak ada normalisasi urutan baris, tidak ada romanisasi.
 
 Kalau yang dibutuhkan justru lirik polos tanpa waktu, halaman ini bukan alat
 yang tepat: berkasnya akan ditolak sebagai "tidak bersinkron" alih-alih diunduh.
 
-### 17. Hanya romanisasi Jepang
+Halaman Jepang dan Korea **tidak** menyaring begitu. Keduanya menerima lirik
+polos karena romanisasi tetap berguna untuk teks tanpa timestamp, dan keduanya
+menulis berkas lewat `rakitLrc` sesuai mode keluaran.
 
-Mandarin (pinyin), Korea (romanisasi), dan Inggris tidak punya langkah
-transformasi. Mesin UniDic hanya untuk Jepang, dan menambah romanisasi pinyin
-atau RR Korea berarti kamus baru plus aturan baru — pekerjaan yang belum
-direncanakan.
+### 18. Romanisasi Korea: yang tidak ditebak mesin
+
+Mesin RR di `src/lib/romaji/korea.ts` bekerja pada bunyi, bukan morfologi.
+Beberapa bacaan yang benar butuh pengetahuan tentang batas kata atau morfem,
+dan mesin sengaja tidak menebaknya.
+
+| Kasus | Keluaran mesin | Yang diharapkan | Kenapa |
+| --- | --- | --- | --- |
+| `신문로` | sinmullo | sinmunno | Kata majemuk 신문+로: ㄴ+ㄹ jadi ㄴㄴ. Mesin memilih 유음화. |
+| `학여울` | hagyeoul | hangnyeoul | ㄴ 첨가 di batas morfem. |
+| `꽃잎` | kkochip | kkonnip | ㄴ 첨가. |
+| `집현전` | jipyeonjeon | jiphyeonjeon | ㅎ awal morfem kedua tetap ditulis. |
+| `김민준` | gimminjun | (bebas) | Nama diri tidak punya logika khusus. |
+
+Yang pertama sampai keempat ditambal lewat `data/overrides-korea.json`, bersama
+sembilan pola lain (`의견란`, `생산량`, `색연필`, `솜이불`, `한여름`, `서울역`,
+`알약`, `물약`, `담요`). Pola itu hanya berlaku bila teksnya muncul apa adanya;
+kata majemuk baru yang tidak ada di daftar akan jatuh ke aturan umum dan bisa
+salah. Daftarnya sengaja dibiarkan terbuka untuk ditambah.
+
+Batas lain yang jujur:
+
+- **경음화 tidak ditulis**, sesuai standar: `압구정` → apgujeong, bukan
+  apkkujeong. Karena itu `벚꽃` → beotkkot berasal dari ejaan ㄲ, bukan dari
+  tensifikasi.
+- **ㅎ setelah 받침 obstruen** hanya ditulis luluh di depan ㅣ/ㅕ (`굳히다` →
+  guchida, `잡혀` → japyeo). Di tempat lain ㅎ tetap ditulis, sehingga `묵호` →
+  mukho dan `국화` → gukhwa. Untuk verba seperti `기억해`, `축하`, dan `못해`
+  standar memberi contoh tidak langsung (제3장 제1항 4: `좋고` → joko,
+  `놓다` → nota) dan pelafalan nyata `못해` adalah [모태]; mesin tetap menulis
+  `mothae`. Baris seperti itu masuk `tests/golden/korea-perlu-diperiksa.jsonl`
+  atau dibiarkan gagal di set pengembangan, tidak dihitung sebagai benar.
+- **ㅎ setelah ㅁ/ㅇ** juga tetap ditulis: `밤하늘` → bamhaneul, `강하다` →
+  ganghada. Pelafalan nyata bisa melemahkan ㅎ, dan RR tidak memberi contoh
+  resmi untuk kata seperti ini.
+- **Partikel 의** ditulis `ui` sesuai ejaan, walau diucapkan [에].
+- **Aturan lintas spasi mati secara bawaan.** `한국 어` → hanguk eo; dengan opsi
+  dinyalakan menjadi hangu geo. Spasi sumber tidak pernah digeser.
+- **Nama diri** diperlakukan sebagai teks biasa. Tidak ada pemisahan nama
+  keluarga/nama depan, karena tidak ada cara mengetahuinya dari aksara.
+
+Angka akurasi dan daftar baris ragu ada di [`AKURASI-KOREA.md`](AKURASI-KOREA.md).
+
+### Yang ditemukan set uji baru (Desember 2026)
+
+Baris dari sumber domain publik (아리랑, 김소월, 윤동주, 애국가) menambah empat
+kegagalan yang tidak muncul di kalimat sintetis. Semuanya dibiarkan, tidak
+ditambal, dan tidak dipakai menyetel aturan:
+
+| Baris | Mesin | Standar | Sebab |
+| --- | --- | --- | --- |
+| `인사를 못해` | insareul mothae | insareul motae | ㅎ setelah 받침 ㅅ di verba tidak diluluhkan |
+| `갈잎의` | garipui | gallipui | ㄴ 첨가 (갈잎 [갈립]); pola belum ada di `data/overrides-korea.json` |
+| `못잊어` | mosijeo | monnijeo | 못 + 잊어 [몬니저]: ㅅ → ㄷ, lalu ㄷ + ㅈ → ㄴ + ㅈ |
+| `좇이는` | jochineun | belum pasti | bacaan [조지] atau [조치] belum bisa dipastikan dari sumber |
+
+Sumber tiap baris, status domain publik, dan riwayat pengukuran ada di
+[`SUMBER-GOLDEN-KOREA.md`](SUMBER-GOLDEN-KOREA.md).
+
+### 19. Mandarin belum punya romanisasi
+
+Halaman Mandarin masih unduh-saja. Pinyin (Hanyu Pinyin, nada sebagai tanda
+diakritik, 一/不 memakai nada asli sesuai GB/T 16159-2012) belum dikerjakan;
+rencananya memakai Unihan `kMandarin` + CC-CEDICT yang diunduh saat build,
+dengan atribusi CC BY-SA. Sampai itu ada, halaman Mandarin berperilaku sama
+dengan halaman Inggris.
 
 ## Platform
 
