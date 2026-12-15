@@ -5,5 +5,13 @@
     "baris": 95,
     "kata": 95
   },
-  "catatan": "Set terpisah Korea diukur 100% saat dibekukan; ambang diberi ruang 5 poin. Set tahan 2 dibekukan pada 95/95 dengan angka yang sama, bukan dari pengukuran. Jangan turunkan tanpa alasan yang dilaporkan."
+  "tahan3": {
+    "baris": 95,
+    "kata": 95
+  },
+  "modern": {
+    "baris": 95,
+    "kata": 95
+  },
+  "catatan": "Set terpisah Korea diukur 100% saat dibekukan; ambang diberi ruang 5 poin. Set tahan 2 (32 baris) dibekukan pada 95/95 dengan angka yang sama, bukan dari pengukuran. Set tahan 3 (41 baris) diukur 100,0% baris dan 100,0% kata pada putaran pertama yang bersih, lalu dibekukan di 95/95. Set gaya modern (44 baris dihitung) diukur 97,7% baris dan 98,9% kata; ambangnya 95/95. Jangan turunkan tanpa alasan yang dilaporkan."
 }

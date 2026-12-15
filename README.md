@@ -74,7 +74,9 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
   teks tanpa timestamp mematikan tombol unduh.
 - **Halaman Korea** memakai mesin RR sinkron (`src/lib/romaji/korea.ts`) dan
   menulis ulang isi baris, jadi unduhannya lewat `rakitLrc` seperti halaman
-  Jepang. Bacaan yang butuh morfologi (`신문로`, `꽃잎`, `학여울`) ditambal lewat
+  Jepang. Aturan bunyi mengikuti 표준 발음법, termasuk ㅎ (제12항: `못해` →
+  motae, `닿소` → dasso, `싫어` → sireo). Bacaan yang butuh morfologi
+  (`신문로`, `꽃잎`, `학여울`, `갈잎의`, `못잊어`) ditambal lewat
   `data/overrides-korea.json`; daftar batasnya ada di
   [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
@@ -147,12 +149,24 @@ Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md) (Jepang) dan
 [`docs/AKURASI-KOREA.md`](docs/AKURASI-KOREA.md) (Korea), batasan yang
 diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-Angka dipisah tiga: set pengembangan (dipakai menyetel aturan), set terpisah
-(ditulis tanpa melihat keluaran mesin, dipakai ambang CI), dan set tahan
-(ditulis setelah aturan selesai, tidak pernah dipakai menyetel). Tidak ada klaim
-100%; yang ada angka terukur beserta cara mengukurnya. Ambang Korea terpisah
-dari Jepang, dan baris yang bacaannya belum terverifikasi tidak dihitung sama
-sekali.
+Angka Korea dipisah lima, dan setiap angka selalu disebut bersama ukuran
+setnya:
+
+| Set | Baris | Peran |
+| --- | --- | --- |
+| terpisah | 22 | ditulis tanpa melihat keluaran mesin; **ambang CI** |
+| tahan | 15 | ditulis setelah aturan selesai |
+| tahan 2 | 32 | sumber domain publik baru, tidak dipakai menyetel |
+| tahan 3 | 41 | 시조/《님의 침묵》/민요, belum dilihat saat aturan ㅎ diperbaiki |
+| modern | 44 dihitung, 6 ragu | baris sintetis gaya lirik modern |
+
+Set sastra memakai ejaan lama yang sudah diperbarui, jadi angkanya **tidak**
+mewakili lirik modern; set gaya modern diukur terpisah justru untuk menunjukkan
+jarak itu (`43/44` baris, `92/93` kata saat dibekukan). Tidak ada klaim 100%
+yang berlaku umum. Baris yang bacaannya belum terverifikasi tidak dihitung sama
+sekali dan dikumpulkan di
+[`docs/PERIKSA-PENUTUR-KOREA.md`](docs/PERIKSA-PENUTUR-KOREA.md) untuk diperiksa
+penutur. Ambang Korea terpisah dari Jepang.
 
 ## Privasi & hak cipta
 

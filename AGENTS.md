@@ -112,11 +112,12 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   localStorage `kasetlyric:opsi-korea`, `VERSI_SKEMA_OPSI_KOREA`.
 - `src/lib/evaluasiKorea.ts` — metrik Korea: akurasi utama **mempertahankan
   spasi** (beda dari Jepang, spasi kata Korea bagian dari ejaan).
-- `data/overrides-korea.json` — bacaan yang butuh morfologi: ㄴ 첨가, kata
-  majemuk ㄴ+ㄹ, ㅎ awal morfem. Dibaca lewat `bacaPengecualian` yang sama.
+- `data/overrides-korea.json` — 15 pola bacaan yang butuh morfologi: ㄴ/ㄹ 첨가,
+  kata majemuk ㄴ+ㄹ, ㄹㄹ pada `갈잎`, ㅎ awal morfem. Dibaca lewat
+  `bacaPengecualian` yang sama.
 - `src/components/PilihanGayaKorea.tsx` — opsi Korea; contoh dihitung mesin RR.
-- `tests/korea.test.ts` (20 contoh resmi RR), `tests/golden-korea.test.ts`,
-  `tests/opsiKorea.test.ts`.
+- `tests/korea.test.ts` (20 contoh resmi RR + blok 표준 발음법 제12항),
+  `tests/golden-korea.test.ts`, `tests/opsiKorea.test.ts`.
 - `src/lib/opsiGaya.ts` — opsi gaya + localStorage (`kasetlyric:opsi-gaya`,
   `VERSI_SKEMA_OPSI`).
 - `src/lib/tema.ts` — tema (`sistem`/`gelap`/`terang`, kunci
@@ -141,11 +142,15 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   1000px panel menumpuk dan panel unduh menempel di bawah
   (`env(safe-area-inset-bottom)`).
 - `tests/golden.test.ts` — tiga set, ambang CI, penulis `docs/AKURASI.md`.
+- `tests/golden-korea.test.ts` — enam set Korea (pengembangan, terpisah, tahan,
+  tahan 2, tahan 3, modern), menggabungkan baris `ragu` ke tabel laporan,
+  penulis `docs/AKURASI-KOREA.md`.
 - `tests/rute.test.ts`, `tests/lirikSinkron.test.ts`, `tests/namaBerkas.test.ts`
   — rute, penyaringan lirik bersinkron, dan aturan nama berkas.
 
 Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
-`docs/LIMITATIONS.md`, `docs/AKURASI.md`.
+`docs/LIMITATIONS.md`, `docs/AKURASI.md`, `docs/AKURASI-KOREA.md`,
+`docs/SUMBER-GOLDEN-KOREA.md`, `docs/PERIKSA-PENUTUR-KOREA.md`.
 
 ## Keputusan yang sudah dikunci
 
@@ -188,11 +193,22 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   pun.
 - Korea memakai Revised Romanization (국어의 로마자 표기법, 2000), huruf kecil,
   spasi sumber dipertahankan, aturan lintas spasi **mati** secara bawaan.
-  경음화 tidak ditulis. Hanya ㄴ 첨가, kata majemuk ㄴ+ㄹ, dan ㅎ awal morfem yang
-  lewat `data/overrides-korea.json`; nama diri tidak punya logika khusus.
-- Ambang golden Korea **95/95**, diisi tangan, bukan pembekuan otomatis. Baris
-  yang bacaannya belum terverifikasi wajib `ragu: true` di
-  `korea-perlu-diperiksa.jsonl` dan tidak dihitung.
+  경음화 tidak ditulis. Aturan ㅎ mengikuti 표준 발음법 제12항: 받침 [ㄷ]
+  (ㅅ/ㅆ/ㅈ/ㅊ/ㅌ/ㄷ) + ㅎ → ㅌ (`못해` motae), ㄵ + 히 → ㄴㅊ (`앉히다`
+  anchida), ㅎ + ㅅ → ㅆ (`닿소` dasso), ㅎ(ㄶ/ㅀ) + 모음 어미 → ㅎ lenyap tanpa
+  menggandakan ㄹ (`싫어` sireo). ㄱ/ㅂ + ㅎ sengaja **tetap** ditulis h karena
+  체언 (`묵호`, `집현전`); itu sebabnya `가득해` gagal dan
+  `행복해/기억해/생각해/축하` tetap ragu. Hanya ㄴ/ㄹ 첨가, kata majemuk ㄴ+ㄹ,
+  dan ㅎ awal morfem yang lewat `data/overrides-korea.json`; nama diri tidak
+  punya logika khusus.
+- Ambang golden Korea **95/95**, diisi tangan, bukan pembekuan otomatis, dan
+  berlaku untuk terpisah (22), tahan 2 (32), tahan 3 (41), serta modern (44
+  dihitung). Set tahan tidak dipakai menyetel aturan. Baris yang bacaannya belum
+  terverifikasi wajib `ragu: true` di `korea-perlu-diperiksa.jsonl` atau di
+  `korea-modern.jsonl`, tidak dihitung, dan ikut
+  `docs/PERIKSA-PENUTUR-KOREA.md`. Set sastra memakai ejaan lama yang sudah
+  diperbarui; angka set itu tidak mewakili lirik modern, dan angka modern
+  dilaporkan terpisah.
 - Halaman Korea punya chunk sendiri (`HalamanKorea`) dan mesinnya sinkron di UI.
   Jangan menambahkan Worker/kamus/jaringan ke sana; `uji:browser` memastikan
   `#/ko` memuat nol sumber berat.

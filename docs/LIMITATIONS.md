@@ -145,23 +145,25 @@ dan mesin sengaja tidak menebaknya.
 | `김민준` | gimminjun | (bebas) | Nama diri tidak punya logika khusus. |
 
 Yang pertama sampai keempat ditambal lewat `data/overrides-korea.json`, bersama
-sembilan pola lain (`의견란`, `생산량`, `색연필`, `솜이불`, `한여름`, `서울역`,
-`알약`, `물약`, `담요`). Pola itu hanya berlaku bila teksnya muncul apa adanya;
-kata majemuk baru yang tidak ada di daftar akan jatuh ke aturan umum dan bisa
-salah. Daftarnya sengaja dibiarkan terbuka untuk ditambah.
+sebelas pola lain (`의견란`, `생산량`, `색연필`, `솜이불`, `한여름`, `서울역`,
+`알약`, `물약`, `담요`, `갈잎의`, `못잊어`). Pola itu hanya berlaku bila teksnya
+muncul apa adanya; kata majemuk baru yang tidak ada di daftar akan jatuh ke
+aturan umum dan bisa salah. Daftarnya sengaja dibiarkan terbuka untuk ditambah.
 
 Batas lain yang jujur:
 
 - **경음화 tidak ditulis**, sesuai standar: `압구정` → apgujeong, bukan
   apkkujeong. Karena itu `벚꽃` → beotkkot berasal dari ejaan ㄲ, bukan dari
   tensifikasi.
-- **ㅎ setelah 받침 obstruen** hanya ditulis luluh di depan ㅣ/ㅕ (`굳히다` →
-  guchida, `잡혀` → japyeo). Di tempat lain ㅎ tetap ditulis, sehingga `묵호` →
-  mukho dan `국화` → gukhwa. Untuk verba seperti `기억해`, `축하`, dan `못해`
-  standar memberi contoh tidak langsung (제3장 제1항 4: `좋고` → joko,
-  `놓다` → nota) dan pelafalan nyata `못해` adalah [모태]; mesin tetap menulis
-  `mothae`. Baris seperti itu masuk `tests/golden/korea-perlu-diperiksa.jsonl`
-  atau dibiarkan gagal di set pengembangan, tidak dihitung sebagai benar.
+- **ㅎ setelah 받침 yang berbunyi [ㄷ]** sudah diluluhkan: `못해` → motae,
+  `꽃향기` → kkotyanggi, `숱하다` → sutada, `따뜻한` → ttatteutan
+  (표준 발음법 제12항 붙임 2). `ㅎ` setelah `ㄱ`/`ㅂ` **tetap ditulis**, karena
+  bentuk yang sama muncul pada 체언 dan mesin tidak punya kamus untuk
+  membedakannya: `묵호` → mukho, `집현전` → jiphyeonjeon, `국화` → gukhwa. Akibat
+  yang tidak bisa dihindari: `가득해` ditulis `gadeukhae` padahal pelafalannya
+  [가드캐]. Kelas itu (`기억해`, `생각해`, `축하`, `행복해`) masuk
+  `tests/golden/korea-perlu-diperiksa.jsonl` sebagai ragu, bukan ditambal per
+  kata.
 - **ㅎ setelah ㅁ/ㅇ** juga tetap ditulis: `밤하늘` → bamhaneul, `강하다` →
   ganghada. Pelafalan nyata bisa melemahkan ㅎ, dan RR tidak memberi contoh
   resmi untuk kata seperti ini.
@@ -175,16 +177,24 @@ Angka akurasi dan daftar baris ragu ada di [`AKURASI-KOREA.md`](AKURASI-KOREA.md
 
 ### Yang ditemukan set uji baru (Desember 2026)
 
-Baris dari sumber domain publik (아리랑, 김소월, 윤동주, 애국가) menambah empat
-kegagalan yang tidak muncul di kalimat sintetis. Semuanya dibiarkan, tidak
-ditambal, dan tidak dipakai menyetel aturan:
+Set tahan 2, set tahan 3, dan set gaya modern menambah kegagalan yang tidak
+muncul di kalimat sintetis. Sebagian sudah beres lewat aturan ㅎ dan dua
+override; sisanya dibiarkan, tidak ditambal, dan tidak dipakai menyetel aturan.
 
-| Baris | Mesin | Standar | Sebab |
+| Baris | Dulu | Sekarang | Sebab |
 | --- | --- | --- | --- |
-| `인사를 못해` | insareul mothae | insareul motae | ㅎ setelah 받침 ㅅ di verba tidak diluluhkan |
-| `갈잎의` | garipui | gallipui | ㄴ 첨가 (갈잎 [갈립]); pola belum ada di `data/overrides-korea.json` |
-| `못잊어` | mosijeo | monnijeo | 못 + 잊어 [몬니저]: ㅅ → ㄷ, lalu ㄷ + ㅈ → ㄴ + ㅈ |
-| `좇이는` | jochineun | belum pasti | bacaan [조지] atau [조치] belum bisa dipastikan dari sumber |
+| `인사를 못해` | mothae | motae | ㅎ setelah 받침 ㅅ diluluhkan (제12항 붙임 2) |
+| `갈잎의` | garipui | gallipui | ㄴ/ㄹ 첨가; ditambal lewat `data/overrides-korea.json` |
+| `못잊어` | mosijeo | monnijeo | ㄴ 첨가 di batas morfem; ditambal lewat override |
+| `가득해` | gadeukhae | gadeukhae (tetap) | ㄱ + ㅎ: butuh kamus untuk membedakan 체언 dari 어미 |
+| `좇이는` | jochineun | belum pasti | bacaan [조지] atau [조치]; dipindah ke daftar ragu |
+
+Set tahan 3 diukur 41/41 baris dan set gaya modern 43/44. Kegagalan tunggal di
+set modern adalah `가득해` di atas. Set sastra memakai ejaan lama yang sudah
+diperbarui, jadi angkanya **tidak** mewakili lirik modern; set gaya modern
+diukur terpisah justru untuk menunjukkan jarak itu. Rincian angka, ukuran tiap
+set, dan baris ragu ada di [`AKURASI-KOREA.md`](AKURASI-KOREA.md), daftar untuk
+penutur di [`PERIKSA-PENUTUR-KOREA.md`](PERIKSA-PENUTUR-KOREA.md).
 
 Sumber tiap baris, status domain publik, dan riwayat pengukuran ada di
 [`SUMBER-GOLDEN-KOREA.md`](SUMBER-GOLDEN-KOREA.md).
