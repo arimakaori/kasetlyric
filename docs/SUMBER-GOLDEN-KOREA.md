@@ -68,7 +68,7 @@ URL:
 | `korea-tahan-2.jsonl` | Set tahan dari sumber yang tidak dipakai menyetel; ikut dijaga | 32 |
 | `korea-tahan-3.jsonl` | Set tahan baru (시조, 《님의 침묵》, 민요) yang belum dilihat saat aturan ㅎ diperbaiki | 41 |
 | `korea-modern.jsonl` | Baris sintetis bergaya lirik modern; 44 dihitung, 6 ragu | 50 |
-| `korea-perlu-diperiksa.jsonl` | Bacaan belum terverifikasi, tidak dihitung | 13 |
+| `korea-perlu-diperiksa.jsonl` | Bacaan belum terverifikasi, tidak dihitung | 12 |
 
 Kenapa 62 baris baru masuk pengembangan, bukan terpisah: baris itu saya tulis
 tangan sambil sudah tahu perilaku mesin (saya sengaja menghindari atau justru
@@ -151,7 +151,7 @@ terbuka:
 | Baris | Acuan | Hasil mesin | Sebab |
 | --- | --- | --- | --- |
 | 꽃향기 가득해 (set modern) | gadeukae | gadeukhae | ㄱ + ㅎ: standar meluluhkan jadi ㅋ, mesin mempertahankan h supaya 체언 (묵호, 집현전) tetap benar. Butuh kamus untuk membedakan 체언 dari 어미, jadi tidak diperbaiki |
-| 기억해, 생각해, 축하, 행복했어 | — | — | kelas yang sama; sengaja di `korea-perlu-diperiksa.jsonl` (ragu), bukan ditambal per kata |
+| 기억해, 생각해, 축하, 행복했어 | — | — | kelas yang sama; `기억해` dan `생각해` di daftar ragu, `축하해`/`행복했어` di set modern bertanda `ragu`, bukan ditambal per kata. Kebijakannya dibahas di `docs/KEBIJAKAN-KOREA-HA.md` |
 
 Batas transkripsi yang harus dikatakan: teks 시조 dan 민요 di set tahan 3 saya
 tulis ulang dari edisi modern. Kesalahan ejaan kecil di teks sumber tidak akan
@@ -171,9 +171,10 @@ Dijalankan sekali, di luar repo, tidak masuk `package.json`, tidak masuk bundel.
   transliterasi huruf, tanpa aturan bunyi) dan `hangul-romanize` 0.3.2
   (`byeoli`, `eopeo`, `haedoti` — juga tanpa 연음/비음화). Keduanya akan
   menghasilkan selisih di hampir semua baris tanpa informasi berguna.
-- Cakupan: **semua** baris Korea, 273 baris dari tujuh berkas
+- Cakupan: **semua** baris Korea, 272 baris dari tujuh berkas
   (pengembangan 100, terpisah 22, tahan 15, tahan 2 32, tahan 3 41,
-  modern 50, perlu-diperiksa 13).
+  modern 50, perlu-diperiksa 12). `기억해` hanya ada di `korea-modern.jsonl`
+  supaya tidak dihitung dua kali.
 - Hasil: 90 baris berbeda.
   - 86 baris: mesin **sama** dengan acuan yang saya anggap benar; pembanding
     yang melewatkan aturan.

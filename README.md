@@ -162,9 +162,20 @@ setnya:
 
 Set sastra memakai ejaan lama yang sudah diperbarui, jadi angkanya **tidak**
 mewakili lirik modern; set gaya modern diukur terpisah justru untuk menunjukkan
-jarak itu (`43/44` baris, `92/93` kata saat dibekukan). Tidak ada klaim 100%
-yang berlaku umum. Baris yang bacaannya belum terverifikasi tidak dihitung sama
-sekali dan dikumpulkan di
+jarak itu. Angka set modern dilaporkan sebagai rentang, karena 6 dari 50 baris
+masih ragu dan belum dihitung:
+
+| Skenario set modern | Baris | Kata |
+| --- | --- | --- |
+| dihitung sekarang (6 ragu dilewati) | 43/44 = 97,7% | 92/93 = 98,9% |
+| terburuk, semua 6 baris ragu salah | 43/50 = 86,0% | 92/106 = 86,8% |
+| terbaik, semua 6 baris ragu benar | 49/50 = 98,0% | 105/106 = 99,1% |
+
+Asumsinya disebut terbuka: baris ragu dianggap salah seluruhnya (terburuk) atau
+benar seluruhnya (terbaik), termasuk 13 kata di dalamnya. Angka tengah `97,7%`
+berlaku hanya untuk 44 baris yang sudah terverifikasi, bukan untuk set utuh.
+Tidak ada klaim 100% yang berlaku umum. Baris yang bacaannya belum terverifikasi
+tidak dihitung sama sekali dan dikumpulkan di
 [`docs/PERIKSA-PENUTUR-KOREA.md`](docs/PERIKSA-PENUTUR-KOREA.md) untuk diperiksa
 penutur. Ambang Korea terpisah dari Jepang.
 

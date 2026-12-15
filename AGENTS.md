@@ -198,17 +198,20 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   anchida), ㅎ + ㅅ → ㅆ (`닿소` dasso), ㅎ(ㄶ/ㅀ) + 모음 어미 → ㅎ lenyap tanpa
   menggandakan ㄹ (`싫어` sireo). ㄱ/ㅂ + ㅎ sengaja **tetap** ditulis h karena
   체언 (`묵호`, `집현전`); itu sebabnya `가득해` gagal dan
-  `행복해/기억해/생각해/축하` tetap ragu. Hanya ㄴ/ㄹ 첨가, kata majemuk ㄴ+ㄹ,
+  `행복해/기억해/생각해/축하` tetap ragu. Keputusan `-해` belum diambil: usulan,
+  kutipan pasal, dan dampaknya ada di `docs/KEBIJAKAN-KOREA-HA.md`; jangan ubah
+  mesin sebelum itu diputuskan. Hanya ㄴ/ㄹ 첨가, kata majemuk ㄴ+ㄹ,
   dan ㅎ awal morfem yang lewat `data/overrides-korea.json`; nama diri tidak
   punya logika khusus.
 - Ambang golden Korea **95/95**, diisi tangan, bukan pembekuan otomatis, dan
   berlaku untuk terpisah (22), tahan 2 (32), tahan 3 (41), serta modern (44
   dihitung). Set tahan tidak dipakai menyetel aturan. Baris yang bacaannya belum
-  terverifikasi wajib `ragu: true` di `korea-perlu-diperiksa.jsonl` atau di
-  `korea-modern.jsonl`, tidak dihitung, dan ikut
+  terverifikasi wajib `ragu: true` di `korea-perlu-diperiksa.jsonl` (12 baris)
+  atau di `korea-modern.jsonl` (6 baris), tidak dihitung, dan ikut
   `docs/PERIKSA-PENUTUR-KOREA.md`. Set sastra memakai ejaan lama yang sudah
   diperbarui; angka set itu tidak mewakili lirik modern, dan angka modern
-  dilaporkan terpisah.
+  dilaporkan sebagai rentang (97,7% dihitung; 86,0–98,0% bila semua ragu
+  salah/benar), bukan satu angka.
 - Halaman Korea punya chunk sendiri (`HalamanKorea`) dan mesinnya sinkron di UI.
   Jangan menambahkan Worker/kamus/jaringan ke sana; `uji:browser` memastikan
   `#/ko` memuat nol sumber berat.

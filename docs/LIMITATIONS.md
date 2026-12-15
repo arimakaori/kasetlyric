@@ -189,12 +189,24 @@ override; sisanya dibiarkan, tidak ditambal, dan tidak dipakai menyetel aturan.
 | `가득해` | gadeukhae | gadeukhae (tetap) | ㄱ + ㅎ: butuh kamus untuk membedakan 체언 dari 어미 |
 | `좇이는` | jochineun | belum pasti | bacaan [조지] atau [조치]; dipindah ke daftar ragu |
 
-Set tahan 3 diukur 41/41 baris dan set gaya modern 43/44. Kegagalan tunggal di
-set modern adalah `가득해` di atas. Set sastra memakai ejaan lama yang sudah
-diperbarui, jadi angkanya **tidak** mewakili lirik modern; set gaya modern
-diukur terpisah justru untuk menunjukkan jarak itu. Rincian angka, ukuran tiap
-set, dan baris ragu ada di [`AKURASI-KOREA.md`](AKURASI-KOREA.md), daftar untuk
-penutur di [`PERIKSA-PENUTUR-KOREA.md`](PERIKSA-PENUTUR-KOREA.md).
+Set tahan 3 diukur 41/41 baris dan set gaya modern 43/44 baris (92/93 kata).
+Kegagalan tunggal di set modern adalah `가득해` di atas. Karena 6 dari 50 baris
+modern masih ragu dan tidak dihitung, angka set modern ditulis sebagai rentang,
+bukan satu angka:
+
+| Skenario | Baris | Kata |
+| --- | --- | --- |
+| dihitung sekarang (6 ragu dilewati) | 43/44 = 97,7% | 92/93 = 98,9% |
+| terburuk, semua ragu salah | 43/50 = 86,0% | 92/106 = 86,8% |
+| terbaik, semua ragu benar | 49/50 = 98,0% | 105/106 = 99,1% |
+
+Batas atas dan bawah itu asumsi, bukan pengukuran: seluruh isi baris ragu
+dianggap salah (termasuk 13 katanya) atau seluruhnya benar. Set sastra memakai
+ejaan lama yang sudah diperbarui, jadi angkanya **tidak** mewakili lirik modern;
+set gaya modern diukur terpisah justru untuk menunjukkan jarak itu. Rincian
+angka, ukuran tiap set, dan baris ragu ada di
+[`AKURASI-KOREA.md`](AKURASI-KOREA.md), daftar untuk penutur di
+[`PERIKSA-PENUTUR-KOREA.md`](PERIKSA-PENUTUR-KOREA.md).
 
 Sumber tiap baris, status domain publik, dan riwayat pengukuran ada di
 [`SUMBER-GOLDEN-KOREA.md`](SUMBER-GOLDEN-KOREA.md).
