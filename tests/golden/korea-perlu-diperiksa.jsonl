@@ -1,0 +1,12 @@
+{"ko":"기억해","romaji":"gieokhae","ragu":true,"catatan":"ㅎ setelah ㄱ: RR tidak memberi contoh verba ini. Bisa gieokhae atau gieokae."}
+{"ko":"생각해","romaji":"saenggakhae","ragu":true,"catatan":"Sama seperti 기억해; penulisan ㅎ yang luluh belum dipastikan."}
+{"ko":"따뜻한","romaji":"ttatteuthan","ragu":true,"catatan":"Diucapkan [따뜨탄]. RR kemungkinan ttatteuthan atau ttatteutan."}
+{"ko":"축하","romaji":"chukha","ragu":true,"catatan":"Diucapkan [추카]; penulisan h belum dipastikan."}
+{"ko":"너의","romaji":"neoui","ragu":true,"catatan":"Partikel 의: RR menulis ui, pelafalan [에]. Perlu keputusan gaya."}
+{"ko":"몇 명","romaji":"myeot myeong","ragu":true,"catatan":"Lintas kata mati menghasilkan myeot myeong; pelafalan [면명] butuh opsi lintas kata."}
+{"ko":"김민준","romaji":"gimminjun","ragu":true,"catatan":"Nama diri: tidak ada logika nama; bacaan perlu override bila dipakai."}
+{"ko":"이서연","romaji":"iseoyeon","ragu":true,"catatan":"Nama diri."}
+{"ko":"박지훈","romaji":"bakjihun","ragu":true,"catatan":"Nama diri."}
+{"ko":"끝나지","romaji":"kkeunnaji","ragu":true,"catatan":"Nasalisasi ㄲ + ㄴ: [끈나지], belum diuji terhadap contoh resmi."}
+{"ko":"한국 사람","romaji":"hanguk saram","ragu":true,"catatan":"Lintas kata mati; pelafalan [한국싸람] tidak ditulis."}
+{"ko":"행복했어","romaji":"haengbokaesseo","ragu":true,"catatan":"ㅎ setelah ㄱ (행복+했): RR tidak memberi contoh; bisa haengbokhaesseo atau haengbokaesseo."}

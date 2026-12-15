@@ -1,16 +1,50 @@
 # Golden set
 
-Dua berkas, dua fungsi berbeda. Membedakannya penting supaya angka akurasi tidak
-menipu diri sendiri.
+Berkas dipisah menurut fungsi, bukan menurut bahasa saja. Membedakannya penting
+supaya angka akurasi tidak menipu diri sendiri.
+
+## Jepang
 
 | Berkas | Isi | Dipakai untuk |
 | --- | --- | --- |
-| `jepang.jsonl` | 85 baris | Menyetel aturan dan kamus pengecualian |
+| `jepang.jsonl` | 87 baris | Menyetel aturan dan kamus pengecualian |
 | `terpisah.jsonl` | 40 baris | Mengukur; **ambang CI memakai berkas ini** |
+| `tahan.jsonl` | 25 baris | Ditulis setelah mesin selesai; angka bersih |
 
 `ambang.json` dibuat otomatis pada pengukuran pertama set terpisah (hasil
 terukur dikurangi 2 poin), lalu dibekukan. Jangan disunting tangan untuk
 menurunkan ambang; kalau mesin membaik, naikkan angkanya secara sadar.
+
+## Korea
+
+| Berkas | Isi | Dipakai untuk |
+| --- | --- | --- |
+| `korea-pengembangan.jsonl` | 101 baris | Menyetel aturan dan `data/overrides-korea.json` |
+| `korea-terpisah.jsonl` | 22 baris | Mengukur; **ambang CI memakai berkas ini** |
+| `korea-tahan.jsonl` | 15 baris | Ditulis setelah mesin selesai; angka bersih |
+| `korea-tahan-2.jsonl` | 32 baris | Set tahan baru dari sumber yang tidak dipakai menyetel; ambang 95/95 |
+| `korea-perlu-diperiksa.jsonl` | 12 baris | `ragu: true`; **tidak dihitung sama sekali** |
+
+`korea-ambang.json` diisi tangan (95% baris, 95% kata untuk set terpisah, dan
+95/95 juga untuk set tahan 2), bukan hasil pembekuan otomatis: set terpisah
+Korea hanya 22 baris, jadi satu baris salah sudah menggeser angka 4,5 poin.
+Ambang otomatis "terukur − 2" akan terlihat ketat padahal hanya mewakili satu
+baris.
+
+Set tahan 2 (`korea-tahan-2.jsonl`) berisi baris dari 강원도 아리랑,
+정선 아리랑, 진도 아리랑, dan 애국가 — sumber yang tidak dipakai menyetel satu
+aturan pun. Ia dijaga ambang, tetapi angkanya **tidak** boleh dipakai menurunkan
+atau menaikkan aturan: kalau mesin diubah karena kegagalan di sana, berkas itu
+berhenti menjadi pengukuran bersih.
+
+Sumber setiap baris, status domain publiknya, dan riwayat pengukuran ada di
+[`docs/SUMBER-GOLDEN-KOREA.md`](../../docs/SUMBER-GOLDEN-KOREA.md).
+
+Berkas `korea-perlu-diperiksa.jsonl` menampung bacaan yang belum terverifikasi
+dari standar atau dua kamus independen — terutama ㅎ setelah 받침 obstruen
+(`기억해`, `축하`), partikel `의`, dan nama diri. Entri di sana wajib punya
+`ragu: true` dan ditegakkan oleh test; memindahkannya ke set terpisah hanya boleh
+dilakukan setelah bacaannya dipastikan.
 
 ## Format
 
@@ -18,20 +52,28 @@ Satu objek JSON per baris:
 
 ```json
 {"jp":"夜が明ける","romaji":"Yoru ga akeru","catatan":"dasar"}
+{"ko":"사랑해","romaji":"saranghae"}
 ```
 
-- `jp` — kalimat Jepang
+- `jp`/`ko` — kalimat sumber
 - `romaji` — bacaan acuan
+- `sumber` — asal baris (khusus set Korea yang memakai teks domain publik)
 - `catatan` — alasan entri ini ada (opsional, untuk manusia)
+- `ragu` — hanya di berkas `perlu-diperiksa`; menandai bacaan yang belum pasti
 
 ## Kenapa kalimat sintetis
 
-Repo ini tidak memuat lirik berhak cipta. Semua baris ditulis sendiri dari
-pola yang lazim muncul di lirik Jepang: partikel, bentuk terinfleksi, kata
-serapan, onomatope, sokuon, vokal panjang, dan campuran Latin. Tidak ada
-kutipan lagu sungguhan.
+Repo ini tidak memuat lirik berhak cipta. Sebagian besar baris Jepang ditulis
+sendiri dari pola yang lazim muncul di lirik: partikel, bentuk terinfleksi, kata
+serapan, onomatope, sokuon, vokal panjang, dan campuran Latin.
 
-## Aturan penulisan acuan
+Pengecualian: sebagian baris Korea tahap ini memakai teks domain publik
+(nyanyian rakyat 아리랑, puisi 김소월 dan 윤동주, 애국가) supaya yang diukur
+bukan hanya kalimat buatan. Sumber, tahun, dan status lisensinya dicatat di
+[`docs/SUMBER-GOLDEN-KOREA.md`](../../docs/SUMBER-GOLDEN-KOREA.md). Tidak ada
+lirik lagu berhak cipta di repo ini, Jepang maupun Korea.
+
+## Aturan penulisan acuan Jepang
 
 1. **Bacaan, bukan ejaan.** Yang diuji adalah cara baca, bukan cara tulis.
    `今日は` → `Kyou wa`.
@@ -46,13 +88,30 @@ kutipan lagu sungguhan.
 6. **Spasi tidak menentukan lulus/gagal.** Akurasi utama dihitung tanpa spasi,
    karena spasi adalah opsi gaya. Akurasi ketat tetap dilaporkan.
 
+## Aturan penulisan acuan Korea
+
+1. **Bunyi, bukan ejaan huruf.** `신라` → `silla`, `같이` → `gachi`,
+   `해돋이` → `haedoji`.
+2. **경음화 tidak ditulis.** `압구정` → `apgujeong`; ㄲ yang memang tertulis
+   tetap ditulis (`벚꽃` → `beotkkot`).
+3. **Spasi sumber dipertahankan dan ikut dihitung.** Berbeda dari Jepang, spasi
+   kata Korea bagian dari ejaan, jadi akurasi utama memakai spasi.
+4. **Huruf kecil.** Semua acuan ditulis huruf kecil; `kapitalAwal` hanya opsi
+   tampilan.
+5. **Aturan lintas spasi mati.** Tiap kata diucapkan sendiri, sesuai bawaan.
+6. **Bacaan khusus disebut alasannya.** Setiap entri yang bergantung pada
+   `data/overrides-korea.json` diberi `catatan` yang menjelaskan morfologinya.
+
 ## Menambah entri
 
-- Tambahkan ke `terpisah.jsonl` **sebelum** melihat keluaran mesin. Kalau
-  ditulis setelahnya, yang terukur bukan akurasi, melainkan kepatuhan mesin
-  pada dirinya sendiri.
+- Tambahkan ke `terpisah.jsonl`/`korea-terpisah.jsonl` **sebelum** melihat
+  keluaran mesin. Kalau ditulis setelahnya, yang terukur bukan akurasi,
+  melainkan kepatuhan mesin pada dirinya sendiri.
 - Satu entri = satu fenomena. Jangan menumpuk lima kesulitan dalam satu baris;
   kalau gagal, tidak jelas mana yang salah.
+- Bila bacaannya belum bisa dipastikan dari standar resmi atau dua kamus
+  independen, taruh di `korea-perlu-diperiksa.jsonl` dengan `ragu: true`.
+  Jangan menebak lalu memasukkannya ke ambang.
 - Setelah menambah entri ke set terpisah, hapus `ambang.json` hanya bila
   ambang lama memang tidak lagi masuk akal, dan catat alasannya di laporan
   tahap.
