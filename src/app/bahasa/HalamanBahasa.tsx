@@ -25,7 +25,7 @@ import type { EntriZip } from "../../lib/zip";
 import type { KodeLagu } from "../../lib/rute";
 
 /** Bahasa yang memakai template unduh-saja. */
-export type KodeBahasa = Exclude<KodeLagu, "ja">;
+export type KodeBahasa = Exclude<KodeLagu, "ja" | "ko">;
 
 /** Asal lirik aktif, dipakai untuk menyusun nama berkas otomatis. */
 interface Sumber {
@@ -59,7 +59,7 @@ interface HalamanBahasaProps {
 }
 
 /**
- * Halaman Mandarin, Korea, dan Inggris.
+ * Halaman Mandarin dan Inggris.
  *
  * Satu template, satu perilaku: cari lirik bersinkron di LRCLIB atau unggah
  * .lrc, lalu unduh isinya apa adanya. Tidak ada Worker, tidak ada romanisasi,

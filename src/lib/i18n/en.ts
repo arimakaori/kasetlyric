@@ -58,8 +58,8 @@ export const en: KamusTeks = {
     ko: {
       nama: "Korean",
       aksara: "한국어",
-      deskripsi: "Find synced lyrics and download right away.",
-      lencana: "Download only",
+      deskripsi: "Romanize with Revised Romanization, then download.",
+      lencana: "RR + download",
     },
     en: {
       nama: "English",
@@ -78,6 +78,8 @@ export const en: KamusTeks = {
     tanpaWaktu:
       "This text has no timestamps, so it is not a synced .lrc. Such lyrics do not scroll in a music player, so downloads are disabled.",
     hanyaUnduh: "This page only downloads the original lyrics. There is no romanization step.",
+    koreaBatas:
+      "Readings for special compounds (신문로, 꽃잎) and personal names come from an exception list. Check the result before downloading.",
   },
 
   kepala: {
@@ -147,7 +149,7 @@ export const en: KamusTeks = {
   mode: {
     romaji: {
       label: "Romaji only",
-      keterangan: "Timestamps kept, Japanese text replaced with romaji.",
+      keterangan: "Timestamps kept, original text replaced with romaji.",
     },
     duaBaris: {
       label: "Two lines",
@@ -195,6 +197,15 @@ export const en: KamusTeks = {
     kapitalAwal: "Capitalize line starts",
     modifikasi: "modified",
     tradisional: "traditional",
+  },
+
+  gayaKorea: {
+    lintasKata: "Rules across spaces",
+    lintasKataCatatan:
+      "Off by default: each word is pronounced on its own. When on, a final consonant can move to the next word, and the source spacing is kept.",
+    kapitalAwal: "Capitalize line starts",
+    contohLintasMati: "off",
+    contohLintasHidup: "on",
   },
 
   status: {

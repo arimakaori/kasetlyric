@@ -61,8 +61,8 @@ export const id = {
     ko: {
       nama: "Korea",
       aksara: "한국어",
-      deskripsi: "Cari lirik bersinkron dan unduh langsung.",
-      lencana: "Unduh saja",
+      deskripsi: "Romanisasi Revised Romanization, lalu unduh.",
+      lencana: "RR + unduh",
     },
     en: {
       nama: "Inggris",
@@ -81,6 +81,8 @@ export const id = {
     tanpaWaktu:
       "Teks ini tidak punya timestamp, jadi bukan .lrc bersinkron. Lirik seperti ini tidak bergulir di pemutar musik, jadi unduhan dimatikan.",
     hanyaUnduh: "Halaman ini hanya mengunduh lirik asli. Tidak ada langkah romanisasi.",
+    koreaBatas:
+      "Bacaan kata majemuk khusus (신문로, 꽃잎) dan nama diri memakai daftar pengecualian. Periksa hasil sebelum diunduh.",
   },
 
   kepala: {
@@ -149,7 +151,7 @@ export const id = {
   mode: {
     romaji: {
       label: "Romaji saja",
-      keterangan: "Timestamp dipertahankan, teks Jepang diganti romaji.",
+      keterangan: "Timestamp dipertahankan, teks asli diganti romaji.",
     },
     duaBaris: {
       label: "Dua baris",
@@ -197,6 +199,15 @@ export const id = {
     kapitalAwal: "Kapital di awal baris",
     modifikasi: "modifikasi",
     tradisional: "tradisional",
+  },
+
+  gayaKorea: {
+    lintasKata: "Aturan melintasi spasi",
+    lintasKataCatatan:
+      "Bawaan mati: tiap kata diucapkan sendiri. Saat hidup, 받침 bisa pindah ke kata berikutnya, dan spasi sumber tetap dipertahankan.",
+    kapitalAwal: "Kapital di awal baris",
+    contohLintasMati: "mati",
+    contohLintasHidup: "hidup",
   },
 
   status: {

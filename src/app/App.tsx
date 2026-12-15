@@ -26,9 +26,14 @@ const HalamanJepang = lazy(() =>
   import("./jepang/HalamanJepang").then((modul) => ({ default: modul.HalamanJepang })),
 );
 
-/** Template unduh-saja untuk Mandarin, Korea, dan Inggris. */
+/** Template unduh-saja untuk Mandarin dan Inggris. */
 const HalamanBahasa = lazy(() =>
   import("./bahasa/HalamanBahasa").then((modul) => ({ default: modul.HalamanBahasa })),
+);
+
+/** Halaman Korea: mesin aturan bunyi, tanpa kamus dan tanpa Worker. */
+const HalamanKorea = lazy(() =>
+  import("./korea/HalamanKorea").then((modul) => ({ default: modul.HalamanKorea })),
 );
 
 export function App() {
@@ -151,6 +156,8 @@ function Kerangka({ bahasa, tema, grid, onPilihTema, onPilihBahasa, onPutarGrid 
         >
           {rute.kode === "ja" ? (
             <HalamanJepang onFaseKamus={laporFase} />
+          ) : rute.kode === "ko" ? (
+            <HalamanKorea />
           ) : (
             <HalamanBahasa kode={rute.kode} />
           )}

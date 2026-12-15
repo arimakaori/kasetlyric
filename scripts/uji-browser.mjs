@@ -50,6 +50,15 @@ const CONTOH_LRC = [
   "[00:09.00]YES YES, まだ終わらない",
 ].join("\n");
 
+/** Contoh Korea: 연음, kata majemuk lewat override, dan baris Latin. */
+const CONTOH_LRC_KO = [
+  "[ti:Uji Korea]",
+  "[ar:KasetLyric]",
+  "[00:01.00]사랑해 너를",
+  "[00:04.00]신문로에서 만나",
+  "[00:07.00]YES YES, 좋아",
+].join("\n");
+
 const tidur = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
 
 async function tungguPort() {
@@ -165,6 +174,7 @@ async function main() {
     for (const [hash, penanda] of [
       ["#/", ".kartu-bahasa a"],
       ["#/en", "#nama-file"],
+      ["#/ko", "#tempel-lrc"],
     ]) {
       const tab = await bukaTab(hash);
       try {
@@ -179,6 +189,93 @@ async function main() {
         process.stdout.write(`isolasi ${hash}: ${berat} sumber kamus/wasm/worker\n`);
         if (berat !== 0) {
           throw new Error(`${hash} memuat sumber yang seharusnya hanya ada di halaman Jepang.`);
+        }
+      } finally {
+        tab.tutup();
+      }
+    }
+
+    // Halaman Korea: romanisasi berjalan tanpa kamus, tanpa Worker, tanpa
+    // unduhan apa pun. Ini juga bukti bahwa mesin Korea benar-benar terpisah.
+    {
+      const tab = await bukaTab("#/ko");
+      try {
+        await tungguSampai(tab, "!!document.querySelector('#tempel-lrc')", 20_000, "halaman Korea");
+
+        await evaluasi(
+          tab,
+          `(() => {
+            const area = document.querySelector('#tempel-lrc');
+            const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+            setter.call(area, ${JSON.stringify(CONTOH_LRC_KO)});
+            area.dispatchEvent(new Event('input', { bubbles: true }));
+            return true;
+          })()`,
+        );
+
+        await tungguSampai(
+          tab,
+          "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
+          10_000,
+          "tombol romanisasi Korea",
+        );
+        await evaluasi(tab, "document.querySelector('#seksi-unggah .k-btn-utama').click(), true");
+
+        await tungguSampai(
+          tab,
+          "document.body.innerText.includes('saranghae neoreul')",
+          10_000,
+          "hasil romanisasi Korea",
+        );
+
+        const ringkasKorea = await evaluasi(
+          tab,
+          `(() => {
+            const teks = document.body.innerText;
+            return {
+              spasi: teks.includes('saranghae neoreul'),
+              gabung: teks.includes('sinmunno'),
+              latin: teks.includes('YES YES'),
+              joa: teks.includes('joa'),
+            };
+          })()`,
+        );
+        process.stdout.write(`korea: ${JSON.stringify(ringkasKorea)}\n`);
+
+        const gagalKorea = Object.entries(ringkasKorea).filter(([, nilai]) => !nilai);
+        if (gagalKorea.length > 0) {
+          throw new Error(`Korea gagal: ${gagalKorea.map(([k]) => k).join(", ")}`);
+        }
+
+        await evaluasi(
+          tab,
+          `(() => {
+            window.__unduhan = [];
+            if (!window.__cegatUnduh) {
+              const asli = HTMLAnchorElement.prototype.click;
+              HTMLAnchorElement.prototype.click = function () {
+                window.__unduhan.push(this.download);
+                return asli.call(this);
+              };
+              window.__cegatUnduh = true;
+            }
+            document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').click();
+            return true;
+          })()`,
+        );
+
+        await tungguSampai(tab, "window.__unduhan.length > 0", 15_000, "nama berkas Korea");
+        const namaKorea = await evaluasi(tab, "window.__unduhan[0]");
+        process.stdout.write(`unduh (Korea): ${namaKorea}\n`);
+
+        if (namaKorea !== "Uji Korea - KasetLyric.lrc") {
+          throw new Error(`Nama berkas Korea tidak sesuai: ${namaKorea}`);
+        }
+
+        const beratKorea = await hitungSumberBerat(tab);
+        process.stdout.write(`isolasi #/ko: ${beratKorea} sumber kamus/wasm/worker\n`);
+        if (beratKorea !== 0) {
+          throw new Error("#/ko memuat sumber berat; mesin Korea seharusnya mandiri.");
         }
       } finally {
         tab.tutup();

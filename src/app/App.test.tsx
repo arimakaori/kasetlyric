@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import { HalamanJepang } from "./jepang/HalamanJepang";
+import { HalamanKorea } from "./korea/HalamanKorea";
 import { kosongkanGudang } from "./gudang";
 import { PenyediaTeks } from "../lib/i18n/konteks";
 import type { Bahasa } from "../lib/i18n";
@@ -16,6 +17,15 @@ function halamanJepang(bahasa: Bahasa): string {
   return renderToString(
     <PenyediaTeks bahasa={bahasa}>
       <HalamanJepang onFaseKamus={() => {}} />
+    </PenyediaTeks>,
+  );
+}
+
+/** Halaman Korea juga butuh penyedia teks. */
+function halamanKorea(bahasa: Bahasa): string {
+  return renderToString(
+    <PenyediaTeks bahasa={bahasa}>
+      <HalamanKorea />
     </PenyediaTeks>,
   );
 }
@@ -102,5 +112,38 @@ describe("halaman Jepang", () => {
 
     expect(html).toContain('href="#/"');
     expect(html).toContain("Beranda");
+  });
+});
+
+describe("halaman Korea", () => {
+  it("merender alur romanisasi tanpa panel kamus", () => {
+    const html = halamanKorea("id");
+
+    expect(html).toContain("Korea");
+    expect(html).toContain("Romanisasi");
+    expect(html).toContain("Opsi gaya");
+    expect(html).toContain("Aturan melintasi spasi");
+    expect(html).not.toContain("Kamus UniDic");
+  });
+
+  it("memakai English pada antarmuka English", () => {
+    const html = halamanKorea("en");
+
+    expect(html).toContain("Rules across spaces");
+    expect(html).toContain("Romanize");
+    expect(html).not.toContain("Romanisasi");
+  });
+
+  it("menonaktifkan tombol selama belum ada baris", () => {
+    const html = halamanKorea("id");
+
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>Romanisasi<\/button>/);
+  });
+
+  it("menampilkan contoh hasil mesin Korea, bukan teks statis", () => {
+    const html = halamanKorea("id");
+
+    expect(html).toContain("hanguk eo");
+    expect(html).toContain("hangu geo");
   });
 });
