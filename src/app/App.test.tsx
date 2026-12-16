@@ -146,4 +146,12 @@ describe("halaman Korea", () => {
     expect(html).toContain("hanguk eo");
     expect(html).toContain("hangu geo");
   });
+
+  it("memakai contoh tata letak Korea, bukan Jepang", () => {
+    const html = halamanKorea("id");
+
+    expect(html).toContain("밤하늘에 별이 빛나");
+    expect(html).toContain("bamhaneure byeori binna");
+    expect(html).not.toContain("夜が明けるまで");
+  });
 });

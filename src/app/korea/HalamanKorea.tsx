@@ -377,6 +377,7 @@ export function HalamanKorea() {
             document.getElementById("seksi-unggah")?.scrollIntoView({ block: "start" });
             document.getElementById("tempel-lrc")?.focus();
           }}
+          kode="ko"
         />
 
         <PanelUnduh

@@ -10,28 +10,52 @@ interface PanelPratinjauProps {
   onUbahBaris: (indeks: number, romaji: string) => void;
   onPilihBaris: (indeks: number) => void;
   onPilihSumber: () => void;
+  /** Bahasa contoh tata letak saat belum ada lirik. */
+  kode: "ja" | "ko";
 }
 
-const CONTOH: TipeBaris[] = [
-  {
-    waktu: "00:12.40",
-    asli: "夜が明けるまで、ここにいて",
-    romaji: "yoru ga akeru made, koko ni ite",
-    status: "siap",
-  },
-  {
-    waktu: "00:18.10",
-    asli: "YES YES, まだ終わらない",
-    romaji: "YES YES, mada owaranai",
-    status: "siap",
-  },
-  {
-    waktu: "00:23.75",
-    asli: "この声が届くなら",
-    romaji: "kono koe ga todoku nara",
-    status: "diedit",
-  },
-];
+const CONTOH: Record<"ja" | "ko", TipeBaris[]> = {
+  ja: [
+    {
+      waktu: "00:12.40",
+      asli: "夜が明けるまで、ここにいて",
+      romaji: "yoru ga akeru made, koko ni ite",
+      status: "siap",
+    },
+    {
+      waktu: "00:18.10",
+      asli: "YES YES, まだ終わらない",
+      romaji: "YES YES, mada owaranai",
+      status: "siap",
+    },
+    {
+      waktu: "00:23.75",
+      asli: "この声が届くなら",
+      romaji: "kono koe ga todoku nara",
+      status: "diedit",
+    },
+  ],
+  ko: [
+    {
+      waktu: "00:12.40",
+      asli: "밤하늘에 별이 빛나",
+      romaji: "bamhaneure byeori binna",
+      status: "siap",
+    },
+    {
+      waktu: "00:18.10",
+      asli: "YES YES, 멈추지 않아",
+      romaji: "YES YES, meomchuji ana",
+      status: "siap",
+    },
+    {
+      waktu: "00:23.75",
+      asli: "네 곁에 있고 싶어",
+      romaji: "ne gyeote itgo sipeo",
+      status: "diedit",
+    },
+  ],
+};
 
 export function PanelPratinjau({
   baris,
@@ -39,6 +63,7 @@ export function PanelPratinjau({
   onUbahBaris,
   onPilihBaris,
   onPilihSumber,
+  kode,
 }: PanelPratinjauProps) {
   const { t } = useTeks();
   const kosong = baris.length === 0;
@@ -80,7 +105,7 @@ export function PanelPratinjau({
               <Lencana status="siap" teks={t.pratinjau.lencanaContoh.toUpperCase()} />
             </div>
             <ul className="daftar-lirik">
-              {CONTOH.map((b, i) => (
+              {CONTOH[kode].map((b, i) => (
                 <BarisLirik key={`contoh-${i}`} baris={b} indeks={i} aktif={i === 0} />
               ))}
             </ul>

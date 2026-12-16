@@ -465,6 +465,7 @@ export function HalamanJepang({ onFaseKamus }: HalamanJepangProps) {
             document.getElementById("seksi-unggah")?.scrollIntoView({ block: "start" });
             document.getElementById("tempel-lrc")?.focus();
           }}
+          kode="ja"
         />
 
         <PanelUnduh
