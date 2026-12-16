@@ -257,6 +257,8 @@ export const id = {
   kaki: {
     kiri: "KasetLyric · UniDic · tanpa server",
     kanan: "Proyek berafiliasi dengan Kaset. Gaya visual mengikuti aplikasinya.",
+    atribusiCedict: "Data pinyin: CC-CEDICT (CC BY-SA 4.0)",
+    atribusiUnihan: "Unihan (Unicode License V3)",
   },
 } as const;
 

@@ -129,3 +129,42 @@ Ikon Kaset dipakai dengan izin pemilik proyek Kaset. Berkas asli diambil dari
 <https://kaset.cheloarchive.my.id/kaset-icon.png> (256×256) dan diperkecil
 menjadi 32, 180, 192, dan 512 px di `public/ikon/`. Ikon tidak tercakup lisensi
 MIT kode KasetLyric; haknya tetap milik pemiliknya.
+
+---------------------------------------------------------------------------
+7. Data romanisasi Mandarin — `public/data-mandarin/pinyin.json`
+---------------------------------------------------------------------------
+
+Berkas itu **bukan** kode MIT. Ia basis data turunan dari CC-CEDICT dan Unihan,
+disusun `scripts/siapkan-data-mandarin.mjs`. Kode KasetLyric tetap MIT; lisensi
+di bawah hanya berlaku untuk data tersebut.
+
+7a. CC-CEDICT — snapshot `2026-12-15T05:09:30Z`, 125.591 entri
+Sumber: https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz
+SHA-256: 820C3572AF885355920C52600A320750A3D5CD90C4C4E786EC8EB5C38AD8FE6F
+
+Header berkas sumber dikutip apa adanya:
+
+# License:
+# Creative Commons Attribution-ShareAlike 4.0 International License
+# https://creativecommons.org/licenses/by-sa/4.0/
+
+dan pada metadata berkas:
+
+#! license=https://creativecommons.org/licenses/by-sa/4.0/
+
+Teks lengkap CC BY-SA 4.0 ada di `public/data-mandarin/LICENSE`
+(https://creativecommons.org/licenses/by-sa/4.0/legalcode).
+
+7b. Unihan — Unicode 18.0.0 (2026-07-31)
+Sumber: https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip
+SHA-256: 4C93EA9C1F636451729A840978F1667A53886AF37BA854FDCCE109721C63D43E
+Lisensi: Unicode License V3, Copyright (c) 1991-2026 Unicode, Inc.
+Teks lengkap: https://www.unicode.org/license.txt, disalin juga ke
+`public/data-mandarin/LICENSE`.
+
+Kewajiban share-alike: `pinyin.json` dan versi modifikasinya disebarkan di bawah
+CC BY-SA 4.0. Siapa pun yang menyebarkannya ulang wajib mencantumkan atribusi ke
+CC-CEDICT/MDBG dan Unicode, menyebut bahwa data dimodifikasi (bacaan digabung,
+satu bacaan dipilih per kata, peta varian dari Unihan; tidak ada glosa yang
+disalin), dan tetap memakai lisensi yang sama untuk hasil turunannya. Rincian
+provenans: `public/data-mandarin/README.md`.

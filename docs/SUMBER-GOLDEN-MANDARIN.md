@@ -306,3 +306,32 @@ dimulai "to ..."), dipakai mesin untuk memutuskan apakah 过 sesudah aksara
 tunggal adalah partikel aspektual. Angka set lengkap ada di
 `docs/AKURASI-MANDARIN.md`.
 
+## 10. Lisensi dan regenerasi data
+
+`public/data-mandarin/pinyin.json` adalah **data**, bukan kode, dan lisensinya
+berbeda dari kode MIT:
+
+- CC-CEDICT: **Creative Commons Attribution-ShareAlike 4.0 International**
+  (CC BY-SA 4.0), snapshot `2026-12-15T05:09:30Z`, SHA-256
+  `820C3572AF885355920C52600A320750A3D5CD90C4C4E786EC8EB5C38AD8FE6F`.
+- Unihan: **Unicode License V3**, Unicode 18.0.0 (2026-07-31), SHA-256
+  `4C93EA9C1F636451729A840978F1667A53886AF37BA854FDCCE109721C63D43E`.
+
+Teks lengkap kedua lisensi ada di `public/data-mandarin/LICENSE`; provenans,
+daftar modifikasi, dan kewajiban share-alike ada di
+`public/data-mandarin/README.md`, `NOTICE` §7, dan `docs/LIMITATIONS.md` §19.
+Tidak ada glosa/definisi yang disalin ke data; yang disimpan hanya bacaan.
+
+Regenerasi tidak pernah otomatis. `scripts/siapkan-data-mandarin.mjs` tidak
+dipanggil `npm run build`, `predev`, atau `.github/workflows/pages.yml`, jadi
+build produksi tidak menyentuh jaringan dan tidak gagal ketika sumber naik
+versi. Data hanya dibangun ulang bila:
+
+1. ada perubahan aturan yang memang butuh data baru, atau
+2. sumber diperbarui dengan sengaja (dengan memeriksa golden set lebih dulu).
+
+Sumber di-pin dengan SHA-256; bila hash tidak cocok, skrip berhenti dan meminta
+pemeriksaan golden set. Tanggal, hash, dan versi baru wajib dicatat di dokumen
+ini dan di `public/data-mandarin/README.md`. Biaya ruang: 3,29 MB di repo dan
+artefak Pages (1,27 MB gzip, 0,94 MB brotli); waktu build tidak bertambah.
+

@@ -194,7 +194,16 @@ penutur. Ambang Korea terpisah dari Jepang.
 - Repo ini tidak memuat koleksi lirik berhak cipta. Golden set pengujian
   memakai kalimat sintetis atau kutipan domain publik.
 - Kamus UniDic dipakai di bawah lisensi BSD-3-Clause. Lihat `NOTICE`.
+- Data romanisasi Mandarin memakai CC-CEDICT (CC BY-SA 4.0) dan Unihan
+  (Unicode License V3). Lisensi datanya terpisah dari kode MIT; lihat
+  `public/data-mandarin/LICENSE`.
 
 ## Lisensi
 
 Kode KasetLyric: MIT — lihat `LICENSE`.
+
+Data romanisasi Mandarin `public/data-mandarin/pinyin.json` **bukan** MIT: ia
+basis data turunan CC-CEDICT (CC BY-SA 4.0) dan Unihan (Unicode License V3),
+disebarkan di bawah CC BY-SA 4.0. Kewajiban share-alike dan atribusinya ada di
+`public/data-mandarin/LICENSE`, `public/data-mandarin/README.md`, dan `NOTICE`.
+Kamus UniDic Jepang memakai BSD-3-Clause, juga di `NOTICE`.

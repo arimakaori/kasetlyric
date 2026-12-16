@@ -219,13 +219,62 @@ angka, ukuran tiap set, dan baris ragu ada di
 Sumber tiap baris, status domain publik, dan riwayat pengukuran ada di
 [`SUMBER-GOLDEN-KOREA.md`](SUMBER-GOLDEN-KOREA.md).
 
-### 19. Mandarin belum punya romanisasi
+### 19. Mandarin: bacaan yang tidak bisa dipastikan tanpa arti
 
-Halaman Mandarin masih unduh-saja. Pinyin (Hanyu Pinyin, nada sebagai tanda
-diakritik, 一/不 memakai nada asli sesuai GB/T 16159-2012) belum dikerjakan;
-rencananya memakai Unihan `kMandarin` + CC-CEDICT yang diunduh saat build,
-dengan atribusi CC BY-SA. Sampai itu ada, halaman Mandarin berperilaku sama
-dengan halaman Inggris.
+Pinyin dihasilkan mesin di `src/lib/romaji/mandarin.ts` dari data
+`public/data-mandarin/pinyin.json` (Unihan `kMandarin` + CC-CEDICT). Mesin
+memilih bacaan dari kamus, bukan menebak arti. Karena itu ada tiga jenis batas:
+
+- **Polifon klasik.** 朝 `zhāo` "pagi", 重 `chóng` "lapis", dan 行 `háng`
+  "barisan" hanya dikenali di konteks klasik. Mesin menulis `cháo`, `zhòng`,
+  `xíng`; keempat suku kata itu sengaja dibiarkan salah dan tidak disetel,
+  karena aturan umumnya akan merusak pemakaian modern yang jauh lebih sering.
+  Daftar lengkap: `docs/SUMBER-GOLDEN-MANDARIN.md` §8.
+- **Perbedaan daratan/Taiwan.** 迹 ditulis `jì` (standar daratan), sedangkan
+  `kMandarin` Unihan memberi `jī` (Taiwan). 谁 punya dua bacaan sah; bawaan
+  `shéi`, dan opsi `varianShei: "shui"` menulis `shuí`. Selain 谁, tidak ada opsi
+  per aksara: jumlahnya besar dan itu bukan keputusan gaya.
+- **Nada dan sandhi.** 一/不 ditulis dengan nada asli (`yīqǐ`, `bù duì`) sesuai
+  GB/T 16159-2012 §6.5.2; bentuk sandhi hanya opsi tampilan. Sandhi nada ketiga
+  tidak pernah ditulis. Nada netral mengikuti kamus (`míngbai`, `yuèliang`,
+  `kūguo`).
+
+**Batas kata bukan 正词法 penuh.** Pemisahan kata mengikuti batas entri
+CC-CEDICT, bukan seluruh aturan 《汉语拼音正词法基本规则》. Akibatnya 天亮了
+ditulis `tiānliàng le`, dan frasa 4 suku kata tidak selalu dipecah menurut
+aturan. Ini **bukan** kesalahan bacaan, jadi dilaporkan terpisah: angka
+**longgar** (spasi dibuang) dan **suku** (posisi suku kata) mengukur bacaan,
+angka **baris** ikut menghukum perbedaan spasi. Jangan memakai angka baris
+sebagai ukuran ketepatan baca.
+
+**Akurasi.** Angka terukur ada di `docs/AKURASI-MANDARIN.md`; rentang perkiraan
+galat suku kata 0–1,3% dengan perkiraan terbaik ±1% (satu suku kata tiap ±8
+baris lirik). Ambang CI 88% longgar · 97% suku untuk tiap set tahan, dan tidak
+diperketat sebelum setiap set tahan mencapai 60 baris.
+
+**Data, bukan kode.** `pinyin.json` adalah basis data turunan CC-CEDICT
+(CC BY-SA 4.0) dan Unihan (Unicode License V3). Kode KasetLyric tetap MIT;
+lisensi data terpisah dan kewajiban share-alike berlaku untuk berkas data itu.
+Rincian: `public/data-mandarin/README.md`, `public/data-mandarin/LICENSE`,
+`NOTICE`.
+
+**Regenerasi data bersifat manual.** `scripts/siapkan-data-mandarin.mjs`
+**tidak** dipanggil `npm run build`, `predev`, atau `pages.yml`. Build produksi
+tidak mengunduh Unihan maupun CC-CEDICT dan tidak gagal ketika sumbernya naik
+versi. Data hanya dibangun ulang dengan sengaja, setelah golden set diperiksa;
+kedua sumber di-pin dengan SHA-256, dan skrip berhenti bila hash tidak cocok.
+Alasannya: bacaan bisa berubah hanya karena sumber berubah, dan angka akurasi
+harus tetap bisa dibandingkan.
+
+Biaya yang nyata: `pinyin.json` menambah 3,29 MB pada repo dan pada artefak
+Pages (1,27 MB gzip, 0,94 MB brotli). Build tidak bertambah lambat karena tidak
+ada langkah pembangkitan; yang bertambah hanya ukuran unggahan artefak.
+
+Halaman `#/zh` memuat data itu **hanya setelah** pengguna menekan Romanisasi dan
+menyetujui dialog yang menyebut ukuran unduhan; setelah itu berkas di-cache
+peramban dan kunjungan berikutnya tidak menanyakan lagi. Rute lain (`#/`,
+`#/en`, `#/ko`, `#/ja`) tidak boleh meminta berkas ini; `npm run uji:browser`
+memeriksanya.
 
 ## Platform
 

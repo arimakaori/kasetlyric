@@ -252,5 +252,7 @@ export const en: KamusTeks = {
   kaki: {
     kiri: "KasetLyric · UniDic · no server",
     kanan: "Affiliated with Kaset. Visual style follows the app.",
+    atribusiCedict: "Pinyin data: CC-CEDICT (CC BY-SA 4.0)",
+    atribusiUnihan: "Unihan (Unicode License V3)",
   },
 };

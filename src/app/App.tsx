@@ -167,6 +167,15 @@ function Kerangka({ bahasa, tema, grid, onPilihTema, onPilihBahasa, onPutarGrid 
       <footer className="situs-kaki">
         <span className="label">{t.kaki.kiri}</span>
         <span className="label">{t.kaki.kanan}</span>
+        <p className="label kaki-atribusi">
+          <a href="https://cc-cedict.org/wiki/" target="_blank" rel="noreferrer">
+            {t.kaki.atribusiCedict}
+          </a>
+          {" · "}
+          <a href="https://www.unicode.org/charts/unihan.html" target="_blank" rel="noreferrer">
+            {t.kaki.atribusiUnihan}
+          </a>
+        </p>
       </footer>
     </>
   );

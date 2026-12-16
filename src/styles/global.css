@@ -1335,6 +1335,16 @@ textarea.k-input {
   border-top: 1px solid var(--line);
 }
 
+/* Atribusi data pinyin: satu baris penuh di bawah dua label kaki. */
+.kaki-atribusi {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.kaki-atribusi a {
+  text-decoration: underline;
+}
+
 .catatan-global {
   position: fixed;
   right: var(--s-4);
