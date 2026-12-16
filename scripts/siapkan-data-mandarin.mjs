@@ -276,6 +276,15 @@ const interjeksiPronomina = (entri) =>
   PRONOMINA_CEDICT.has([...entri.simp][0]) &&
   /^\((?:internet )?slang\)/i.test(entri.glosa);
 
+/**
+ * Nama diri yang berakhir partikel gramatikal bukan kata untuk lirik: 美的
+ * [Mei3 di2] (merek Midea) membuat 最美的邂逅 dibaca měidí, padahal 的 di sana
+ * partikel de5. Hanya enam entri seperti ini di CC-CEDICT.
+ */
+const PARTIKEL_AKHIR = /[的了着著吗嗎吧呢啊]$/;
+const namaDiriBerpartikel = (entri) =>
+  entri.namaDiri && [...entri.simp].length >= 2 && PARTIKEL_AKHIR.test(entri.simp);
+
 function pilihEntri(daftar, pakaiPenyaring) {
   if (daftar.length === 1) return daftar[0];
 
@@ -295,6 +304,7 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
   const perTrad = new Map();
   for (const entri of entriCedict) {
     if (interjeksiPronomina(entri)) continue;
+    if (namaDiriBerpartikel(entri)) continue;
     if (!perSimp.has(entri.simp)) perSimp.set(entri.simp, []);
     perSimp.get(entri.simp).push(entri);
     if (!perTrad.has(entri.trad)) perTrad.set(entri.trad, []);
@@ -326,6 +336,10 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
     // 或多或少: entri CEDICT salah urutan suku (huo4 duo1 huo4 shao3).
     // Idiomnya 或多或少 duō shǎo huò shǎo.
     ["或多或少", "duo1 shao3 huo4 shao3"],
+    // 结果: CC-CEDICT memuat 結果 [jie1 guo3] "berbuah" lebih dulu. Bentuk
+    // "hasil / akhirnya" (jiéguǒ) adalah bacaan utama di kamus standar dan yang
+    // lazim di lirik.
+    ["结果", "jie2 guo3"],
   ]);
   for (const [kunci, pinyin] of KHUSUS) {
     if (!kata.has(kunci)) continue;

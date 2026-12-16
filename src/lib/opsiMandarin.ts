@@ -1,8 +1,10 @@
 /**
  * Opsi romanisasi Mandarin (Hanyu Pinyin).
  *
- * Semua opsi di sini mengubah TAMPILAN, bukan bacaan. Bacaan dipilih mesin dari
- * kamus; opsi hanya menentukan bagaimana bacaan itu ditulis.
+ * Hampir semua opsi di sini mengubah TAMPILAN, bukan bacaan. Bacaan dipilih
+ * mesin dari kamus; opsi hanya menentukan bagaimana bacaan itu ditulis. Satu
+ * pengecualian: `varianShei`, karena 谁 punya dua bacaan yang sama-sama sah dan
+ * pilihannya memang keputusan pengguna, bukan kesalahan mesin.
  */
 
 /** Gaya penulisan nada: tanda (yī), angka (yi1), atau tanpa nada (yi). */
@@ -15,22 +17,32 @@ export type GayaNada = "tanda" | "angka" | "tanpa";
  */
 export type Sandhi = "standar" | "tulis";
 
+/**
+ * Bacaan 谁/誰. Keduanya sah: `shei` bentuk lisan yang dipakai GB/T 16159-2012
+ * dan kamus daratan, `shui` bentuk kamus yang masih lazim di Taiwan dan di
+ * nyanyian. Ini satu-satunya aksara polifon yang diberi opsi karena penggunanya
+ * benar-benar berbeda, bukan sekadar perbedaan daratan/Taiwan pada ejaan.
+ */
+export type VarianShei = "shei" | "shui";
+
 export interface OpsiMandarin {
   gayaNada: GayaNada;
   /** Sandhi nada ketiga (3+3 → 2+3) TIDAK pernah ditulis; hanya 一/不 punya opsi. */
   sandhi: Sandhi;
   /** Huruf besar di awal baris. */
   kapitalAwal: boolean;
+  varianShei: VarianShei;
 }
 
 export const OPSI_MANDARIN_BAWAAN: OpsiMandarin = {
   gayaNada: "tanda",
   sandhi: "standar",
   kapitalAwal: false,
+  varianShei: "shei",
 };
 
 /** Versi skema. Naikkan bila bentuk opsi berubah, agar nilai lama dibuang. */
-export const VERSI_SKEMA_OPSI_MANDARIN = 1;
+export const VERSI_SKEMA_OPSI_MANDARIN = 2;
 
 export const KUNCI_OPSI_MANDARIN = "kasetlyric:opsi-mandarin";
 
@@ -51,6 +63,7 @@ export function normalisasiOpsiMandarin(masukan: unknown): OpsiMandarin {
     gayaNada: pilihGaya(mentah.gayaNada),
     sandhi: mentah.sandhi === "tulis" ? "tulis" : "standar",
     kapitalAwal: typeof mentah.kapitalAwal === "boolean" ? mentah.kapitalAwal : false,
+    varianShei: mentah.varianShei === "shui" ? "shui" : "shei",
   };
 }
 

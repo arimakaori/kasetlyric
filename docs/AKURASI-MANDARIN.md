@@ -29,11 +29,11 @@ jadi `xian` tidak pernah dipecah menjadi `xi`+`an`.
 
 | Metrik | Terpisah (20) | Tahan (24) | Tahan 2 (22) | Tahan 3 (42) | Modern (24) | Pengembangan (24) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Baris (spasi) | 80.0% | 58.3% | 45.5% | 38.1% | 70.8% | 95.8% |
+| Baris (spasi) | 80.0% | 58.3% | 45.5% | 40.5% | 70.8% | 95.8% |
 | Baris (longgar) | 100.0% | 100.0% | 100.0% | 90.5% | 100.0% | 100.0% |
 | Suku kata | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% | 100.0% |
-| Kata | 88.9% | 70.6% | 59.3% | 61.5% | 80.0% | 97.6% |
-| Persis mentah | 80.0% | 58.3% | 45.5% | 38.1% | 70.8% | 91.7% |
+| Kata | 88.9% | 70.6% | 59.3% | 62.3% | 80.0% | 97.6% |
+| Persis mentah | 80.0% | 58.3% | 45.5% | 40.5% | 70.8% | 91.7% |
 
 Ambang CI (diisi tangan, lihat `tests/golden/mandarin-ambang.json`):
 terpisah **70%** baris · **90%** longgar · **97%** suku;
@@ -84,12 +84,12 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 
 ### Set tahan 3 — 42 baris dihitung
 
-- Baris (spasi dipertahankan): 38.1% (16/42)
+- Baris (spasi dipertahankan): 40.5% (17/42)
 - Baris (spasi dibuang): 90.5% (38/42)
 - Suku kata: 98.8% (316/320)
-- Kata: 61.5% (152/247)
-- Persis mentah (kapital, apostrof): 38.1% (16/42)
-- Baris yang hanya berbeda pembagian kata: 22
+- Kata: 62.3% (154/247)
+- Persis mentah (kapital, apostrof): 40.5% (17/42)
+- Baris yang hanya berbeda pembagian kata: 21
 
 ### Set pengembangan — 24 baris dihitung
 
@@ -162,7 +162,6 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | 窗含西岭千秋雪 | chuāng hán xīlǐng qiānqiū xuě | chuāng hán xī lǐng qiānqiū xuě | 7/7 | ya |
 | 渭城朝雨浥轻尘 | wèichéng zhāoyǔ yì qīngchén | wèichéng zhāoyǔ yì qīng chén | 7/7 | ya |
 | 客舍青青柳色新 | kèshè qīngqīng liǔsè xīn | kè shè qīng qīng liǔ sè xīn | 7/7 | ya |
-| 西出阳关无故人 | xī chū yángguān wú gùrén | xī chū yángguān wúgù rén | 7/7 | ya |
 | 横看成岭侧成峰 | héng kàn chéng lǐng cè chéng fēng | héng kànchéng lǐng cè chéng fēng | 7/7 | ya |
 | 远近高低各不同 | yuǎnjìn gāodī gè bù tóng | yuǎnjìn gāodī gè bùtóng | 7/7 | ya |
 | 不识庐山真面目 | bù shí lúshān zhēn miànmù | bùshílúshānzhēnmiànmù | 7/7 | ya |

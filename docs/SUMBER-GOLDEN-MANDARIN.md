@@ -177,30 +177,74 @@ masuk `mandarin-perlu-diperiksa.jsonl`, bukan dihitung.
 
 ## 7. Analisis lirik sungguhan (dev-only, tidak di-commit)
 
-Untuk mengukur tingkat selisih mesin pada lirik nyata, ±200 baris LRC Mandarin
-diambil dari LRCLIB di folder temp, dijalankan lewat mesin dan `pinyin-pro`, lalu
-hanya **kategori selisih dan jumlahnya** yang dilaporkan. Teks liriknya tidak
-masuk repo, tidak masuk laporan, dan tidak menjadi acuan akurasi. Karena dipakai
-menyetel aturan, kumpulan itu tidak berstatus set tahan; set tahan tetap
-`mandarin-tahan.jsonl` dan `mandarin-tahan-2.jsonl` dari sumber lain.
+Untuk mengukur tingkat selisih mesin pada lirik nyata, 220 baris LRC Mandarin
+diambil dari LRCLIB (242 lagu, maksimal 4 baris per lagu) di folder temp,
+dijalankan lewat mesin dan `pinyin-pro`, lalu hanya **kategori selisih dan
+jumlahnya** yang dilaporkan. Teks liriknya tidak masuk repo, tidak masuk
+laporan, dan tidak menjadi acuan akurasi. Karena dipakai menyetel aturan,
+kumpulan itu tidak berstatus set tahan.
 
-Hasil pengukuran (220 baris dari 242 lagu, satu lagu maksimal 4 baris):
+Hasil setelah perbaikan Tahap 2 (2.119 suku kata, rata 9,6 per baris):
 
-- 130 baris (59,1%) sama persis dengan `pinyin-pro`, termasuk pembagian kata.
-- 67 baris hanya berbeda nada.
-- 21 baris berbeda bacaan (bukan hanya nada).
-- 2 baris berbeda jumlah suku kata.
+| Kategori | Baris | Catatan |
+| --- | --- | --- |
+| Sama persis dengan `pinyin-pro` | 131 | termasuk pembagian kata |
+| Beda nada saja | 71 | kebijakan mesin, bukan kesalahan (lihat bawah) |
+| Beda bacaan | 16 | satu posisi per baris, diadjudikasi di bawah |
+| Beda jumlah suku kata | 2 | `pinyin-pro` membuang aksara langka 瀰; mesin benar |
 
-Pada 21 baris yang berbeda bacaan, posisi yang terlibat terbagi begini:
-sandhi 一/不 51 posisi (mesin menulis nada asli, `pinyin-pro` menulis sandhi),
-nada netral 40 posisi, nada lain 9 posisi, dan polifon 19 posisi. Polifon yang
-paling sering muncul: 谁 `shéi`/`shuí`, 重 `chóng`/`zhòng`, 地 `dì`/`de`.
+Beda nada saja terbagi menjadi 57 posisi 一/不 (mesin menulis nada asli, alat
+pembanding menulis sandhi, sesuai GB/T 16159-2012 §6.5.2), 41 posisi nada netral
+(mesin menulis netral menurut kamus: 明白 `míngbai`, 月亮 `yuèliang`, 哭過
+`kūguo`; alat pembanding menulis nada penuh), dan 9 posisi nada lain. Dari 9
+posisi nada lain, enam aksara unik: 只, 卷, 空 (mesin benar), 曲 dan 更 (kata
+nama/sastra, ambigu), 転 (aksara Jepang, bukan Mandarin).
+
+### 7.1 Adjudikasi 16 posisi beda bacaan
+
+Sumber per kasus: Wiktionary (bagian Mandarin), moedict (《重編國語辭典修訂本》,
+Taiwan), dan kamus standar daratan. Definisi tidak disalin, hanya bacaan dan
+statusnya.
+
+| Kategori | Posisi | Kasus |
+| --- | --- | --- |
+| Sama-sama sah | 7 | 谁/誰: mesin `shéi`, alat pembanding `shuí`. Keduanya tercatat di kamus; `shéi` bentuk lisan yang dipakai GB/T 16159-2012 |
+| Mesin benar, alat pembanding salah | 5 | 重 `chóng` (kata 重聚), 得 `děi` (harus) ×3, 地 `de` (adverbia) |
+| Mesin salah | 0 | perbaikan yang ditemukan sudah dijadikan aturan umum (§9) |
+| Ambigu | 2 | 仔 (`zǎi`/`zǐ`) pada dialek Taiwan; 了無 sebagai kata sastra vs 了 + 無 |
+| Tidak berlaku | 2 | 聴 dan 々 pada baris berbahasa Jepang yang tercampur |
+
+### 7.2 Perkiraan galat suku kata pada lirik modern
+
+Asumsi yang dipakai: satu baris lirik Mandarin rata-rata 9,6 aksara Han (diukur
+pada 220 baris di atas), satu aksara Han = satu suku kata.
+
+- Sampel dev (2.119 suku kata, **bukan** pengukuran bersih karena dipakai
+  menyetel aturan): 0 posisi bacaan salah, 2 ambigu (0,09%).
+- Set tahan 3 (320 suku kata, di-commit sebelum perbaikan): 4 salah = **1,25%
+  galat suku kata**, berarti satu suku kata salah tiap ±80 suku kata, atau tiap
+  ±8 baris lirik.
+- Set gaya modern sintetis (169 suku kata): 0 salah.
+
+Angka yang dilaporkan karena itu **rentang 0–1,3%, perkiraan terbaik ±1%**, bukan
+satu angka. Sampel dev memberi batas bawah yang optimistis; set tahan 3 memberi
+batas atas yang jujur. Galat terbesar ada pada aksara polifon klasik (朝, 重, 行)
+dan pada kata sastra yang jarang dipakai di lirik modern.
 
 `pinyin-pro` **tidak** dipakai sebagai acuan kebenaran. Alat itu terbukti
-menghilangkan 么/得/吧/的 pada sebagian baris, menulis sandhi, dan memakai `0`,
-bukan `5`, untuk nada netral. Karena itu ia hanya dipakai sebagai pendeteksi
-selisih, sedangkan acuan kebenaran tetap moedict dan Wiktionary dengan catatan
-per baris.
+membuang aksara langka, menghilangkan 么/得/吧/的 pada sebagian baris, menulis
+sandhi, dan memakai `0` bukan `5` untuk nada netral. Karena itu ia hanya dipakai
+sebagai pendeteksi selisih, sedangkan acuan kebenaran tetap moedict dan
+Wiktionary dengan catatan per kasus.
+
+### 7.3 Kebijakan 谁 dan kasus "sama-sama sah"
+
+Bawaan mesin: **`shéi`**, bentuk lisan yang dipakai GB/T 16159-2012 dan kamus
+daratan. `shuí` tetap sah dan disediakan sebagai opsi tampilan
+(`varianShei: "shui"` di `src/lib/opsiMandarin.ts`), tersimpan di localStorage
+seperti opsi lain. Untuk kasus "sama-sama sah" lain (mis. 血 `xuè`/`xiě`) mesin
+memilih satu bacaan baku, dan pilihannya dicatat di tabel bukti §4 — tidak ada
+opsi per aksara, karena jumlahnya besar dan bukan keputusan gaya.
 
 ## 8. Selisih bacaan yang diketahui dan tidak disetel
 
@@ -233,7 +277,8 @@ untuk bacaan yang belum terverifikasi sebelum mesin dijalankan.
 
 Semua perbaikan di bawah berasal dari kesalahan yang terukur, bukan dari
 menyetel satu baris. Tiap aturan punya tes regresi dari **kalimat baru** di
-`tests/mandarin.test.ts` (blok "perbaikan aturan Tahap 2").
+`tests/mandarin.test.ts` (blok "perbaikan aturan Tahap 2" dan "adjudikasi lirik
+Tahap 2").
 
 | Aturan | Bukti | Tes regresi |
 | --- | --- | --- |
@@ -247,6 +292,14 @@ menyetel satu baris. Tiap aturan punya tes regresi dari **kalimat baru** di
 | 尽 aksara tunggal `jìn`; 舍 aksara tunggal `shè` | jǐn hanya pada 尽管/尽量/尽快, shě hanya pada 舍不得/舍弃, semuanya punya entri kamus | `他用尽了力气`, `他在客舍住了一夜` |
 | Entri CEDICT bertanda `(slang)` yang dimulai pronomina tidak dipakai sebagai kata | CC-CEDICT memuat `我去 [wo3 qu4]` "what the ...!", yang menyatukan pronomina dengan verba dan merusak `我去过北京` | `我去过北京` |
 | Bacaan aksara tunggal: `BACAAAN_BAWAAN` → `kecuali` → Unihan → CEDICT | kMandarin Unihan mendaftar bacaan tersering lebih dulu, sedangkan urutan berkas CEDICT bukan urutan pemakaian (看 dimulai `kān`, 要 dari `yāo`) | seluruh tes `aturan konteks` |
+| Negasi dibaca terpisah bila sesudahnya ada kata yang lebih panjang | 不快 terdaftar sebagai kata, tetapi 不快樂 adalah 不 + 快乐. Aturan yang sama menangani 沒問題, 不客气, 不错的天气 | `不快乐`, `不错的天气`, `不客气` |
+| Kecuali dan kata kamus diperlakukan setara; yang lebih panjang menang | urutan lama (kecuali dulu) membuat 蘋 aksara tunggal `pín` menang atas 蘋果 `píngguǒ`, dan 藉 `jí` atas 藉口 `jièkǒu` | `紅蘋果`, `藉口請` |
+| Nama diri CEDICT yang berakhir partikel gramatikal tidak dipakai sebagai kata | `美的 [Mei3 di2]` (merek Midea) membuat 最美的邂逅 dibaca `měidí`; hanya enam entri seperti ini di CC-CEDICT (mis. 贴吧, 波罗的) | `最美的邂逅`, `无端的被你` |
+| Kata berakhir 的 dengan `dì` hanya dipakai bila ada di `KATA_DI` (目的/标的/中的) | 的 `dì` "sasaran" hampir selalu muncul di kata baku; entri lain berakhir partikel `de5` | `无端的被你` |
+| 结果 `jiéguǒ` (hasil) lewat override | CC-CEDICT menaruh 結果 `jié` + `guǒ` "berbuah" lebih dulu; bacaan "hasil/akhirnya" adalah yang lazim di kamus standar dan di lirik | `结果都一样` |
+| 迹/跡 aksara tunggal `jì` | kMandarin Unihan memberi `jī` (bacaan Taiwan); standar daratan `jì` | `留下的痕跡` |
+| 为 aksara tunggal `wèi` "untuk/karena" | wéi muncul di kata majemuk berentri sendiri (认为, 成为, 以为, 作为, 行为); aksara tunggal di lirik hampir selalu `wèi` | `为爱痴狂`, `我认为` |
+| 谁/誰 bawaan `shéi`, opsi `shuí` lewat `varianShei` | keduanya sah dan terdaftar; `shéi` bentuk lisan GB/T 16159-2012, `shuí` bentuk kamus. Opsi disimpan di localStorage bersama opsi lain | `谁在唱歌`, `誰會令你流淚` |
 
 Data yang dibangun ulang memuat set `verba` (1989 aksara yang glosa CEDICT-nya
 dimulai "to ..."), dipakai mesin untuk memutuskan apakah 过 sesudah aksara

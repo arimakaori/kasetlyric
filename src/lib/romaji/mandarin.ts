@@ -65,7 +65,9 @@ const BACAAAN_BAWAAN: Record<string, string> = {
   着: "zhe5",
   数: "shu4",
   行: "xing2",
-  为: "wei2",
+  // 为 tunggal hampir selalu wèi "untuk/karena" di lirik; wéi muncul di kata
+  // majemuk yang punya entri sendiri (认为, 成为, 以为, 作为, 行为).
+  为: "wei4",
   好: "hao3",
   还: "hai2",
   都: "dou1",
@@ -140,6 +142,8 @@ const BACAAAN_BAWAAN: Record<string, string> = {
   // 舍: aksara tunggal adalah nomina "penginapan/rumah" (shè). shě muncul pada
   // 舍不得 / 舍弃, yang punya entri kamus sendiri.
   舍: "she4",
+  // 迹: standar daratan membaca jì; kMandarin Unihan memberi jī (bacaan Taiwan).
+  迹: "ji4",
 };
 
 /** Bacaan verba pada pola V一V / V不V (数一数, 看一看). */
@@ -159,6 +163,10 @@ const BACAAN_VERBA: Record<string, string> = {
 
 const PRONOMINA = new Set("我你他她它咱您俺".split(""));
 const PENANDA_SUBJEK = new Set("还還也成都就仍先".split(""));
+/** Aksara negasi: kata yang dimulai aksara ini sering sebenarnya negasi + kata. */
+const NEGASI = new Set("不沒没别別无無".split(""));
+/** Kata yang sah berakhir 的 dengan bacaan dì ("sasaran"). */
+const KATA_DI = new Set(["目的", "标的", "標的", "中的", "有的放矢", "众矢之的", "眾矢之的"]);
 
 const NADA = {
   a: ["ā", "á", "ǎ", "à"],
@@ -322,37 +330,61 @@ function bacaDeret(deret: string, data: DataMandarin): Token[] {
   const hasil: Token[] = [];
   let i = 0;
 
+  /** Ada kata kamus mulai di posisi `dari` dengan panjang lebih dari `lebih`. */
+  const adaKataLebihPanjang = (dari: number, lebih: number): boolean => {
+    const batas = Math.min(data.maksKata, asli.length - dari);
+    for (let n = batas; n > lebih; n -= 1) {
+      if (data.kata.has(sederhana.slice(dari, dari + n).join(""))) return true;
+    }
+    return false;
+  };
+
   while (i < asli.length) {
     let cocok: Token | null = null;
 
-    // 1. Pengecualian tradisional (bacaan berbeda dari bentuk sederhananya).
-    // Termasuk satu aksara: 隻 zhī, 乾 gān, 著 zhe, karena peta sederhana
-    // menyatukan banyak bacaan ke satu aksara (隻→只 yang juga zhǐ).
-    for (let n = Math.min(data.maksKecuali, asli.length - i); n >= 1; n -= 1) {
-      const potongan = asli.slice(i, i + n).join("");
-      const baca = data.kecuali.get(potongan);
-      if (!baca) continue;
-      cocok = { aksara: asli.slice(i, i + n), suku: baca.map((k) => data.suku[k] as string) };
-      break;
-    }
-
-    // 2. Kamus frasa pada bentuk sederhana.
-    if (!cocok) {
-      for (let n = Math.min(data.maksKata, asli.length - i); n >= 2; n -= 1) {
-        const potongan = sederhana.slice(i, i + n).join("");
-        const baca = data.kata.get(potongan);
-        if (!baca) continue;
-        // 得 netral adalah penanda komplemen, bukan bagian kata: 得很, 得了.
-        // Kamus memuatnya sebagai satu entri, jadi entri seperti itu dilewati
-        // supaya 得 berdiri sendiri (跑得很快 → pǎo de hěn kuài).
-        const pertama = data.suku[baca[0] as number];
-        if (potongan.startsWith("得") && pertama === "de5") continue;
-        // 过得 juga bukan kata: 得 di sana komplemen, dan 过 tetap verba
-        // (时间过得很快 → shíjiān guò de hěn kuài, bukan guòdé).
-        if (potongan === "过得" || potongan === "過得") continue;
-        cocok = { aksara: asli.slice(i, i + n), suku: baca.map((k) => data.suku[k] as string) };
+    // Satu putaran per panjang: kecuali (bacaan tradisional) dan kata kamus
+    // diperlakukan setara, dan yang lebih panjang menang. Urutan lama
+    // (kecuali dulu, lalu kata) membuat 蘋 sebagai aksara tunggal menang atas
+    // kata 蘋果, dan 藉 atas 藉口.
+    for (
+      let n = Math.min(Math.max(data.maksKecuali, data.maksKata), asli.length - i);
+      n >= 1;
+      n -= 1
+    ) {
+      const potonganAsli = asli.slice(i, i + n).join("");
+      const pengecualian = data.kecuali.get(potonganAsli);
+      if (pengecualian) {
+        cocok = {
+          aksara: asli.slice(i, i + n),
+          suku: pengecualian.map((k) => data.suku[k] as string),
+        };
         break;
       }
+      if (n < 2) continue;
+
+      const potongan = sederhana.slice(i, i + n).join("");
+      const baca = data.kata.get(potongan);
+      if (!baca) continue;
+      // 得 netral adalah penanda komplemen, bukan bagian kata: 得很, 得了.
+      // Kamus memuatnya sebagai satu entri, jadi entri seperti itu dilewati
+      // supaya 得 berdiri sendiri (跑得很快 → pǎo de hěn kuài).
+      const pertama = data.suku[baca[0] as number];
+      if (potongan.startsWith("得") && pertama === "de5") continue;
+      // 过得 juga bukan kata: 得 di sana komplemen, dan 过 tetap verba
+      // (时间过得很快 → shíjiān guò de hěn kuài, bukan guòdé).
+      if (potongan === "过得" || potongan === "過得") continue;
+      // 的 dì "sasaran" hanya pada 目的/标的/中的. Kata lain yang berakhir 的
+      // hampir selalu partikel: 无端的 → wúduān de, bukan wúduān dì (端的
+      // adalah kata sastra yang jarang dipakai di lirik).
+      const akhir = baca[baca.length - 1] as number;
+      if (potongan.endsWith("的") && data.suku[akhir] === "di4" && !KATA_DI.has(potongan)) continue;
+      // Negasi + kata: 不快 terdaftar sebagai kata, tetapi pada 不快樂 yang benar
+      // adalah 不 + 快乐. Bila sesudah aksara negasi ada kata yang lebih panjang
+      // daripada sisa potongan ini, negasi dibaca terpisah.
+      if (NEGASI.has(potonganAsli[0] as string) && adaKataLebihPanjang(i + 1, n - 1)) continue;
+
+      cocok = { aksara: asli.slice(i, i + n), suku: baca.map((k) => data.suku[k] as string) };
+      break;
     }
 
     if (cocok) {
@@ -566,6 +598,15 @@ function kapitalkan(teks: string): string {
 function tulisDeret(deret: string, data: DataMandarin, opsi: OpsiMandarin): string {
   const token = bacaDeret(deret, data);
   terapkanAturan(token, data);
+  // 谁: bacaan kamus `shei2`, varian `shui2` hanya bila opsinya diminta. Nada
+  // dan huruf lain tidak berubah, jadi penggantian suku cukup.
+  if (opsi.varianShei === "shui") {
+    for (const t of token) {
+      for (let i = 0; i < t.suku.length; i += 1) {
+        if (t.suku[i] === "shei2") t.suku[i] = "shui2";
+      }
+    }
+  }
   if (opsi.sandhi === "tulis") terapkanSandhi(token, data);
 
   const kata: string[] = [];

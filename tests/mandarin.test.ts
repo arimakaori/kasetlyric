@@ -160,6 +160,34 @@ describe("perbaikan aturan Tahap 2", () => {
   });
 });
 
+describe("adjudikasi lirik Tahap 2", () => {
+  it("memisahkan negasi dari kata yang lebih panjang", () => {
+    expect(hasil("不快乐")).toBe("bù kuàilè");
+    expect(hasil("不错的天气")).toBe("bùcuò de tiānqì");
+    expect(hasil("不客气")).toBe("bùkèqi");
+  });
+
+  it("memakai kata kamus yang lebih panjang daripada bacaan aksara tunggal", () => {
+    expect(hasil("紅蘋果")).toBe("hóng píngguǒ");
+    expect(hasil("藉口請")).toBe("jièkǒu qǐng");
+  });
+
+  it("tidak memakai nama diri yang berakhir partikel", () => {
+    expect(hasil("最美的邂逅")).toBe("zuì měi de xièhòu");
+    expect(hasil("无端的被你")).toBe("wú duān de bèi nǐ");
+  });
+
+  it("membaca 结果 jiéguǒ dan 迹 jì", () => {
+    expect(hasil("结果都一样")).toBe("jiéguǒ dōu yīyàng");
+    expect(hasil("留下的痕跡")).toBe("liúxià de hénjì");
+  });
+
+  it("membaca 为 tunggal sebagai wèi", () => {
+    expect(hasil("为爱痴狂")).toBe("wèi ài chī kuáng");
+    expect(hasil("我认为")).toBe("wǒ rènwéi");
+  });
+});
+
 describe("sandhi 一 dan 不", () => {
   it("menulis nada asli secara bawaan", () => {
     expect(hasil("一起")).toBe("yīqǐ");
@@ -208,6 +236,13 @@ describe("gaya keluaran", () => {
   it("mengapitalkan huruf pertama bila diminta", () => {
     expect(hasil("你好世界", { kapitalAwal: true })).toMatch(/^[A-Z]/);
     expect(hasil("你好世界")).toMatch(/^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/);
+  });
+
+  it("menulis 谁 shéi secara bawaan dan shuí bila opsinya diminta", () => {
+    expect(hasil("谁在唱歌")).toBe("shéi zài chànggē");
+    expect(hasil("谁在唱歌", { varianShei: "shui" })).toBe("shuí zài chànggē");
+    expect(hasil("誰會令你流淚", { varianShei: "shui" })).toContain("shuí");
+    expect(hasil("谁知")).toContain("shéi");
   });
 
   it("mengembalikan status lewat untuk baris tanpa aksara Han", () => {
@@ -291,5 +326,7 @@ describe("opsi tersimpan", () => {
     expect(normalisasiOpsiMandarin({ gayaNada: "ngawur" }).gayaNada).toBe("tanda");
     expect(normalisasiOpsiMandarin({ sandhi: "tulis" }).sandhi).toBe("tulis");
     expect(normalisasiOpsiMandarin({ kapitalAwal: "ya" }).kapitalAwal).toBe(false);
+    expect(normalisasiOpsiMandarin({ varianShei: "shui" }).varianShei).toBe("shui");
+    expect(normalisasiOpsiMandarin({ varianShei: "ngawur" }).varianShei).toBe("shei");
   });
 });
