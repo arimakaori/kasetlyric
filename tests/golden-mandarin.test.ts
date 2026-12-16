@@ -35,6 +35,7 @@ const BERKAS = {
   terpisah: join(FOLDER, "mandarin-terpisah.jsonl"),
   tahan: join(FOLDER, "mandarin-tahan.jsonl"),
   tahan2: join(FOLDER, "mandarin-tahan-2.jsonl"),
+  tahan3: join(FOLDER, "mandarin-tahan-3.jsonl"),
   modern: join(FOLDER, "mandarin-modern.jsonl"),
   ragu: join(FOLDER, "mandarin-perlu-diperiksa.jsonl"),
 };
@@ -57,6 +58,7 @@ interface Ambang {
   terpisah: AmbangSatu;
   tahan: AmbangSatu;
   tahan2: AmbangSatu;
+  tahan3: AmbangSatu;
   modern: AmbangSatu;
   catatan?: string;
 }
@@ -109,6 +111,7 @@ function tulisLaporan(
   terpisah: LaporanMandarin,
   tahan: LaporanMandarin,
   tahan2: LaporanMandarin,
+  tahan3: LaporanMandarin,
   modern: LaporanMandarin,
   ambang: Ambang,
   ragu: Pasangan[],
@@ -125,8 +128,8 @@ function tulisLaporan(
           ),
         ];
 
-  const baris = (n: number, a: number, b: number, c: number) =>
-    `| ${n} | ${a.toFixed(1)}% | ${b.toFixed(1)}% | ${c.toFixed(1)}% |`;
+  const baris = (nama: string, ...nilai: number[]) =>
+    `| ${nama} | ${nilai.map((n) => `${n.toFixed(1)}%`).join(" | ")} |`;
 
   return [
     "# AKURASI MANDARIN — KasetLyric",
@@ -158,44 +161,63 @@ function tulisLaporan(
     "",
     "## Ringkasan",
     "",
-    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Modern (${modern.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
-    "| --- | --- | --- | --- | --- | --- |",
+    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Tahan 3 (${tahan3.totalBaris}) | Modern (${modern.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
+    "| --- | --- | --- | --- | --- | --- | --- |",
     baris(
       "Baris (spasi)",
       terpisah.akurasiBaris,
       tahan.akurasiBaris,
       tahan2.akurasiBaris,
+      tahan3.akurasiBaris,
       modern.akurasiBaris,
+      pengembangan.akurasiBaris,
     ),
     baris(
       "Baris (longgar)",
       terpisah.akurasiBarisLonggar,
       tahan.akurasiBarisLonggar,
       tahan2.akurasiBarisLonggar,
+      tahan3.akurasiBarisLonggar,
       modern.akurasiBarisLonggar,
+      pengembangan.akurasiBarisLonggar,
     ),
     baris(
       "Suku kata",
       terpisah.akurasiSuku,
       tahan.akurasiSuku,
       tahan2.akurasiSuku,
+      tahan3.akurasiSuku,
       modern.akurasiSuku,
+      pengembangan.akurasiSuku,
     ),
-    baris("Kata", terpisah.akurasiKata, tahan.akurasiKata, tahan2.akurasiKata, modern.akurasiKata),
+    baris(
+      "Kata",
+      terpisah.akurasiKata,
+      tahan.akurasiKata,
+      tahan2.akurasiKata,
+      tahan3.akurasiKata,
+      modern.akurasiKata,
+      pengembangan.akurasiKata,
+    ),
     baris(
       "Persis mentah",
       terpisah.akurasiBarisKetat,
       tahan.akurasiBarisKetat,
       tahan2.akurasiBarisKetat,
+      tahan3.akurasiBarisKetat,
       modern.akurasiBarisKetat,
+      pengembangan.akurasiBarisKetat,
     ),
     "",
     "Ambang CI (diisi tangan, lihat `tests/golden/mandarin-ambang.json`):",
     `terpisah **${ambang.terpisah.baris}%** baris · **${ambang.terpisah.longgar}%** longgar · **${ambang.terpisah.suku}%** suku;`,
     `tahan **${ambang.tahan.longgar}%** longgar · **${ambang.tahan.suku}%** suku;`,
     `tahan 2 **${ambang.tahan2.longgar}%** longgar · **${ambang.tahan2.suku}%** suku;`,
+    `tahan 3 **${ambang.tahan3.longgar}%** longgar · **${ambang.tahan3.suku}%** suku;`,
     `modern **${ambang.modern.longgar}%** longgar · **${ambang.modern.suku}%** suku.`,
     "Set tahan tidak dipakai menyetel aturan; kegagalannya dilaporkan apa adanya.",
+    "Set tahan 3 ditulis dan di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`),",
+    "jadi angkanya pengukuran bersih, bukan hasil penyetelan.",
     "",
     "## Ukuran dan bentuk data",
     "",
@@ -210,6 +232,7 @@ function tulisLaporan(
     ...ringkasan("Set terpisah", terpisah),
     ...ringkasan("Set tahan", tahan),
     ...ringkasan("Set tahan 2", tahan2),
+    ...ringkasan("Set tahan 3", tahan3),
     ...ringkasan("Set pengembangan", pengembangan),
     ...ringkasan("Set gaya modern", modern),
     "## Baris set terpisah yang belum cocok",
@@ -223,6 +246,10 @@ function tulisLaporan(
     "## Baris set tahan 2 yang belum cocok",
     "",
     ...tabelSalah(tahan2),
+    "",
+    "## Baris set tahan 3 yang belum cocok (diukur terpisah)",
+    "",
+    ...tabelSalah(tahan3),
     "",
     "## Baris gaya modern yang belum cocok",
     "",
@@ -245,6 +272,7 @@ describe("golden set Mandarin", () => {
   let terpisah: Pasangan[];
   let tahan: Pasangan[];
   let tahan2: Pasangan[];
+  let tahan3: Pasangan[];
   let modern: Pasangan[];
   let ragu: Pasangan[];
 
@@ -254,6 +282,7 @@ describe("golden set Mandarin", () => {
     terpisah = await bacaJsonl(BERKAS.terpisah);
     tahan = await bacaJsonl(BERKAS.tahan);
     tahan2 = await bacaJsonl(BERKAS.tahan2);
+    tahan3 = await bacaJsonl(BERKAS.tahan3);
     ragu = await bacaJsonl(BERKAS.ragu);
 
     const modernMentah = await bacaJsonl(BERKAS.modern);
@@ -261,16 +290,17 @@ describe("golden set Mandarin", () => {
     ragu = [...ragu, ...modernMentah.filter((r) => r.ragu === true)];
 
     expect(ragu.every((r) => r.ragu === true)).toBe(true);
-    for (const daftar of [pengembangan, terpisah, tahan, tahan2, modern]) {
+    for (const daftar of [pengembangan, terpisah, tahan, tahan2, tahan3, modern]) {
       expect(daftar.every((r) => r.ragu !== true)).toBe(true);
     }
-    // Set tahan dan tahan 2 harus bisa ditelusuri ke sumbernya.
-    for (const daftar of [tahan, tahan2]) {
+    // Set tahan, tahan 2, dan tahan 3 harus bisa ditelusuri ke sumbernya.
+    for (const daftar of [tahan, tahan2, tahan3]) {
       expect(daftar.every((r) => typeof r.sumber === "string" && r.sumber.length > 0)).toBe(true);
     }
     expect(terpisah.length).toBeGreaterThanOrEqual(20);
     expect(tahan.length).toBeGreaterThanOrEqual(20);
     expect(tahan2.length).toBeGreaterThanOrEqual(20);
+    expect(tahan3.length).toBeGreaterThanOrEqual(40);
   });
 
   it("mencapai ambang akurasi", async () => {
@@ -282,6 +312,7 @@ describe("golden set Mandarin", () => {
     const hasilTerpisah = bandingkanMandarin(terpisah, jalankan, opsi);
     const hasilTahan = bandingkanMandarin(tahan, jalankan, opsi);
     const hasilTahan2 = bandingkanMandarin(tahan2, jalankan, opsi);
+    const hasilTahan3 = bandingkanMandarin(tahan3, jalankan, opsi);
     const hasilModern = bandingkanMandarin(modern, jalankan, opsi);
     const ambang = JSON.parse(
       await readFile(join(FOLDER, "mandarin-ambang.json"), "utf8"),
@@ -294,6 +325,7 @@ describe("golden set Mandarin", () => {
         hasilTerpisah,
         hasilTahan,
         hasilTahan2,
+        hasilTahan3,
         hasilModern,
         ambang,
         ragu,
@@ -309,6 +341,7 @@ describe("golden set Mandarin", () => {
         satu("terpisah", hasilTerpisah) +
         satu("tahan", hasilTahan) +
         satu("tahan 2", hasilTahan2) +
+        satu("tahan 3", hasilTahan3) +
         satu("modern", hasilModern) +
         satu("pengembangan", hasilPengembangan),
     );
@@ -317,6 +350,7 @@ describe("golden set Mandarin", () => {
       ...hasilTerpisah.salah,
       ...hasilTahan.salah,
       ...hasilTahan2.salah,
+      ...hasilTahan3.salah,
       ...hasilModern.salah,
     ]) {
       process.stdout.write(`  ✗ ${s.zh}\n    acuan: ${s.acuan}\n    hasil: ${s.hasil}\n`);
@@ -329,6 +363,7 @@ describe("golden set Mandarin", () => {
     for (const [nama, laporan, batas] of [
       ["tahan", hasilTahan, ambang.tahan],
       ["tahan 2", hasilTahan2, ambang.tahan2],
+      ["tahan 3", hasilTahan3, ambang.tahan3],
       ["modern", hasilModern, ambang.modern],
     ] as const) {
       expect(laporan.akurasiBarisLonggar, `${nama} longgar`).toBeGreaterThanOrEqual(batas.longgar);

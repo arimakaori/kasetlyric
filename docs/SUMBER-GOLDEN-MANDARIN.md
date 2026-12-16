@@ -15,6 +15,7 @@ Berkas uji: `tests/golden/mandarin-*.jsonl`. Angka: `docs/AKURASI-MANDARIN.md`
 | `mandarin-terpisah.jsonl` | 20 | ditulis dari aturan sebelum mesin ada; **ambang CI** |
 | `mandarin-tahan.jsonl` | 24 | ditulis dan di-commit **sebelum** kode mesin; tidak dipakai menyetel |
 | `mandarin-tahan-2.jsonl` | 22 | dibuat setelah penyetelan pertama, dari baris yang belum pernah dilihat mesin |
+| `mandarin-tahan-3.jsonl` | 42 | di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`); pengukuran bersih Tahap 2 |
 | `mandarin-modern.jsonl` | 24 | baris sintetis bergaya lirik modern, diukur terpisah dari set klasik |
 | `mandarin-perlu-diperiksa.jsonl` | 8 | bacaan belum terverifikasi; **tidak dihitung** |
 
@@ -29,6 +30,12 @@ sudah domain publik. Sisanya baris sintetis yang saya tulis sendiri.
 | 《春曉》 | 孟浩然 (689–740) | zh.wikisource.org, `春曉` | Domain publik | 4 |
 | 《登鸛雀樓》 | 王之渙 (688–742) | zh.wikisource.org, `登鸛雀樓` | Domain publik | 4 |
 | 《絕句》 (一行白鷺) | 杜甫 (712–770) | zh.wikisource.org, `絕句` | Domain publik | 1 (ragu) |
+| 《早發白帝城》 | 李白 | zh.wikisource.org, `早發白帝城` | Domain publik | 4 (set tahan 3) |
+| 《絕句》 (兩個黃鸝) | 杜甫 | zh.wikisource.org, `絕句` | Domain publik | 4 (set tahan 3) |
+| 《送元二使安西》 | 王維 (699–759) | zh.wikisource.org, `送元二使安西` | Domain publik | 4 (set tahan 3) |
+| 《題西林壁》 | 蘇軾 (1037–1101) | zh.wikisource.org, `題西林壁` | Domain publik | 4 (set tahan 3) |
+| 《山行》 | 杜牧 (803–852) | zh.wikisource.org, `山行` | Domain publik | 4 (set tahan 3) |
+| 《泊船瓜洲》 | 王安石 (1021–1086) | zh.wikisource.org, `泊船瓜洲` | Domain publik | 4 (set tahan 3) |
 | Baris sintetis | saya sendiri | — | tidak ada hak cipta pihak lain | sisanya |
 
 Tidak ada lirik berhak cipta di repo ini. Baris lirik sungguhan yang dipakai
@@ -162,10 +169,11 @@ masuk `mandarin-perlu-diperiksa.jsonl`, bukan dihitung.
 - **Sandhi nada 3** tidak ditulis.
 - **Nada netral** mengikuti kamus: `yìsi`, `zhīdào`, `xǐhuan`, `māma`,
   `yuèliang`, `shíhou`, `tóufa`, `duōshao`.
-- **着/过** digabung ke verba (`kànzhe`, `zǒuguò`); **了** digabung bila diikuti
-  komplemen/objek dan terpisah bila akhir klausa. Aturan 正词法 lain (mis.
-  pemisahan kata 4 suku kata) hanya diterapkan sebagian; lihat
-  `docs/LIMITATIONS.md`.
+- **着/过** digabung ke verba hanya bila bacaannya netral (`kànzhe`,
+  `chīguo`). 过 aspektual ditulis netral; 过 sebagai verba penuh tetap `guò`
+  (`yǐ guò`, `guò de`). **了** digabung bila diikuti komplemen/objek dan terpisah
+  bila akhir klausa. Aturan 正词法 lain (mis. pemisahan kata 4 suku kata) hanya
+  diterapkan sebagian; lihat `docs/LIMITATIONS.md`.
 
 ## 7. Analisis lirik sungguhan (dev-only, tidak di-commit)
 
@@ -196,20 +204,52 @@ per baris.
 
 ## 8. Selisih bacaan yang diketahui dan tidak disetel
 
-Tiga bacaan ini tetap salah setelah pengukuran dan **tidak** disetel ulang,
-karena menyetelnya setelah melihat hasil akan membuat angka set tahan tidak lagi
-bersih:
+Setelah perbaikan Tahap 2, sisa salah pada **set tahan 3** (diukur sesudah
+perbaikan, tetap terpisah dari set yang dipakai menyetel) ada empat suku kata di
+tiga baris, semuanya puisi klasik:
 
-- 泊 `bó` pada `移舟泊煙渚` (set tahan 2). Mesin memilih `pō`; kedua bacaan sah
-  menurut moedict, `bó` yang dipakai di baris itu.
-- 多少 `duōshao` (set tahan): mesin menulis `duōshǎo` karena CC-CEDICT memuat
-  `duo1 shao3` sebagai entri utama. Bentuk netral adalah bacaan yang lazim di
-  lirik.
-- 吃過 `chīguo` (set terpisah): mesin menulis `chīguò` karena aspektual 过
-  diambil dari entri kamus, bukan ditebak dari konteks.
+| Baris | Acuan | Mesin | Sebab |
+| --- | --- | --- | --- |
+| 朝辞白帝彩云间 | zhāo | cháo | 朝 `zhāo` "pagi" hanya muncul di teks klasik; aturan umum akan merusak 朝 `cháo` yang jauh lebih sering di lirik modern |
+| 轻舟已过万重山 | chóng | zhòng | 重 `chóng` "lapis" butuh konteks 万重/数重 yang tidak bisa dibedakan dari 重 `zhòng` tanpa semantik |
+| 钟山只隔数重山 | chóng | zhòng | sama seperti di atas |
+| 一行白鹭上青天 | háng | xíng | 行 `háng` "barisan" hanya muncul pada pola numeral + 行, dan pola itu juga sah sebagai 一行 `yīxíng` "sekumpulan orang" |
 
-Baris-baris itu muncul apa adanya di tabel "belum cocok" pada
-`docs/AKURASI-MANDARIN.md`. Tidak ada baris yang ditandai `ragu` setelah
-pengukuran; `ragu` hanya dipakai untuk bacaan yang belum terverifikasi sebelum
-mesin dijalankan.
+Keempatnya **tidak** disetel setelah pengukuran, karena menyetelnya berarti
+mengubah aturan berdasarkan hasil set tahan. Ketiganya muncul apa adanya di
+tabel "belum cocok" pada `docs/AKURASI-MANDARIN.md`.
+
+Satu acuan diperbaiki, dan itu dicatat di sini karena mengubah angka set yang
+sudah pernah dilihat: baris sintetis `风吹过我的头发` di
+`mandarin-modern.jsonl` semula ditulis `chuīguò`, padahal `走过那条老街` di set
+lain ditulis `zǒuguo` untuk konstruksi yang sama (verba + 过 aspektual). Acuan
+diubah menjadi `chuīguo` supaya kedua baris konsisten dengan aturan yang sama;
+mesin tidak diubah untuk mengejar baris itu.
+
+Tidak ada baris yang ditandai `ragu` setelah pengukuran; `ragu` hanya dipakai
+untuk bacaan yang belum terverifikasi sebelum mesin dijalankan.
+
+## 9. Perbaikan aturan Tahap 2 dan buktinya
+
+Semua perbaikan di bawah berasal dari kesalahan yang terukur, bukan dari
+menyetel satu baris. Tiap aturan punya tes regresi dari **kalimat baru** di
+`tests/mandarin.test.ts` (blok "perbaikan aturan Tahap 2").
+
+| Aturan | Bukti | Tes regresi |
+| --- | --- | --- |
+| 过 aspektual sesudah verba ditulis netral `guo`; verba penuh tetap `guò` | CC-CEDICT memuat entri terpisah `過 [guo5]` "(experienced action marker)"; 《現代漢語詞典》 menandai 过 aspektual sebagai nada netral | `我们去年去过上海`, `时间已过午夜`, `日子过得真快` |
+| 数 `shǔ` bila diikuti 过 aspektual | 过 aspektual hanya bisa mengikuti verba, jadi 数 di depannya verba "menghitung" | `我把星星数过了` |
+| 多少 `duōshao` baku, `duōshǎo` sebelum 有 | CC-CEDICT memuat dua entri, `[duo1 shao3]` "amount" dan `[duo1 shao5]` "how much?"; Wiktionary menulis `duōshao, duōshǎo` dengan label daratan = `duōshao` | `这本书多少钱`, `他多少有点紧张` |
+| 或多或少 `duō shǎo huò shǎo` | entri CC-CEDICT menulis urutan suku yang salah (`huo4 duo1 huo4 shao3`) | `事情或多或少会变` |
+| 泊 aksara tunggal `bó` "menambatkan"; `pō` hanya pada 湖泊/血泊 | kMandarin Unihan hanya memberi `pō`, tetapi CC-CEDICT memberi `bo2` "to moor" lebih dulu dan moedict mencantumkan `bó`/`pò`; 湖泊 dan 血泊 punya entri kamus sendiri | `小船泊在岸边`, `湖泊结冰了`, `现场一片血泊` |
+| 个 netral sebagai klasifier sesudah numeral/demonstratif | 《現代漢語詞典》 menulis 一个人 `yī ge rén`; 整个 tetap `zhěnggè` | `三个朋友一起走`, `我们两个都去了`, `整个下午都在下雨` |
+| 还 `huán` di akhir baris dan sebelum pronomina objek | 还 `huán` "kembali/mengembalikan" adalah verba; 还在/还想/还会 tetap `hái` | `我明天还你钱`, `借的书还没还` |
+| 尽 aksara tunggal `jìn`; 舍 aksara tunggal `shè` | jǐn hanya pada 尽管/尽量/尽快, shě hanya pada 舍不得/舍弃, semuanya punya entri kamus | `他用尽了力气`, `他在客舍住了一夜` |
+| Entri CEDICT bertanda `(slang)` yang dimulai pronomina tidak dipakai sebagai kata | CC-CEDICT memuat `我去 [wo3 qu4]` "what the ...!", yang menyatukan pronomina dengan verba dan merusak `我去过北京` | `我去过北京` |
+| Bacaan aksara tunggal: `BACAAAN_BAWAAN` → `kecuali` → Unihan → CEDICT | kMandarin Unihan mendaftar bacaan tersering lebih dulu, sedangkan urutan berkas CEDICT bukan urutan pemakaian (看 dimulai `kān`, 要 dari `yāo`) | seluruh tes `aturan konteks` |
+
+Data yang dibangun ulang memuat set `verba` (1989 aksara yang glosa CEDICT-nya
+dimulai "to ..."), dipakai mesin untuk memutuskan apakah 过 sesudah aksara
+tunggal adalah partikel aspektual. Angka set lengkap ada di
+`docs/AKURASI-MANDARIN.md`.
 

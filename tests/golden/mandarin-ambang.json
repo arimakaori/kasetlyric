@@ -14,10 +14,15 @@
     "longgar": 88,
     "suku": 97
   },
+  "tahan3": {
+    "baris": 30,
+    "longgar": 88,
+    "suku": 97
+  },
   "modern": {
     "baris": 65,
     "longgar": 88,
     "suku": 97
   },
-  "catatan": "Diisi tangan setelah pengukuran Tahap 1, bukan dibekukan otomatis. Angka terukur saat ambang ditetapkan: terpisah (20 baris) 75,0% baris · 95,0% longgar · 99,2% suku; tahan (24) 50,0% · 91,7% · 98,5%; tahan 2 (22) 40,9% · 95,5% · 99,3%; modern (24) 70,8% · 95,8% · 99,4%; pengembangan (24) 95,8% · 100,0% · 100,0%. Metrik yang dijaga adalah longgar (spasi dibuang) dan suku (posisi suku kata), karena keduanya mengukur BACAAN. Angka baris sengaja diberi ruang lebih lebar: acuan golden memakai pembagian kata 正词法 (动宾/主谓/数量 dipisah) sedangkan mesin memakai batas entri kamus CEDICT, jadi selisih spasi bukan kesalahan bacaan dan dilaporkan terpisah. Jangan turunkan ambang tanpa alasan yang dilaporkan."
+  "catatan": "Diisi tangan, bukan dibekukan otomatis. Angka saat ambang Tahap 1 ditetapkan: terpisah (20 baris) 75,0% baris · 95,0% longgar · 99,2% suku; tahan (24) 50,0% · 91,7% · 98,5%; tahan 2 (22) 40,9% · 95,5% · 99,3%; modern (24) 70,8% · 95,8% · 99,4%; pengembangan (24) 95,8% · 100,0% · 100,0%. Set tahan 3 (42 baris, 320 suku) ditulis dan di-commit lebih dulu di ade9bd0, lalu diukur setelah perbaikan aturan Tahap 2; ambangnya 88% longgar · 97% suku seperti set tahan lain, dan tidak diperketat sampai tiap set tahan mencapai 60 baris. Metrik yang dijaga adalah longgar (spasi dibuang) dan suku (posisi suku kata), karena keduanya mengukur BACAAN. Angka baris sengaja diberi ruang lebih lebar: acuan golden memakai pembagian kata 正词法 (动宾/主谓/数量 dipisah) sedangkan mesin memakai batas entri kamus CEDICT, jadi selisih spasi bukan kesalahan bacaan dan dilaporkan terpisah. Jangan turunkan ambang tanpa alasan yang dilaporkan."
 }

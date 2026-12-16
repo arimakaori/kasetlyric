@@ -264,6 +264,18 @@ function layak(entri) {
   };
 }
 
+/**
+ * CEDICT menandai interjeksi slang seperti 我去 ("what the ...!") sebagai satu
+ * kata. Di lirik rangkaian seperti itu adalah pronomina + verba yang harus
+ * dibaca terpisah (我去过北京 → wǒ qùguo běijīng), jadi entri slang yang dimulai
+ * pronomina tidak masuk kamus frasa. Entri slang lain dibiarkan.
+ */
+const PRONOMINA_CEDICT = new Set([..."我你您他她它们咱"]);
+const interjeksiPronomina = (entri) =>
+  [...entri.simp].length >= 2 &&
+  PRONOMINA_CEDICT.has([...entri.simp][0]) &&
+  /^\((?:internet )?slang\)/i.test(entri.glosa);
+
 function pilihEntri(daftar, pakaiPenyaring) {
   if (daftar.length === 1) return daftar[0];
 
@@ -282,6 +294,7 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
   const perSimp = new Map();
   const perTrad = new Map();
   for (const entri of entriCedict) {
+    if (interjeksiPronomina(entri)) continue;
     if (!perSimp.has(entri.simp)) perSimp.set(entri.simp, []);
     perSimp.get(entri.simp).push(entri);
     if (!perTrad.has(entri.trad)) perTrad.set(entri.trad, []);
@@ -300,6 +313,43 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
     kata.set(kunci, suku);
   }
 
+  /**
+   * Bacaan yang sengaja ditimpa. CEDICT memilih entri pertama menurut urutan
+   * berkas, dan urutan itu bukan urutan pemakaian. Hanya entri yang alasannya
+   * bisa ditunjukkan dari dua kamus independen boleh masuk sini.
+   */
+  const KHUSUS = new Map([
+    // 多少: CEDICT memuat [duo1 shao3] "amount" lebih dulu. Bentuk tanya, yang
+    // mayoritas dipakai di lirik, netral menurut CEDICT [duo1 shao5] dan
+    // Wiktionary ("duōshao, duōshǎo", label daratan = duōshao).
+    ["多少", "duo1 shao5"],
+    // 或多或少: entri CEDICT salah urutan suku (huo4 duo1 huo4 shao3).
+    // Idiomnya 或多或少 duō shǎo huò shǎo.
+    ["或多或少", "duo1 shao3 huo4 shao3"],
+  ]);
+  for (const [kunci, pinyin] of KHUSUS) {
+    if (!kata.has(kunci)) continue;
+    const suku = pinyin
+      .split(" ")
+      .map(keNomorCedict)
+      .filter((s) => SUKU_SAH.test(s));
+    if (suku.length === [...kunci].length) kata.set(kunci, suku);
+  }
+
+  /**
+   * Aksara yang punya verba sebagai aksara tunggal menurut glosa CEDICT
+   * ("to sing", "to count"). Dipakai mesin untuk memutuskan apakah 过 sesudah
+   * aksara itu partikel aspek (netral) atau verba penuh.
+   */
+  const verba = new Set();
+  for (const entri of entriCedict) {
+    if ([...entri.simp].length !== 1) continue;
+    if (!/^to\b/.test(entri.glosa)) continue;
+    const sifat = layak(entri);
+    if (sifat.glosaVarian || sifat.namaDiri) continue;
+    verba.add(entri.simp);
+  }
+
   // Peta karakter tradisional -> sederhana berasal dari Unihan kSimplifiedVariant.
   const petaKarakter = new Map();
   for (const [dari, ke] of unihanSederhana) {
@@ -313,6 +363,11 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
     const sendiri = pilihEntri(daftar, pakaiPenyaring).suku;
     if (sendiri.length !== [...trad].length || !sendiri.every((s) => SUKU_SAH.test(s))) continue;
     const konversi = [...trad].map((c) => petaKarakter.get(c) ?? c).join("");
+    // Bila tidak ada aksara yang berubah, ini bukan perbedaan tradisional:
+    // CEDICT juga memuat entri nama diri yang memakai aksara sederhana sebagai
+    // bentuk "tradisional" (万 [Mo4] untuk marga), dan entri seperti itu akan
+    // menimpa bacaan kata biasa. Hanya beda akibat penyederhanaan yang dicatat.
+    if (trad === konversi) continue;
     const bacaanKonversi = kata.get(konversi);
     if (!bacaanKonversi || bacaanKonversi.join(" ") !== sendiri.join(" ")) {
       kecuali.set(trad, sendiri);
@@ -343,6 +398,7 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
       .sort()
       .map((k) => `${k}\t${nomor(kecuali.get(k))}`)
       .join("\n"),
+    verba: [...verba].sort().join(""),
     statistik: {
       entriCedict: entriCedict.length,
       kata: kata.size,
@@ -351,6 +407,7 @@ function susun(entriCedict, unihanBacaan, unihanSederhana, pakaiPenyaring) {
       kecuali: kecuali.size,
       aksara: unihanBacaan.size,
       suku: suku.length,
+      verba: verba.size,
     },
   };
 }
@@ -394,6 +451,7 @@ async function main() {
     aksara: isi.aksara,
     peta: isi.peta,
     kecuali: isi.kecuali,
+    verba: isi.verba,
     statistik: isi.statistik,
   };
 

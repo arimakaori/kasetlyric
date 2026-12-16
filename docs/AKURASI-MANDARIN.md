@@ -27,20 +27,23 @@ jadi `xian` tidak pernah dipecah menjadi `xi`+`an`.
 
 ## Ringkasan
 
-| Metrik | Terpisah (20) | Tahan (24) | Tahan 2 (22) | Modern (24) | Pengembangan (24) |
-| --- | --- | --- | --- | --- | --- |
-| Baris (spasi) | 75.0% | 50.0% | 40.9% |
-| Baris (longgar) | 95.0% | 91.7% | 95.5% |
-| Suku kata | 99.2% | 98.5% | 99.3% |
-| Kata | 84.4% | 68.8% | 58.5% |
-| Persis mentah | 75.0% | 50.0% | 40.9% |
+| Metrik | Terpisah (20) | Tahan (24) | Tahan 2 (22) | Tahan 3 (42) | Modern (24) | Pengembangan (24) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baris (spasi) | 80.0% | 58.3% | 45.5% | 38.1% | 70.8% | 95.8% |
+| Baris (longgar) | 100.0% | 100.0% | 100.0% | 90.5% | 100.0% | 100.0% |
+| Suku kata | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% | 100.0% |
+| Kata | 88.9% | 70.6% | 59.3% | 61.5% | 80.0% | 97.6% |
+| Persis mentah | 80.0% | 58.3% | 45.5% | 38.1% | 70.8% | 91.7% |
 
 Ambang CI (diisi tangan, lihat `tests/golden/mandarin-ambang.json`):
 terpisah **70%** baris · **90%** longgar · **97%** suku;
 tahan **88%** longgar · **97%** suku;
 tahan 2 **88%** longgar · **97%** suku;
+tahan 3 **88%** longgar · **97%** suku;
 modern **88%** longgar · **97%** suku.
 Set tahan tidak dipakai menyetel aturan; kegagalannya dilaporkan apa adanya.
+Set tahan 3 ditulis dan di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`),
+jadi angkanya pengukuran bersih, bukan hasil penyetelan.
 
 ## Ukuran dan bentuk data
 
@@ -54,30 +57,39 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 
 ### Set terpisah — 20 baris dihitung
 
-- Baris (spasi dipertahankan): 75.0% (15/20)
-- Baris (spasi dibuang): 95.0% (19/20)
-- Suku kata: 99.2% (122/123)
-- Kata: 84.4% (76/90)
-- Persis mentah (kapital, apostrof): 75.0% (15/20)
+- Baris (spasi dipertahankan): 80.0% (16/20)
+- Baris (spasi dibuang): 100.0% (20/20)
+- Suku kata: 100.0% (123/123)
+- Kata: 88.9% (80/90)
+- Persis mentah (kapital, apostrof): 80.0% (16/20)
 - Baris yang hanya berbeda pembagian kata: 4
 
 ### Set tahan — 24 baris dihitung
 
-- Baris (spasi dipertahankan): 50.0% (12/24)
-- Baris (spasi dibuang): 91.7% (22/24)
-- Suku kata: 98.5% (131/133)
-- Kata: 68.8% (75/109)
-- Persis mentah (kapital, apostrof): 50.0% (12/24)
+- Baris (spasi dipertahankan): 58.3% (14/24)
+- Baris (spasi dibuang): 100.0% (24/24)
+- Suku kata: 100.0% (133/133)
+- Kata: 70.6% (77/109)
+- Persis mentah (kapital, apostrof): 58.3% (14/24)
 - Baris yang hanya berbeda pembagian kata: 10
 
 ### Set tahan 2 — 22 baris dihitung
 
-- Baris (spasi dipertahankan): 40.9% (9/22)
-- Baris (spasi dibuang): 95.5% (21/22)
-- Suku kata: 99.3% (133/134)
-- Kata: 58.5% (72/123)
-- Persis mentah (kapital, apostrof): 40.9% (9/22)
+- Baris (spasi dipertahankan): 45.5% (10/22)
+- Baris (spasi dibuang): 100.0% (22/22)
+- Suku kata: 100.0% (134/134)
+- Kata: 59.3% (73/123)
+- Persis mentah (kapital, apostrof): 45.5% (10/22)
 - Baris yang hanya berbeda pembagian kata: 12
+
+### Set tahan 3 — 42 baris dihitung
+
+- Baris (spasi dipertahankan): 38.1% (16/42)
+- Baris (spasi dibuang): 90.5% (38/42)
+- Suku kata: 98.8% (316/320)
+- Kata: 61.5% (152/247)
+- Persis mentah (kapital, apostrof): 38.1% (16/42)
+- Baris yang hanya berbeda pembagian kata: 22
 
 ### Set pengembangan — 24 baris dihitung
 
@@ -91,17 +103,16 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 ### Set gaya modern — 24 baris dihitung
 
 - Baris (spasi dipertahankan): 70.8% (17/24)
-- Baris (spasi dibuang): 95.8% (23/24)
-- Suku kata: 99.4% (168/169)
+- Baris (spasi dibuang): 100.0% (24/24)
+- Suku kata: 100.0% (169/169)
 - Kata: 80.0% (108/135)
 - Persis mentah (kapital, apostrof): 70.8% (17/24)
-- Baris yang hanya berbeda pembagian kata: 6
+- Baris yang hanya berbeda pembagian kata: 7
 
 ## Baris set terpisah yang belum cocok
 
 | Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
 | --- | --- | --- | --- | --- |
-| 時間過得真快 | shíjiān guò de zhēn kuài | shíjiān guòdé zhēn kuài | 5/6 | tidak |
 | 我看著窗外的雨 | wǒ kànzhe chuāngwài de yǔ | wǒ kànzhe chuāng wài de yǔ | 7/7 | ya |
 | 這本書很有意思 | zhè běn shū hěn yǒu yìsi | zhè běn shū hěn yǒuyìsi | 7/7 | ya |
 | 月亮升起來了 | yuèliang shēng qǐlái le | yuèliang shēngqǐ lái le | 6/6 | ya |
@@ -113,7 +124,6 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | --- | --- | --- | --- | --- |
 | 低頭思故鄉 | dī tóu sī gùxiāng | dītóu sī gùxiāng | 5/5 | ya |
 | 春眠不覺曉 | chūn mián bù jué xiǎo | chūn mián bùjué xiǎo | 5/5 | ya |
-| 花落知多少 | huā luò zhī duōshao | huā luò zhī duōshǎo | 4/5 | tidak |
 | 白日依山盡 | bái rì yī shān jìn | báirì yī shān jìn | 5/5 | ya |
 | 更上一層樓 | gèng shàng yī céng lóu | gèngshàngyīcénglóu | 5/5 | ya |
 | 他把伞借给我 | tā bǎ sǎn jiè gěi wǒ | tā bǎ sǎn jiègěi wǒ | 6/6 | ya |
@@ -122,7 +132,6 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | 这条路通向海边 | zhè tiáo lù tōng xiàng hǎibiān | zhè tiáo lù tōngxiàng hǎibiān | 7/7 | ya |
 | 他喜歡看書 | tā xǐhuan kàn shū | tā xǐhuan kànshū | 5/5 | ya |
 | 我們明天見 | wǒmen míngtiān jiàn | wǒmen míngtiānjiàn | 5/5 | ya |
-| 我已經吃過了 | wǒ yǐjīng chīguo le | wǒ yǐjīng chīguò le | 5/6 | tidak |
 
 ## Baris set tahan 2 yang belum cocok
 
@@ -130,7 +139,6 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | --- | --- | --- | --- | --- |
 | 空山不見人 | kōng shān bù jiàn rén | kōng shān bùjiàn rén | 5/5 | ya |
 | 但聞人語響 | dàn wén rén yǔ xiǎng | dàn wénrén yǔ xiǎng | 5/5 | ya |
-| 移舟泊煙渚 | yí zhōu bó yān zhǔ | yí zhōu pō yān zhǔ | 4/5 | tidak |
 | 日暮客愁新 | rì mù kè chóu xīn | rìmù kè chóu xīn | 5/5 | ya |
 | 江清月近人 | jiāng qīng yuè jìn rén | jiāng qīng yuè jìnrén | 5/5 | ya |
 | 國破山河在 | guó pò shān hé zài | guó pò shānhé zài | 5/5 | ya |
@@ -142,12 +150,43 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | 黃河遠上白雲間 | huáng hé yuǎn shàng bái yún jiān | huánghé yuǎn shàng báiyún jiān | 7/7 | ya |
 | 昨夜雨疏風驟 | zuó yè yǔ shū fēng zhòu | zuóyè yǔ shū fēng zhòu | 6/6 | ya |
 
+## Baris set tahan 3 yang belum cocok (diukur terpisah)
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 朝辞白帝彩云间 | zhāo cí bái dì cǎiyún jiān | cháo cí bái dì cǎiyún jiān | 6/7 | tidak |
+| 两岸猿声啼不住 | liǎng àn yuánshēng tí bù zhù | liǎng'àn yuán shēng tí bùzhù | 7/7 | ya |
+| 轻舟已过万重山 | qīngzhōu yǐ guò wàn chóng shān | qīng zhōu yǐ guò wàn zhòng shān | 6/7 | tidak |
+| 两个黄鹂鸣翠柳 | liǎng ge huánglí míng cuìliǔ | liǎng ge huánglí míng cuì liǔ | 7/7 | ya |
+| 一行白鹭上青天 | yī háng báilù shàng qīngtiān | yīxíng báilù shàng qīngtiān | 6/7 | tidak |
+| 窗含西岭千秋雪 | chuāng hán xīlǐng qiānqiū xuě | chuāng hán xī lǐng qiānqiū xuě | 7/7 | ya |
+| 渭城朝雨浥轻尘 | wèichéng zhāoyǔ yì qīngchén | wèichéng zhāoyǔ yì qīng chén | 7/7 | ya |
+| 客舍青青柳色新 | kèshè qīngqīng liǔsè xīn | kè shè qīng qīng liǔ sè xīn | 7/7 | ya |
+| 西出阳关无故人 | xī chū yángguān wú gùrén | xī chū yángguān wúgù rén | 7/7 | ya |
+| 横看成岭侧成峰 | héng kàn chéng lǐng cè chéng fēng | héng kànchéng lǐng cè chéng fēng | 7/7 | ya |
+| 远近高低各不同 | yuǎnjìn gāodī gè bù tóng | yuǎnjìn gāodī gè bùtóng | 7/7 | ya |
+| 不识庐山真面目 | bù shí lúshān zhēn miànmù | bùshílúshānzhēnmiànmù | 7/7 | ya |
+| 只缘身在此山中 | zhǐ yuán shēn zài cǐ shān zhōng | zhǐ yuán shēn zàicǐ shān zhōng | 7/7 | ya |
+| 远上寒山石径斜 | yuǎn shàng hánshān shíjìng xié | yuǎn shàng hán shān shí jìng xié | 7/7 | ya |
+| 白云生处有人家 | báiyún shēng chù yǒu rénjiā | báiyún shēng chù yǒurén jiā | 7/7 | ya |
+| 停车坐爱枫林晚 | tíngchē zuò ài fēnglín wǎn | tíngchē zuò ài fēng lín wǎn | 7/7 | ya |
+| 霜叶红于二月花 | shuāngyè hóng yú èryuè huā | shuāng yè hóng yú èryuè huā | 7/7 | ya |
+| 京口瓜洲一水间 | jīngkǒu guāzhōu yī shuǐ jiān | jīngkǒu guā zhōu yī shuǐ jiān | 7/7 | ya |
+| 钟山只隔数重山 | zhōngshān zhǐ gé shù chóng shān | zhōngshān zhǐ gé shù zhòng shān | 6/7 | tidak |
+| 我们坐在海边等天亮 | wǒmen zuò zài hǎibiān děng tiān liàng | wǒmen zuò zài hǎibiān děng tiānliàng | 9/9 | ya |
+| 那些话我从来没说过 | nàxiē huà wǒ cónglái méi shuōguo | nàxiē huà wǒ cóngláiméi shuōguo | 9/9 | ya |
+| 我一个人唱过这首歌 | wǒ yī ge rén chàngguo zhè shǒu gē | wǒ yīgerén chàngguo zhè shǒu gē | 9/9 | ya |
+| 他说他不想再回头 | tā shuō tā bù xiǎng zài huítóu | tā shuō tā bùxiǎng zài huítóu | 8/8 | ya |
+| 窗外的树叶在动 | chuāngwài de shùyè zài dòng | chuāng wài de shùyè zài dòng | 7/7 | ya |
+| 这首歌唱给远方的你 | zhè shǒu gē chàng gěi yuǎnfāng de nǐ | zhè shǒu gēchàng gěi yuǎnfāng de nǐ | 9/9 | ya |
+| 天亮以前别说再见 | tiān liàng yǐqián bié shuō zàijiàn | tiānliàng yǐqián biéshuō zàijiàn | 8/8 | ya |
+
 ## Baris gaya modern yang belum cocok
 
 | Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
 | --- | --- | --- | --- | --- |
 | 时间停在你说再见的那天 | shíjiān tíng zài nǐ shuō zàijiàn de nà tiān | shíjiān tíng zài nǐ shuō zàijiàn de nàtiān | 11/11 | ya |
-| 一个人走了很久 | yī ge rén zǒule hěn jiǔ | yīgèrén zǒu le hěn jiǔ | 6/7 | tidak |
+| 一个人走了很久 | yī ge rén zǒule hěn jiǔ | yīgerén zǒu le hěn jiǔ | 7/7 | ya |
 | 天亮了梦醒了 | tiān liàng le mèng xǐng le | tiānliàng le mèng xǐng le | 6/6 | ya |
 | 回家吧 | huí jiā ba | huíjiā ba | 3/3 | ya |
 | 我等你到天亮 | wǒ děng nǐ dào tiān liàng | wǒděng nǐ dào tiānliàng | 6/6 | ya |

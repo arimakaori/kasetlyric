@@ -44,6 +44,8 @@ export interface DataMandarin {
   peta: Map<string, string>;
   /** Bacaan kata/aksara tradisional yang berbeda dari bentuk sederhananya. */
   kecuali: Map<string, number[]>;
+  /** Aksara dengan verba sebagai aksara tunggal menurut glosa CEDICT. */
+  verba: Set<string>;
   maksKata: number;
   maksKecuali: number;
   sumber: SumberDataMandarin;
@@ -124,6 +126,20 @@ const BACAAAN_BAWAAN: Record<string, string> = {
   兴: "xing1",
   只: "zhi3",
   教: "jiao4",
+  // 累: "lelah" (lèi) adalah bacaan yang muncul di lirik; lěi hanya pada kata
+  // turunan yang punya entri kamus sendiri (累积, 累计).
+  累: "lei4",
+  // 泊: "menambatkan" (bó) adalah bacaan verba dan bentuk yang dipakai di lirik.
+  // kMandarin Unihan hanya memberi pō, dan pō memang bunyi 湖泊/血泊, tetapi
+  // keduanya punya entri kamus sendiri, jadi aksara tunggal memakai bó.
+  泊: "bo2",
+  // 尽: aksara tunggal adalah verba "menghabiskan" (jìn). jǐn hanya pada 尽管,
+  // 尽量, 尽快 yang punya entri kamus sendiri.
+  尽: "jin4",
+  盡: "jin4",
+  // 舍: aksara tunggal adalah nomina "penginapan/rumah" (shè). shě muncul pada
+  // 舍不得 / 舍弃, yang punya entri kamus sendiri.
+  舍: "she4",
 };
 
 /** Bacaan verba pada pola V一V / V不V (数一数, 看一看). */
@@ -197,12 +213,17 @@ export function muatDataMandarin(mentah: unknown): DataMandarin {
   const maksKata = [...kata.keys()].reduce((maks, k) => Math.max(maks, [...k].length), 1);
   const maksKecuali = [...kecuali.keys()].reduce((maks, k) => Math.max(maks, [...k].length), 1);
 
+  // Aksara yang punya verba sebagai aksara tunggal menurut glosa CEDICT.
+  const verba = new Set<string>();
+  if (typeof data.verba === "string") for (const aksara of data.verba) verba.add(aksara);
+
   return {
     suku,
     kata,
     aksara,
     peta,
     kecuali,
+    verba,
     maksKata,
     maksKecuali,
     sumber: (data.sumber ?? {}) as SumberDataMandarin,
@@ -280,6 +301,9 @@ function bacaanAksara(asli: string, sederhana: string, data: DataMandarin): stri
   const pengecualian = data.kecuali.get(asli);
   if (pengecualian?.[0] !== undefined) return data.suku[pengecualian[0]] as string;
 
+  // kMandarin Unihan mendaftar bacaan pertama sebagai bacaan paling umum, jadi
+  // ia dipakai lebih dulu; entri CEDICT hanya cadangan. Urutan CEDICT mengikuti
+  // berkas, bukan pemakaian: 看 dimulai dari kān (menjaga), 要 dari yāo.
   for (const kunci of [asli, sederhana]) {
     const unihan = data.aksara.get(kunci);
     if (unihan?.[0] !== undefined) return data.suku[unihan[0]] as string;
@@ -323,6 +347,9 @@ function bacaDeret(deret: string, data: DataMandarin): Token[] {
         // supaya 得 berdiri sendiri (跑得很快 → pǎo de hěn kuài).
         const pertama = data.suku[baca[0] as number];
         if (potongan.startsWith("得") && pertama === "de5") continue;
+        // 过得 juga bukan kata: 得 di sana komplemen, dan 过 tetap verba
+        // (时间过得很快 → shíjiān guò de hěn kuài, bukan guòdé).
+        if (potongan === "过得" || potongan === "過得") continue;
         cocok = { aksara: asli.slice(i, i + n), suku: baca.map((k) => data.suku[k] as string) };
         break;
       }
@@ -354,7 +381,7 @@ const aksaraTunggal = (token: Token | undefined): string | null =>
  * Semua aturan di sini berasal dari kegagalan yang terukur pada set
  * pengembangan, bukan tebakan.
  */
-function terapkanAturan(token: Token[]): void {
+function terapkanAturan(token: Token[], data: DataMandarin): void {
   for (let i = 0; i < token.length; i += 1) {
     const sekarang = token[i];
     if (!sekarang) continue;
@@ -399,9 +426,68 @@ function terapkanAturan(token: Token[]): void {
       const nomina = kananAksara === "打" || (kanan === undefined && kiri === "的");
       sekarang.suku = nomina ? ["chuan1", "zhuo2"] : ["chuan1", "zhe5"];
     }
+
+    // 过/過 sebagai partikel aspek: netral setelah verba. Verba dikenali dari
+    // glosa CEDICT untuk aksara tunggal ("to sing" → 唱), dan untuk kata majemuk
+    // dianggap verba kecuali 过 diikuti 得, karena 时间过得很快 memakai 过 sebagai
+    // verba bertenaga komplemen. Verba penuh sesudah adverbia (已过) tetap guò.
+    if (aksara === "过" || aksara === "過") {
+      const sebelumnya = token[i - 1];
+      const kanan = aksaraTunggal(token[i + 1]);
+      const verbaSebelum =
+        sebelumnya !== undefined &&
+        (sebelumnya.aksara.length >= 2 || data.verba.has(sebelumnya.aksara.join("")));
+      if (verbaSebelum && kanan !== "得") {
+        sekarang.suku = ["guo5"];
+        // 过 aspektual hanya bisa mengikuti verba, jadi 数 di depannya adalah
+        // verba "menghitung" (shǔ), bukan nomina "angka" (shù): 数过了 shǔguo le.
+        const kiri = aksaraTunggal(sebelumnya);
+        if (kiri === "数" || kiri === "數") sebelumnya.suku = ["shu3"];
+      }
+    }
+
+    // 还: verba "kembali / mengembalikan" (huán) pada akhir baris dan sebelum
+    // pronomina objek (还我). Selain itu hái "masih": 还在, 还想, 还会.
+    if (aksara === "还" || aksara === "還") {
+      const berikut = token[i + 1];
+      const objek =
+        berikut !== undefined &&
+        berikut.aksara.length === 1 &&
+        PRONOMINA.has(berikut.aksara[0] as string);
+      if (berikut === undefined || objek) sekarang.suku = ["huan2"];
+    }
+
+    // 多少: netral pada bentuk tanya (mayoritas di lirik). Bentuk "agak/sedikit"
+    // yang diikuti 有 (有点, 有些) tetap duōshǎo, sama seperti 或多或少.
+    if (sekarang.aksara.join("") === "多少") {
+      const berikut = token[i + 1]?.aksara[0] ?? null;
+      sekarang.suku = berikut === "有" ? ["duo1", "shao3"] : ["duo1", "shao5"];
+    }
   }
 
-  // 着/过/们 menempel ke kata sebelumnya (正词法: 动词 + 着/过, nomina + 们).
+  // 个/個 sebagai klasifier: netral (两个 liǎng ge, 一个人 yī ge rén). Hanya
+  // bila didahului numeral/demonstratif, supaya 整个 (zhěnggè) dan 个人 (gèrén)
+  // tetap bernada penuh.
+  const PENANDA_KLASIFIER = new Set([..."一二两三几半这這那哪每"]);
+  for (const t of token) {
+    if (t.aksara.length < 2 || !PENANDA_KLASIFIER.has(t.aksara[0] as string)) continue;
+    for (let j = 1; j < t.aksara.length; j += 1) {
+      const c = t.aksara[j] as string;
+      if ((c === "个" || c === "個") && t.suku[j] === "ge4") t.suku[j] = "ge5";
+    }
+  }
+  for (let i = 1; i < token.length; i += 1) {
+    const sekarang = token[i];
+    const sebelumnya = token[i - 1];
+    if (!sekarang || !sebelumnya) continue;
+    const c = aksaraTunggal(sekarang);
+    if ((c !== "个" && c !== "個") || sekarang.suku[0] !== "ge4") continue;
+    if (PENANDA_KLASIFIER.has(sebelumnya.aksara[0] as string)) sekarang.suku = ["ge5"];
+  }
+
+  // 着/过/们 menempel ke kata sebelumnya (正词法: 动词 + 着/过, nomina + 们),
+  // tetapi hanya bila bacaannya netral. 着 zháo/zhuó dan 过 guò adalah kata
+  // penuh, jadi tidak menempel.
   const menempel = new Set("着著过過们們".split(""));
   for (let i = 1; i < token.length; i += 1) {
     const sekarang = token[i];
@@ -409,6 +495,7 @@ function terapkanAturan(token: Token[]): void {
     if (!sekarang || !sebelumnya) continue;
     const aksara = aksaraTunggal(sekarang);
     if (aksara === null || !menempel.has(aksara)) continue;
+    if (!/5$/.test(sekarang.suku[0] ?? "")) continue;
     // Jangan menempelkan ke pronomina: "我过了一天" → wǒ guò, bukan wǒguò.
     const kiri = aksaraTunggal(sebelumnya);
     if (kiri !== null && (PRONOMINA.has(kiri) || kiri === "不")) continue;
@@ -478,7 +565,7 @@ function kapitalkan(teks: string): string {
 /** Satu deret Han → teks pinyin dengan spasi kata dan apostrof. */
 function tulisDeret(deret: string, data: DataMandarin, opsi: OpsiMandarin): string {
   const token = bacaDeret(deret, data);
-  terapkanAturan(token);
+  terapkanAturan(token, data);
   if (opsi.sandhi === "tulis") terapkanSandhi(token, data);
 
   const kata: string[] = [];

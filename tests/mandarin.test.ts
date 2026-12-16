@@ -105,6 +105,61 @@ describe("aturan konteks", () => {
   });
 });
 
+/**
+ * Setiap tes di sini berasal dari kalimat baru yang ditulis untuk menguji satu
+ * aturan, bukan dari baris lirik atau baris golden. Aturan yang diuji berasal
+ * dari kegagalan yang terdokumentasi di docs/SUMBER-GOLDEN-MANDARIN.md.
+ */
+describe("perbaikan aturan Tahap 2", () => {
+  it("membaca 过 sebagai partikel aspek bernada netral setelah verba", () => {
+    expect(hasil("我们去年去过上海")).toBe("wǒmen qùnián qùguo shànghǎi");
+    expect(hasil("这首歌我听过")).toBe("zhè shǒu gē wǒ tīngguo");
+    expect(hasil("我去过杭州")).toBe("wǒ qùguo hángzhōu");
+  });
+
+  it("tetap membaca 过 bernada penuh saat ia verba penuh", () => {
+    expect(hasil("时间已过午夜")).toBe("shíjiān yǐ guò wǔyè");
+    expect(hasil("日子过得真快")).toBe("rìzi guò de zhēn kuài");
+  });
+
+  it("memisahkan 数 shǔ dari 过 aspektual", () => {
+    expect(hasil("我把星星数过了")).toBe("wǒ bǎ xīngxing shǔguo le");
+  });
+
+  it("memakai 多少 duōshao pada bentuk tanya dan duōshǎo sebelum 有", () => {
+    expect(hasil("这本书多少钱")).toBe("zhè běn shū duōshao qián");
+    expect(hasil("他多少有点紧张")).toBe("tā duōshǎo yǒudiǎn jǐnzhāng");
+    expect(hasil("事情或多或少会变")).toBe("shìqing duōshǎohuòshǎo huì biàn");
+  });
+
+  it("membedakan 泊 bó dan pō", () => {
+    expect(hasil("小船泊在岸边")).toBe("xiǎochuán bó zài ànbiān");
+    expect(hasil("湖泊结冰了")).toBe("húpō jiébīng le");
+    expect(hasil("现场一片血泊")).toBe("xiànchǎng yī piàn xuèpō");
+  });
+
+  it("membaca 个 netral sebagai klasifier", () => {
+    expect(hasil("三个朋友一起走")).toBe("sān ge péngyou yīqǐ zǒu");
+    expect(hasil("我们两个都去了")).toBe("wǒmen liǎng ge dōu qù le");
+    // 整个 bukan klasifier, jadi nada penuh.
+    expect(hasil("整个下午都在下雨")).toContain("zhěnggè");
+  });
+
+  it("membedakan 还 huán dan hái", () => {
+    expect(hasil("我明天还你钱")).toBe("wǒ míngtiān huán nǐ qián");
+    expect(hasil("借的书还没还")).toBe("jiè de shū hái méi huán");
+  });
+
+  it("membaca 尽 jìn dan 舍 shè sebagai aksara tunggal", () => {
+    expect(hasil("他用尽了力气")).toContain("jìn");
+    expect(hasil("他在客舍住了一夜")).toContain("shè");
+  });
+
+  it("tidak menyatukan pronomina dengan verba lewat entri slang", () => {
+    expect(hasil("我去过北京")).toBe("wǒ qùguo běijīng");
+  });
+});
+
 describe("sandhi 一 dan 不", () => {
   it("menulis nada asli secara bawaan", () => {
     expect(hasil("一起")).toBe("yīqǐ");
