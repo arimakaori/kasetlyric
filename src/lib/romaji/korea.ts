@@ -34,6 +34,10 @@
  *     구개음화, 그리고 ㅎ의 축약.
  *   - 경음화 tidak ditulis: 압구정 Apgujeong, bukan Apkkujeong.
  *   - Huruf awal kata selalu g/d/b/j; k/t/p hanya muncul sebagai 받침.
+ *   - Aspirasi untuk bentuk 용언 -해/-했/-하 setelah 받침 ㄱ/ㄷ/ㅂ-family:
+ *     가득해 gadeukae, 시작해 sijakae, 축하해 chukahae (제3장 제1항 4).
+ *     체언 yang aksaranya sama tetap menulis h lewat `NOMINA_TETAP_H`
+ *     (다만: 축하 chukha, 묵호 Mukho, 집현전 Jiphyeonjeon).
  *
  * Yang sengaja tidak ditebak:
  *   - ㄴ 첨가 (학여울 Hangnyeoul, 꽃잎 kkonnip) dan ㄴ+ㄹ pada kata majemuk
@@ -53,6 +57,8 @@ interface Suku {
   awal: string;
   tengah: string;
   akhir: string;
+  /** Onset ㅎ milik 체언 yang harus tetap ditulis h (klausa 다만). */
+  tetapH?: boolean;
 }
 
 type Unit = { jenis: "suku"; suku: Suku } | { jenis: "teks"; isi: string };
@@ -311,7 +317,7 @@ const NASAL: Record<string, string> = {
   ㅀ: "ㄹ",
 };
 
-/** ㅎ yang luluh: dasar 받침 yang tersisa (ㄶ → ㄴ, ㅀ → ㄹ). */
+/** ㅎ yang lenyap di depan vokal: dasar 받침 yang tersisa (ㄶ → ㄴ, ㅀ → ㄹ). */
 const DASAR_H: Record<string, string> = {
   ㅎ: "",
   ㄶ: "ㄴ",
@@ -346,7 +352,87 @@ const ASPIRASI_KE_H: Record<string, string> = {
 };
 
 /**
- * 온set yang menempel ke 받침 di depan ㅎ+ㅣ/ㅕ (굳히다 guchida, 잡혀 japyeo).
+ * Aspirasi ㄱ/ㅂ-family + onset ㅎ dengan vokal ㅏ/ㅐ untuk bentuk 용언
+ * -해/-했/-하 (하, 한, 할, 함, 합, 학, 해, 했). 표준 발음법 제12항 붙임 1
+ * dan 국어의 로마자 표기법 제3장 제1항 4: 가득해 [가드캐] gadeukae,
+ * 시작할래 [시자칼래] sijakallae, 대답해 [대다패] daedapae,
+ * 축하해 [추카해] chukahae. 받침 ㄷ-family sudah lewat ASPIRASI_KE_H.
+ */
+const ASPIRASI_KE_HA: Record<string, string | [string, string]> = {
+  ㄱ: "ㅋ",
+  ㄲ: "ㅋ",
+  ㄳ: "ㅋ",
+  ㄺ: ["ㄹ", "ㅋ"],
+  ㄵ: ["ㄴ", "ㅊ"],
+  ㅂ: "ㅍ",
+  ㅍ: "ㅍ",
+  ㄼ: ["ㄹ", "ㅍ"],
+  ㄿ: ["ㄹ", "ㅍ"],
+  ㅄ: "ㅍ",
+};
+
+/**
+ * 체언에서 ‘ㄱ, ㄷ, ㅂ’ 뒤에 ‘ㅎ’이 따를 때에는 ‘ㅎ’을 밝혀 적는다
+ * (국어의 로마자 표기법 제3장 제1항 4 다만: 묵호 Mukho, 집현전 Jiphyeonjeon).
+ * Daftar kecil ini menahan aspirasi pada nomina yang aksaranya bertabrakan
+ * dengan pola -해/-했/-하. Bentuk turunan 용언 (축하해, 입학한, 역할하다)
+ * tidak ditahan: sisa setelah stem yang diawali 하/해/했/… dianggap konjugasi.
+ * 묵호 (vokal ㅗ) dan 집현전 (vokal ㅕ, sudah lewat `data/overrides-korea.json`)
+ * tidak memerlukan entri di sini.
+ */
+const NOMINA_TETAP_H = [
+  "각하",
+  "국한",
+  "북한",
+  "역할",
+  "축하",
+  "박해",
+  "독해",
+  "북해",
+  "흑해",
+  "백해",
+  "육해",
+  "박하",
+  "입학",
+  "복학",
+  "편입학",
+  "역학",
+  "약학",
+  "법학",
+  "국학",
+  "집합",
+  "복합",
+  "적합",
+  "부적합",
+  "백합",
+  "접합",
+  "사립학교",
+  "공립학교",
+  "국립학교",
+];
+
+/** Awal sisa setelah stem 체언 yang menandakan bentuk 용언 (축하해, 복학하다). */
+const AWALAN_VERBA_SETELAH_NOMINA = [
+  "하",
+  "한",
+  "할",
+  "함",
+  "합",
+  "해",
+  "했",
+  "드리",
+  "드려",
+  "드릴",
+  "받",
+];
+
+/** Partikel yang diawali `한` dan bukan konjugasi: 축하한테. */
+const PARTIKEL_HAN = ["한테", "한테서"];
+
+const NOMINA_TETAP_H_URUT = [...NOMINA_TETAP_H].sort((a, b) => b.length - a.length);
+
+/**
+ * Onset yang menempel ke 받침 di depan ㅎ+ㅣ/ㅕ (굳히다 guchida, 잡혀 japyeo).
  * ㄵ + 히 → ㄴㅊ (앉히다 [안치다], 표준 발음법 제12항 붙임 1).
  * Bentuk 비음/유음 tidak ikut: ㅎ tetap ditulis h pada kata majemuk.
  */
@@ -391,6 +477,51 @@ function tambahTeks(unit: Unit[], isi: string): void {
   const terakhir = unit.at(-1);
   if (terakhir && terakhir.jenis === "teks") terakhir.isi += isi;
   else unit.push({ jenis: "teks", isi });
+}
+
+/**
+ * Tandai suku kata ber-onset ㅎ pada 체언 di `NOMINA_TETAP_H` supaya tetap
+ * ditulis h. Kata dipisah di setiap non-suku, bukan di spasi saja, agar
+ * `lintasKata` tidak menyatukan 체언 dengan kata sebelumnya.
+ * Bentuk turunan 용언 (축하해, 복학하다, 역할할) tidak ditandai; 체언 + partikel
+ * (축하를, 역할은) dan kata turunan bukan verba (축하금, 복학생) ditandai.
+ */
+function tandaiNominaTetapH(unit: Unit[]): void {
+  let i = 0;
+  while (i < unit.length) {
+    const awalUnit = unit[i];
+    if (!awalUnit || awalUnit.jenis !== "suku") {
+      i += 1;
+      continue;
+    }
+
+    let j = i;
+    const sukuKata: Suku[] = [];
+    while (j < unit.length) {
+      const u = unit[j];
+      if (!u || u.jenis !== "suku") break;
+      sukuKata.push(u.suku);
+      j += 1;
+    }
+
+    const kata = sukuKata.map((s) => s.asli).join("");
+    for (const stem of NOMINA_TETAP_H_URUT) {
+      if (!kata.startsWith(stem)) continue;
+
+      const sisa = kata.slice(stem.length);
+      const partikelHan = PARTIKEL_HAN.some((p) => sisa.startsWith(p));
+      const verba = !partikelHan && AWALAN_VERBA_SETELAH_NOMINA.some((a) => sisa.startsWith(a));
+
+      if (!verba) {
+        for (const suku of sukuKata.slice(0, stem.length)) {
+          if (suku.awal === "ㅎ") suku.tetapH = true;
+        }
+      }
+      break;
+    }
+
+    i = j;
+  }
 }
 
 function tokenisasi(baris: string): Unit[] {
@@ -447,7 +578,23 @@ function atur(kiri: Suku, kanan: Suku): boolean {
       return true;
     }
 
-    // Selain bentuk 히/혀, ㅎ awal tetap ditulis h: 묵호 Mukho, 국화 gukhwa.
+    // 받침 ㄱ/ㅂ-family + ㅎ+ㅏ/ㅐ untuk 용언 -해/-했/-하/… (Opsi A).
+    // 체언 yang ditandai `tetapH` (축하 chukha) tidak ikut.
+    if (kanan.tetapH !== true && (kanan.tengah === "ㅏ" || kanan.tengah === "ㅐ")) {
+      const aspirasi = ASPIRASI_KE_HA[kiri.akhir];
+      if (aspirasi !== undefined) {
+        if (Array.isArray(aspirasi)) {
+          kiri.akhir = aspirasi[0];
+          kanan.awal = aspirasi[1];
+        } else {
+          kiri.akhir = "";
+          kanan.awal = aspirasi;
+        }
+        return true;
+      }
+    }
+
+    // Selain bentuk di atas, ㅎ awal tetap ditulis h: 묵호 Mukho, 국화 gukhwa.
     return berubah;
   }
 
@@ -563,6 +710,7 @@ function romanisasiTeks(baris: string, opsi: OpsiKorea): { teks: string; adaHang
   if (baris.length === 0) return { teks: "", adaHangul: false };
 
   const unit = tokenisasi(baris);
+  tandaiNominaTetapH(unit);
   const adaHangul = unit.some((u) => u.jenis === "suku");
 
   // Kumpulkan deret suku kata. Bila lintasKata hidup, spasi tidak memutus
