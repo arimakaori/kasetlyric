@@ -142,9 +142,9 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   1000px panel menumpuk dan panel unduh menempel di bawah
   (`env(safe-area-inset-bottom)`).
 - `tests/golden.test.ts` — tiga set, ambang CI, penulis `docs/AKURASI.md`.
-- `tests/golden-korea.test.ts` — enam set Korea (pengembangan, terpisah, tahan,
-  tahan 2, tahan 3, modern), menggabungkan baris `ragu` ke tabel laporan,
-  penulis `docs/AKURASI-KOREA.md`.
+- `tests/golden-korea.test.ts` — tujuh set Korea (pengembangan, terpisah, tahan,
+  tahan 2, tahan 3, tahan 4, modern), menggabungkan baris `ragu` ke tabel
+  laporan, penulis `docs/AKURASI-KOREA.md`.
 - `tests/rute.test.ts`, `tests/lirikSinkron.test.ts`, `tests/namaBerkas.test.ts`
   — rute, penyaringan lirik bersinkron, dan aturan nama berkas.
 
@@ -196,22 +196,31 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   경음화 tidak ditulis. Aturan ㅎ mengikuti 표준 발음법 제12항: 받침 [ㄷ]
   (ㅅ/ㅆ/ㅈ/ㅊ/ㅌ/ㄷ) + ㅎ → ㅌ (`못해` motae), ㄵ + 히 → ㄴㅊ (`앉히다`
   anchida), ㅎ + ㅅ → ㅆ (`닿소` dasso), ㅎ(ㄶ/ㅀ) + 모음 어미 → ㅎ lenyap tanpa
-  menggandakan ㄹ (`싫어` sireo). ㄱ/ㅂ + ㅎ sengaja **tetap** ditulis h karena
-  체언 (`묵호`, `집현전`); itu sebabnya `가득해` gagal dan
-  `행복해/기억해/생각해/축하` tetap ragu. Keputusan `-해` belum diambil: usulan,
-  kutipan pasal, dan dampaknya ada di `docs/KEBIJAKAN-KOREA-HA.md`; jangan ubah
-  mesin sebelum itu diputuskan. Hanya ㄴ/ㄹ 첨가, kata majemuk ㄴ+ㄹ,
-  dan ㅎ awal morfem yang lewat `data/overrides-korea.json`; nama diri tidak
-  punya logika khusus.
+  menggandakan ㄹ (`싫어` sireo). Kebijakan **Opsi A** untuk `-해/-했/-하`
+  (diterapkan, lihat `docs/KEBIJAKAN-KOREA-HA.md`): bentuk **용언** setelah
+  받침 ㄱ/ㅂ-family mengaspirasikan ㅎ menjadi 거센소리 dan ditulis **tanpa `h`**
+  (`가득해` gadeukae, `시작해` sijakae, `축하해` chukahae, `대답해` daedapae),
+  bukan "ㅎ luluh". Bunyinya `ASPIRASI_KE_HA` di `atur()`, hanya untuk vokal
+  ㅏ/ㅐ dan bukan `tetapH`. **체언** tetap menulis `h` lewat `NOMINA_TETAP_H`
+  (daftar kecil 28 stem + `tandaiNominaTetapH`; sisa diawali konjugasi `하, 한,
+  할, 함, 합, 해, 했, 드리, 드려, 드릴, 받` dianggap 용언, `한테/한테서` tetap
+  partikel): `축하` chukha, `묵호` mukho, `집현전` jiphyeonjeon, `역할`
+  yeokhal, `입학` iphak. Nomina di luar daftar yang aksaranya mirip akan ikut
+  diaspiarsikan — tambahkan ke daftar bila ditemukan. Hanya ㄴ/ㄹ 첨가, kata
+  majemuk ㄴ+ㄹ, dan ㅎ awal morfem yang lewat `data/overrides-korea.json`;
+  nama diri tidak punya logika khusus.
 - Ambang golden Korea **95/95**, diisi tangan, bukan pembekuan otomatis, dan
-  berlaku untuk terpisah (22), tahan 2 (32), tahan 3 (41), serta modern (44
-  dihitung). Set tahan tidak dipakai menyetel aturan. Baris yang bacaannya belum
-  terverifikasi wajib `ragu: true` di `korea-perlu-diperiksa.jsonl` (12 baris)
-  atau di `korea-modern.jsonl` (6 baris), tidak dihitung, dan ikut
-  `docs/PERIKSA-PENUTUR-KOREA.md`. Set sastra memakai ejaan lama yang sudah
-  diperbarui; angka set itu tidak mewakili lirik modern, dan angka modern
-  dilaporkan sebagai rentang (97,7% dihitung; 86,0–98,0% bila semua ragu
-  salah/benar), bukan satu angka.
+  berlaku untuk terpisah (22), tahan 2 (32), tahan 3 (41), tahan 4 (38), serta
+  modern (50 dihitung dari 52). Set tahan tidak dipakai menyetel aturan. Baris
+  yang bacaannya belum terverifikasi wajib `ragu: true` di
+  `korea-perlu-diperiksa.jsonl` (9 baris) atau di `korea-modern.jsonl` (2
+  baris), tidak dihitung, dan ikut `docs/PERIKSA-PENUTUR-KOREA.md` (11 ragu).
+  Set sastra memakai ejaan lama yang sudah diperbarui; angka set itu tidak
+  mewakili lirik modern, dan angka modern dilaporkan sebagai rentang (100,0%
+  dihitung = 50/50 baris, 102/102 kata; terburuk 50/52 = 96,2% baris, 102/108 =
+  94,4% kata; terbaik 52/52 = 100,0%; 108/108 = 100,0%), bukan satu angka.
+  Set tahan 3 dan 4 dihitung terpisah; `korea-tahan-4.jsonl` adalah pengukuran
+  bersih untuk Opsi A, sedangkan tahan 3 sempat dilihat (`야속한`).
 - Halaman Korea punya chunk sendiri (`HalamanKorea`) dan mesinnya sinkron di UI.
   Jangan menambahkan Worker/kamus/jaringan ke sana; `uji:browser` memastikan
   `#/ko` memuat nol sumber berat.

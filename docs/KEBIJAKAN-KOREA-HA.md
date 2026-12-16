@@ -1,12 +1,18 @@
 # Kebijakan `-해`: `가득해`, `행복해`, `기억해`, `축하`
 
-Status: **usulan, belum diterapkan.** Mesin tidak diubah karena dokumen ini.
-Semua baris yang terdampak tetap `ragu: true` dan tidak dihitung di angka
-akurasi sampai kamu memutuskan.
+Status: **diterapkan 16 Desember 2026 — Opsi A.** Mesin di
+`src/lib/romaji/korea.ts` sudah memakai aturan ini; acuan golden terdampak
+diperbarui, baris ragu yang kini ditentukan kebijakan dipindah, dan set tahan 4
+ditambahkan.
 
 Pertanyaan yang dijawab: kalau akhiran `-해/-했어/-하다` menempel pada batang
 yang berakhir `ㄱ`, `ㄷ`, `ㅂ`, `ㅈ` (dan `ㅅ/ㅆ/ㅊ/ㅌ`), apakah `ㅎ` ditulis
-(`haengbokhae`) atau diluluhkan (`haengbokae`)?
+(`haengbokhae`) atau **diaspiarsikan** menjadi 거센소리 tanpa `h`
+(`haengbokae`)? Istilah yang dipakai untuk perubahan pada 용언 adalah
+**aspirasi tanpa `h`**, bukan "ㅎ luluh": `ㅎ` melebur dengan 받침 menjadi
+`ㅋ/ㅌ/ㅍ/ㅊ` dan huruf `h` tidak ditulis.
+(Lihat `sijakae`, `gadeukae`, `haengbokae`, `saenggakae`, `gieokae`,
+`daedapae`.)
 
 ## 1. Teks standar, apa adanya
 
@@ -121,16 +127,17 @@ menambahkan `ㅅ, ㅆ, ㅈ, ㅊ, ㅌ`. Klausa 다만 hanya berlaku untuk **체�
 
 `-해` pada `가득해`, `행복해`, `기억해` adalah **용언** (adjektiva/verba):
 `가득하다`, `행복하다`, `기억하다` yang dikonjugasikan. Jadi klausa 다만 tidak
-berlaku, dan butir 4 yang menentukan: `ㅎ` luluh.
+berlaku, dan butir 4 yang menentukan: `ㅎ` diaspiarsikan menjadi 거센소리 dan
+ditulis tanpa `h`.
 
-| Bentuk | Jenis | Mesin sekarang | Kalau butir 4 diterapkan | Dasar |
+| Bentuk | Jenis | Sebelum Opsi A | Sesudah Opsi A | Dasar |
 | --- | --- | --- | --- | --- |
-| `가득해` | 용언 (가득하다) | gadeukhae | gadeukae | 4, ㄱ + ㅎ → ㅋ |
-| `행복해` | 용언 (행복하다) | haengbokhae | haengbokae | 4, ㄱ + ㅎ → ㅋ |
-| `기억해` | 용언 (기억하다) | gieokhae | gieokae | 4, ㄱ + ㅎ → ㅋ |
-| `생각해` | 용언 (생각하다) | saenggakhae | saenggakae | 4, ㄱ + ㅎ → ㅋ |
-| `시작해` | 용언 (시작하다) | sijakhae | sijakae | 4, ㄱ + ㅎ → ㅋ |
-| `대답해` | 용언 (대답하다) | daedaphae | daedapae | 4, ㅂ + ㅎ → ㅍ |
+| `가득해` | 용언 (가득하다) | gadeukhae | gadeukae | 4, ㄱ + ㅎ → ㅋ tanpa `h` |
+| `행복해` | 용언 (행복하다) | haengbokhae | haengbokae | 4, ㄱ + ㅎ → ㅋ tanpa `h` |
+| `기억해` | 용언 (기억하다) | gieokhae | gieokae | 4, ㄱ + ㅎ → ㅋ tanpa `h` |
+| `생각해` | 용언 (생각하다) | saenggakhae | saenggakae | 4, ㄱ + ㅎ → ㅋ tanpa `h` |
+| `시작해` | 용언 (시작하다) | sijakhae | sijakae | 4, ㄱ + ㅎ → ㅋ tanpa `h` |
+| `대답해` | 용언 (대답하다) | daedaphae | daedapae | 4, ㅂ + ㅎ → ㅍ tanpa `h` |
 | `사랑해` | 용언 (사랑하다) | saranghae | saranghae (**tidak berubah**) | 받침 `ㅇ`, bukan sasaran butir 4 |
 | `축하` | **체언** | chukha | chukha (**tidak berubah**) | klausa 다만, nomina `ㄱ` + ㅎ |
 | `축하해` | 용언 (축하하다) | chukhahae | chukahae | `축하`→[추카] oleh 4; `해` setelah vokal tetap `h` |
@@ -145,22 +152,39 @@ Tiga hal yang mudah salah dibaca:
 3. `못해` → motae sudah diterapkan sejak tahap 2 (붙임 2, `ㅅ`), jadi ia bukan
    bagian dari keputusan yang masih terbuka.
 
-## 3. Usulan kebijakan
+## 3. Kebijakan yang diterapkan (Opsi A)
 
-### 3.1 Usulan default: ikuti butir 4 untuk semua `-해` (Opsi A)
+### 3.1 Aturan yang sekarang ada di mesin
 
-Aturan yang diusulkan, ditulis sebagai aturan mesin, bukan daftar kata:
+Urutannya di `atur()` pada `src/lib/romaji/korea.ts`:
 
-> Kalau suku kata ber-`ㅎ` yang menjadi onset adalah `해(햐), 했, 혀, 히` **dan**
-> 받침 suku kata sebelumnya termasuk `ㄱ(ㄲ,ㄳ,ㄺ)`, `ㄷ(ㅅ,ㅆ,ㅈ,ㅊ,ㅌ)`,
-> `ㅂ(ㅍ,ㄼ,ㄿ,ㅄ)`, atau `ㅈ(ㄵ)`, maka `ㅎ` luluh menjadi 거센소리
-> (`ㅋ/ㅌ/ㅍ/ㅊ`) dan 받침nya hilang.
->
-> Kalau suku kata ber-`ㅎ` adalah `하, 호, 화, 현, 활, …` (bukan bentuk
-> konjugasi `-해/-히`), maka `ㅎ` tetap ditulis, karena itu pola 체언
-> (`묵호`, `집현전`, `국화`, `축하`).
+1. **`-히`/`-혀`** tetap lewat `PINDAH_KE_H` (`굳히다` guchida, `잡혀` japyeo,
+   `앉히다` anchida) — sudah ada sebelum Opsi A.
+2. **받침 ㄷ-family** (`ㄷ, ㅅ, ㅆ, ㅈ, ㅊ, ㅌ`) + `ㅎ` → `ㅌ` untuk semua vokal,
+   sesuai 제12항 붙임 2 (`못해` motae, `꽃향기` kkotyanggi, `따뜻한`
+   ttatteutan, `숱한` sutan) — sudah ada sebelum Opsi A.
+3. **Aspirasi ㄱ/ㅂ-family** (`ㄱ, ㄲ, ㄳ, ㄺ, ㅂ, ㅍ, ㄼ, ㄿ, ㅄ, ㄵ`) + onset
+   `ㅎ` **hanya dengan vokal ㅏ/ㅐ** (`하, 한, 할, 함, 합, 학, 해, 했, …`) →
+   `ㅋ/ㅍ/ㄴㅊ` tanpa `h` (`ASPIRASI_KE_HA`): `가득해` gadeukae, `시작해`
+   sijakae, `시작할래` sijakallae, `대답해` daedapae, `축하해` chukahae,
+   `축하합니다` chukahamnida, `입학한` ipakan, `복학하다` bokakada. Vokal lain
+   dan 받침 `ㄴ/ㅁ/ㅇ/ㄹ` tidak berubah (`묵호` mukho, `국화` gukhwa, `사랑해`
+   saranghae, `말할래` malhallae).
+4. **체언 tetap `h`** lewat daftar kecil `NOMINA_TETAP_H` di `korea.ts` (klausa
+   다만): `각하, 국한, 북한, 역할, 축하, 박해, 독해, 북해, 흑해, 백해, 육해,
+   박하, 입학, 복학, 편입학, 역학, 약학, 법학, 국학, 집합, 복합, 적합,
+   부적합, 백합, 접합, 사립학교, 공립학교, 국립학교`. Kata yang diawali stem
+   itu ditandai `tetapH` kecuali sisanya diawali konjugasi (`하, 한, 할, 함,
+   합, 해, 했, 드리, 드려, 드릴, 받`; `한테/한테서` tetap dianggap partikel).
+   Hasilnya: `축하` chukha, `축하를` chukhareul, `축하금` chukhageum,
+   `축하한테` chukhahante, tetapi `축하해` chukahae, `축하합니다` chukahamnida,
+   `축하드려요` chukadeuryeoyo; `역할` yeokhal, `역할을` yeokhareul, tetapi
+   `역할할게` yeokalhalge; `입학` iphak, `복학생` bokhaksaeng, tetapi `입학한`
+   ipakan, `복학하다` bokakada.
+5. `묵호` (vokal ㅗ) dan `집현전` (override `data/overrides-korea.json` tetap
+   berlaku) sudah aman tanpa entri di daftar.
 
-Alasan:
+Alasan kebijakan (tetap berlaku):
 
 - Teks standar eksplisit bahwa hasil perubahan bunyi yang ditulis, dan contoh
   butir 4 seluruhnya bentuk 용언 (`좋고`, `놓다`, `잡혀`, `낳지`). Menulis
@@ -169,73 +193,70 @@ Alasan:
   `-해` berarti memperluas pengecualian melewati batas yang ditulis standar.
 - Akibatnya bisa diukur, bukan diperkirakan: 17.912 token dari 86 lemma pada
   50.000 kata Korea paling sering (lihat §6).
-- Mesin tetap satu aturan bunyi, tanpa daftar kata yang harus dirawat.
+- Daftar kata hanya untuk **nomina** yang aksaranya bertabrakan dengan pola
+  `-해/-하`, bukan daftar bentuk lirik; aturan bunyinya tetap satu.
 
-Risiko yang harus disebut:
+Batas yang harus disebut (dan masuk `docs/LIMITATIONS.md`):
 
-- Pemisahan 체언 vs 용언 dilakukan dari **akhiran**, bukan dari kamus. Ini
-  benar untuk `-해/-했/-해요/-합니다`, tetapi salah untuk nomina majemuk yang
-  kebetulan berakhir `해` dan ber받침 `ㄱ/ㄷ/ㅂ`: `북해` (Laut Utara) adalah
-  체언, sehingga standar menulis `Bukhae`, sedangkan heuristik akhiran akan
-  menulis `Bukae`. Kasus seperti ini jarang di lirik; jalan keluarnya daftar
-  pengecualian kecil (`북해`, nama diri, dan sejenisnya).
-- Kebiasaan penulisan romaja tidak resmi di komunitas lirik justru
-  mempertahankan `h` (`haengbokhae`). Kalau sasaran produk adalah "terlihat
-  seperti romaja yang biasa dibaca penggemar", Opsi B lebih dekat ke kebiasaan
-  itu walau menyimpang dari standar.
-- Angka set uji akan berubah (lihat §5), jadi keputusan ini harus disertai
-  pembaruan acuan, bukan hanya perubahan mesin.
+- Pemisahan 체언 vs 용언 memakai **daftar stem nomina + awal sisa**. Nomina
+  lain di luar `NOMINA_TETAP_H` yang berakhiran ㄱ/ㅂ + `하/해/한/…` akan
+  diaspiarsikan (`북해` sudah masuk daftar; nomina baru perlu ditambah). Bentuk
+  turunan nomina yang kebetulan diawali awalan konjugasi (mis. `축하인`?) tidak
+  dibedakan.
+- Kebiasaan romaja tidak resmi di komunitas lirik mempertahankan `h`
+  (`haengbokhae`); keluaran mesin kini mengikuti standar, jadi mungkin terlihat
+  berbeda dari romaja buatan penggemar.
 
-### 3.2 Alternatif B: biarkan seperti sekarang
+### 3.2 Alternatif B: biarkan seperti sebelum Opsi A (tidak dipilih)
 
 `ㅎ` selalu ditulis untuk `ㄱ/ㅂ/ㅈ`, kecuali bentuk `히/혀` yang sudah ada.
 
-- Untung: tidak ada risiko `북해`-type, keluaran cocok dengan kebiasaan romaja
-  lirik, tidak ada angka yang bergerak.
-- Rugi: menyimpang dari butir 4 untuk kelas yang paling sering muncul; selisih
-  ini harus ditulis di `docs/LIMITATIONS.md` sebagai deviasi yang disengaja,
-  bukan sebagai "belum didukung".
+- Untung: tidak ada risiko daftar nomina, keluaran cocok dengan kebiasaan
+  romaja lirik.
+- Rugi: menyimpang dari butir 4 untuk kelas yang paling sering muncul.
 
-### 3.3 Alternatif C: konform hanya untuk daftar kata lirik
+### 3.3 Alternatif C: konform hanya untuk daftar kata lirik (tidak dipilih)
 
-Luluhkan hanya kata yang masuk daftar (mis. `행복해`, `가득해`, `생각해`,
+Aspirasikan hanya kata yang masuk daftar (mis. `행복해`, `가득해`, `생각해`,
 `기억해`, `시작해`, `약속해`, …), sisanya tetap.
 
 - Untung: hasil terlihat benar pada kata yang paling sering dipakai lirik.
-- Rugi: itu daftar kata, bukan aturan; kata baru akan salah tanpa peringatan,
-  dan daftarnya akan tumbuh seperti `data/overrides-korea.json` yang sekarang.
-  Untuk mesin yang mengaku berbasis aturan bunyi, ini kemunduran.
+- Rugi: itu daftar kata, bukan aturan; kata baru akan salah tanpa peringatan.
 
-### 3.4 Rekomendasi
+### 3.4 Keputusan
 
-Opsi A, dengan dua syarat: (1) daftar pengecualian kecil untuk nomina ber-`해`
-seperti `북해`, (2) acuan golden diperbarui dan `docs/LIMITATIONS.md`
-menyebutkan bahwa `-해` kini mengikuti butir 4. Kalau kamu lebih memilih
-keluaran yang cocok dengan kebiasaan romaja lirik, Opsi B sah — asalkan
-deviasinya ditulis, bukan disembunyikan.
+Opsi A dipilih He pada 16 Desember 2026 dan sudah diterapkan, dengan daftar
+nomina terdokumentasi di §3.1 butir 4. Acuan golden, baris ragu, dokumen, dan
+set tahan 4 diperbarui bersama perubahan mesin.
 
 ## 4. Yang belum bisa diputuskan mesin
 
-- **Batas morfem di dalam kata majemuk.** `한국어` ditulis per kata; `-해`
-  menempel pada batang, jadi batasnya jelas. Tetapi `북해` menunjukkan batas
-  nomina tidak bisa dilihat dari aksara.
+- **Nomina di luar daftar.** Batas nomina tidak bisa dilihat dari aksara;
+  `NOMINA_TETAP_H` hanya menutup stem yang tercatat. Nomina baru berakhiran
+  `ㄱ/ㅂ + 하/해/한/…` perlu ditambahkan ke daftar.
 - **Kata serapan dan nama diri** yang kebetulan berakhiran sama tidak punya
   perilaku khusus; tidak ada logika nama di mesin.
-- **`-히` vs `-해`.** Bentuk `-히` (`굳히다`, `닿소`-type) sudah ditangani di
-  tahap 2 dan tidak termasuk keputusan ini.
+- **`-히` vs `-해`.** Bentuk `-히` (`굳히다`, `앉히다`) sudah ditangani
+  `PINDAH_KE_H` dan tidak berubah oleh Opsi A.
 
-## 5. Dampak terukur ke set uji (kalau Opsi A diambil)
+## 5. Dampak ke set uji (Opsi A sudah diterapkan)
 
-| Baris | Sekarang | Opsi A | Efek |
+| Baris | Sebelum Opsi A | Sesudah Opsi A | Efek |
 | --- | --- | --- | --- |
-| `꽃향기 가득해` (modern, dihitung) | gadeukhae → **gagal** | gadeukae | menjadi benar |
-| `우리 다시 시작해` (modern, dihitung) | sijakhae → benar | sijakae | **gagal** sampai acuan diperbarui |
-| `못해`, `못해도`, `못했습니다`, `숱한` | sudah luluh | tidak berubah | tidak terpengaruh |
-| `행복해`, `기억해`, `생각해`, `축하해` (ragu) | — | gadeukae-type | tetap ragu sampai penutur mengonfirmasi |
+| `꽃향기 가득해` (modern, dihitung) | gadeukhae → gagal | gadeukae | menjadi benar |
+| `우리 다시 시작해` (modern, dihitung) | sijakhae | sijakae | acuan diperbarui |
+| `못해`, `못해도`, `못했습니다`, `숱한` | sudah aspirasi ㅅ + ㅎ → ㅌ | tidak berubah | tidak terpengaruh |
+| `행복해`, `기억해`, `생각해`, `축하해` (ragu) | ragu | haengbokae, gieokae, saenggakae, chukahae | kini dihitung (kebijakan menentukan) |
+| `축하`, `행복했어` (perlu-diperiksa) | ragu | chukha, haengbokaesseo | dipindah ke set modern sebagai dihitung |
+| `야속한` (tahan 3, baris sudah dilihat) | yasokhan | yasokan | acuan diperbarui dengan pasal; dicatat di `SUMBER-GOLDEN-KOREA.md` |
+| set tahan 4 (38 baris baru, sintetis) | — | 38/38 | pengukuran bersih pertama |
 
-Jadi Opsi A bukan "menambah benar" saja: satu baris yang sekarang dihitung
-benar akan gagal kalau acuannya tidak ikut diperbarui. Itu harus masuk commit
-yang sama dengan perubahan mesin, bukan sesudahnya.
+Jadi Opsi A bukan "menambah benar" saja: satu baris yang sebelum Opsi A
+dihitung benar (`우리 다시 시작해`) dan satu baris tahan 3 (`야속한`) berubah
+karena aturan, jadi acuannya diperbarui di commit yang sama. Baris yang masih
+benar-benar belum pasti (`인터넷에서 봤어`, `너 없인 못 살아` di modern;
+`따뜻한`, `너의`, `몇 명`, nama diri, `끝나지`, `한국 사람`, `좇이는` di
+perlu-diperiksa) tetap `ragu: true`.
 
 ## 6. Daftar frekuensi `-해` yang terdampak
 
@@ -248,7 +269,7 @@ sebagai urutan kasar, bukan klaim frekuensi lirik.
 Total yang terdampak aturan butir 4: **17.912 token**, **86 lemma**, dari
 50.000 kata teratas.
 
-| Peringkat | Bentuk | Token | Mesin sekarang | Opsi A | Sering di lirik? |
+| Peringkat | Bentuk | Token | Sebelum Opsi A | Sesudah Opsi A | Sering di lirik? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 생각해 / 생각했어 / 생각해요 | 4.817 | saenggakhae | saenggakae | ya |
 | 2 | 못해 / 못했어 / 못해요 | 3.207 | **motae** | motae | ya |
@@ -277,18 +298,42 @@ Catatan: kolom "sering di lirik?" adalah perkiraan dari token ≥ 100 pada
 korpus subtitle, bukan pengukuran lirik. `사랑해` (1.450 token) sengaja tidak
 masuk tabel karena tidak terpengaruh aturan ini.
 
-## 7. Kalau nanti diputuskan
+## 7. Penerapan dan angka sebelum/sesudah
 
-- Perubahan mesin: satu cabang tambahan di `atur()` pada `src/lib/romaji/korea.ts`
-  yang membedakan onset `ㅎ` bentuk `-해/-히` dari bentuk 체언.
-- Penolakan nomina: `data/overrides-korea.json` untuk `북해` dan sejenisnya,
-  masing-masing dengan catatan alasannya.
-- Acuan golden: `korea-modern.jsonl` (`가득해`, `시작해`) dan baris ragu
-  dipindah setelah dipastikan; ambang tidak diturunkan.
-- Test baru: satu test per pasal butir 4 untuk bentuk `-해`, dibangun dari
-  kalimat baru, bukan dari baris set tahan yang sudah dilihat.
-- Dokumen: `docs/LIMITATIONS.md` §18, `docs/SUMBER-GOLDEN-KOREA.md`,
-  `docs/AKURASI-KOREA.md` (dibuat ulang), dan berkas ini ditandai "diterapkan".
+Diterapkan 16 Desember 2026 (Opsi A):
 
-Sampai keputusan itu ada, tidak ada satu pun aturan mesin yang berubah karena
-dokumen ini.
+- **Mesin**: `ASPIRASI_KE_HA`, `NOMINA_TETAP_H`, `tetapH`, dan
+  `tandaiNominaTetapH` di `src/lib/romaji/korea.ts`.
+- **Test regresi**: `tests/korea.test.ts`, blok "Opsi A: aspirasi 용언
+  -해/-했/-하, 체언 tetap h", berkutip 표준 발음법 제12항 붙임 1 dan RR
+  제3장 제1항 4 + 다만; kalimat baru, bukan baris set tahan 1–3.
+- **Acuan golden**: `korea-modern.jsonl` (`시작해` → sijakae; empat baris ragu
+  kini dihitung: `행복해`, `생각해`, `기억해`, `축하해`; `축하` dan
+  `행복했어` pindah dari `korea-perlu-diperiksa.jsonl`), `korea-tahan-3.jsonl`
+  (`야속한` → yasokan), `korea-pengembangan.jsonl` (catatan `못해`).
+- **Set tahan 4 baru**: `tests/golden/korea-tahan-4.jsonl`, 38 baris sintetis
+  bergaya lirik berisi `-해/-했어/-할래` dan 체언 `ㅎ`, acuan per pasal.
+- **Ambang tidak diturunkan**: tetap 95/95 untuk semua set; `tahan4` 95/95.
+
+| Set | Sebelum Opsi A | Sesudah Opsi A |
+| --- | --- | --- |
+| terpisah (22) | 100,0% baris · 100,0% kata | 100,0% · 100,0% |
+| tahan (15) | 100,0% · 100,0% | 100,0% · 100,0% |
+| tahan 2 (32) | 100,0% · 100,0% | 100,0% · 100,0% |
+| tahan 3 (41) | 40/41 = 97,6% · 99,5% | 41/41 = 100,0% · 100,0% (acuan `야속한` diperbarui; set sudah dilihat) |
+| tahan 4 (38, baru) | — | 35/38 → 37/38 → 38/38 = 100,0% · 100,0% (acuan salah tulis saya sendiri, dibetulkan dari pasal; lihat `SUMBER-GOLDEN-KOREA.md`) |
+| modern | 43/44 = 97,7% · 98,9% (44 dihitung, 6 ragu) | 50/50 = 100,0% · 100,0% (50 dihitung, 2 ragu) |
+| pengembangan (100) | 100,0% · 100,0% | 100,0% · 100,0% |
+
+Rentang set modern setelah Opsi A (2 baris ragu tidak dihitung, total 52 baris,
+108 kata): dihitung 50/50 baris (100,0%), 102/102 kata (100,0%); terburuk
+50/52 = 96,2% baris, 102/108 = 94,4% kata; terbaik 52/52 = 100,0% baris,
+108/108 = 100,0% kata.
+
+Catatan kejujuran: baris `야속한` di tahan 3 sudah pernah dilihat sebelum
+Opsi A; karena itu angka tahan 3 yang kembali 100% bukan pengukuran bersih
+untuk aturan baru ini. Pengukuran bersihnya ada di set tahan 4 (38 baris
+sintetis yang ditulis setelah kebijakan diputuskan). Set tahan 4 juga sempat
+salah acuan sendiri (bukan mesin yang disetel): putaran pertama 35/38, putaran
+kedua 37/38, putaran ketiga 38/38; rinciannya di
+`docs/SUMBER-GOLDEN-KOREA.md` §3.

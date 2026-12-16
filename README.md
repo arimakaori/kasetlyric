@@ -75,9 +75,13 @@ lint, test, build dengan `VITE_BASE=/kasetlyric/`, lalu unggah artefak. Kamus
 - **Halaman Korea** memakai mesin RR sinkron (`src/lib/romaji/korea.ts`) dan
   menulis ulang isi baris, jadi unduhannya lewat `rakitLrc` seperti halaman
   Jepang. Aturan bunyi mengikuti 표준 발음법, termasuk ㅎ (제12항: `못해` →
-  motae, `닿소` → dasso, `싫어` → sireo). Bacaan yang butuh morfologi
-  (`신문로`, `꽃잎`, `학여울`, `갈잎의`, `못잊어`) ditambal lewat
-  `data/overrides-korea.json`; daftar batasnya ada di
+  motae, `닿소` → dasso, `싫어` → sireo). Kebijakan Opsi A untuk `-해/-했/-하`:
+  bentuk 용언 setelah 받침 ㄱ/ㅂ-family mengaspirasikan ㅎ tanpa `h`
+  (`가득해` → gadeukae, `시작해` → sijakae, `축하해` → chukahae), sedangkan
+  체언 tetap menulis `h` lewat daftar kecil di mesin (`축하` → chukha, `북한` →
+  bukhan; lihat [`docs/KEBIJAKAN-KOREA-HA.md`](docs/KEBIJAKAN-KOREA-HA.md)).
+  Bacaan yang butuh morfologi (`신문로`, `꽃잎`, `학여울`, `갈잎의`, `못잊어`)
+  ditambal lewat `data/overrides-korea.json`; daftar batasnya ada di
   [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## Kebutuhan
@@ -149,7 +153,7 @@ Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md) (Jepang) dan
 [`docs/AKURASI-KOREA.md`](docs/AKURASI-KOREA.md) (Korea), batasan yang
 diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-Angka Korea dipisah lima, dan setiap angka selalu disebut bersama ukuran
+Angka Korea dipisah tujuh, dan setiap angka selalu disebut bersama ukuran
 setnya:
 
 | Set | Baris | Peran |
@@ -158,22 +162,24 @@ setnya:
 | tahan | 15 | ditulis setelah aturan selesai |
 | tahan 2 | 32 | sumber domain publik baru, tidak dipakai menyetel |
 | tahan 3 | 41 | 시조/《님의 침묵》/민요, belum dilihat saat aturan ㅎ diperbaiki |
-| modern | 44 dihitung, 6 ragu | baris sintetis gaya lirik modern |
+| tahan 4 | 38 | sintetis gaya lirik untuk `-해/-했어/-할래` + 체언 ㅎ, ditulis setelah Opsi A diputuskan |
+| modern | 50 dihitung, 2 ragu | baris sintetis gaya lirik modern (52 total) |
+| pengembangan | 100 | menyetel aturan; angkanya optimistis |
 
 Set sastra memakai ejaan lama yang sudah diperbarui, jadi angkanya **tidak**
 mewakili lirik modern; set gaya modern diukur terpisah justru untuk menunjukkan
-jarak itu. Angka set modern dilaporkan sebagai rentang, karena 6 dari 50 baris
+jarak itu. Angka set modern dilaporkan sebagai rentang, karena 2 dari 52 baris
 masih ragu dan belum dihitung:
 
 | Skenario set modern | Baris | Kata |
 | --- | --- | --- |
-| dihitung sekarang (6 ragu dilewati) | 43/44 = 97,7% | 92/93 = 98,9% |
-| terburuk, semua 6 baris ragu salah | 43/50 = 86,0% | 92/106 = 86,8% |
-| terbaik, semua 6 baris ragu benar | 49/50 = 98,0% | 105/106 = 99,1% |
+| dihitung sekarang (2 ragu dilewati) | 50/50 = 100,0% | 102/102 = 100,0% |
+| terburuk, semua 2 baris ragu salah | 50/52 = 96,2% | 102/108 = 94,4% |
+| terbaik, semua 2 baris ragu benar | 52/52 = 100,0% | 108/108 = 100,0% |
 
 Asumsinya disebut terbuka: baris ragu dianggap salah seluruhnya (terburuk) atau
-benar seluruhnya (terbaik), termasuk 13 kata di dalamnya. Angka tengah `97,7%`
-berlaku hanya untuk 44 baris yang sudah terverifikasi, bukan untuk set utuh.
+benar seluruhnya (terbaik), termasuk 6 kata di dalamnya. Angka tengah `100,0%`
+berlaku hanya untuk 50 baris yang sudah terverifikasi, bukan untuk set utuh.
 Tidak ada klaim 100% yang berlaku umum. Baris yang bacaannya belum terverifikasi
 tidak dihitung sama sekali dan dikumpulkan di
 [`docs/PERIKSA-PENUTUR-KOREA.md`](docs/PERIKSA-PENUTUR-KOREA.md) untuk diperiksa

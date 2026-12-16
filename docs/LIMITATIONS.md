@@ -155,15 +155,20 @@ Batas lain yang jujur:
 - **경음화 tidak ditulis**, sesuai standar: `압구정` → apgujeong, bukan
   apkkujeong. Karena itu `벚꽃` → beotkkot berasal dari ejaan ㄲ, bukan dari
   tensifikasi.
-- **ㅎ setelah 받침 yang berbunyi [ㄷ]** sudah diluluhkan: `못해` → motae,
-  `꽃향기` → kkotyanggi, `숱하다` → sutada, `따뜻한` → ttatteutan
-  (표준 발음법 제12항 붙임 2). `ㅎ` setelah `ㄱ`/`ㅂ` **tetap ditulis**, karena
-  bentuk yang sama muncul pada 체언 dan mesin tidak punya kamus untuk
-  membedakannya: `묵호` → mukho, `집현전` → jiphyeonjeon, `국화` → gukhwa. Akibat
-  yang tidak bisa dihindari: `가득해` ditulis `gadeukhae` padahal pelafalannya
-  [가드캐]. Kelas itu (`기억해`, `생각해`, `축하`, `행복해`) masuk
-  `tests/golden/korea-perlu-diperiksa.jsonl` sebagai ragu, bukan ditambal per
-  kata.
+- **ㅎ setelah 받침 yang berbunyi [ㄷ]** sudah diaspiarsikan menjadi `ㅌ`:
+  `못해` → motae, `꽃향기` → kkotyanggi, `숱하다` → sutada, `따뜻한` →
+  ttatteutan (표준 발음법 제12항 붙임 2). **ㅎ setelah 받침 ㄱ/ㅂ-family** pada
+  bentuk **용언** `-해/-했/-하` juga diaspiarsikan dan ditulis tanpa `h`
+  (kebijakan Opsi A, `docs/KEBIJAKAN-KOREA-HA.md`): `가득해` → gadeukae,
+  `시작해` → sijakae, `축하해` → chukahae, `대답해` → daedapae. **체언** tetap
+  menulis `h` lewat daftar kecil `NOMINA_TETAP_H` di `src/lib/romaji/korea.ts`
+  (`축하` → chukha, `북한` → bukhan, `역할` → yeokhal, `입학` → iphak); `묵호`
+  → mukho dan `국화` → gukhwa tidak terpengaruh (vokal ㅗ/ㅘ), dan `집현전` →
+  jiphyeonjeon lewat override. Batasnya jujur: nomina di luar daftar yang
+  aksaranya mirip (`ㄱ/ㅂ` + `하/해/한/…`) akan ikut diaspiarsikan, dan
+  pemisahan nomina vs konjugasi memakai awalan sisa (`하, 한, 할, 함, 합, 해,
+  했, 드리, 드려, 드릴, 받`; `한테/한테서` dianggap partikel) — heuristik, bukan
+  kamus.
 - **ㅎ setelah ㅁ/ㅇ** juga tetap ditulis: `밤하늘` → bamhaneul, `강하다` →
   ganghada. Pelafalan nyata bisa melemahkan ㅎ, dan RR tidak memberi contoh
   resmi untuk kata seperti ini.
@@ -183,22 +188,25 @@ override; sisanya dibiarkan, tidak ditambal, dan tidak dipakai menyetel aturan.
 
 | Baris | Dulu | Sekarang | Sebab |
 | --- | --- | --- | --- |
-| `인사를 못해` | mothae | motae | ㅎ setelah 받침 ㅅ diluluhkan (제12항 붙임 2) |
+| `인사를 못해` | mothae | motae | ㅎ setelah 받침 ㅅ diaspiarsikan menjadi ㅌ (제12항 붙임 2) |
 | `갈잎의` | garipui | gallipui | ㄴ/ㄹ 첨가; ditambal lewat `data/overrides-korea.json` |
 | `못잊어` | mosijeo | monnijeo | ㄴ 첨가 di batas morfem; ditambal lewat override |
-| `가득해` | gadeukhae | gadeukhae (tetap) | ㄱ + ㅎ: butuh kamus untuk membedakan 체언 dari 어미 |
+| `가득해` | gadeukhae | gadeukae | ㄱ + ㅎ → ㅋ tanpa h; Opsi A plus daftar nomina `NOMINA_TETAP_H` |
 | `좇이는` | jochineun | belum pasti | bacaan [조지] atau [조치]; dipindah ke daftar ragu |
 
-Set tahan 3 diukur 41/41 baris dan set gaya modern 43/44 baris (92/93 kata).
-Kegagalan tunggal di set modern adalah `가득해` di atas. Karena 6 dari 50 baris
-modern masih ragu dan tidak dihitung, angka set modern ditulis sebagai rentang,
-bukan satu angka:
+Setelah Opsi A (`-해`) diterapkan: set tahan 3 = 41/41 baris (acuan `야속한`
+diperbarui dari yasokhan ke yasokan; set itu sudah dilihat sebelum kebijakan),
+set gaya modern = 50/50 baris (50 dihitung, 2 ragu), dan set tahan 4 baru (38
+baris sintetis, ditulis setelah kebijakan diputuskan) = 38/38 baris. Angka
+sebelum Opsi A: modern 43/44 = 97,7% baris · 98,9% kata (44 dihitung, 6 ragu);
+tahan 3 40/41 = 97,6% baris · 99,5% kata. Karena 2 dari 52 baris modern masih
+ragu dan tidak dihitung, angka set modern ditulis sebagai rentang:
 
 | Skenario | Baris | Kata |
 | --- | --- | --- |
-| dihitung sekarang (6 ragu dilewati) | 43/44 = 97,7% | 92/93 = 98,9% |
-| terburuk, semua ragu salah | 43/50 = 86,0% | 92/106 = 86,8% |
-| terbaik, semua ragu benar | 49/50 = 98,0% | 105/106 = 99,1% |
+| dihitung sekarang (2 ragu dilewati) | 50/50 = 100,0% | 102/102 = 100,0% |
+| terburuk, semua ragu salah | 50/52 = 96,2% | 102/108 = 94,4% |
+| terbaik, semua ragu benar | 52/52 = 100,0% | 108/108 = 100,0% |
 
 Batas atas dan bawah itu asumsi, bukan pengukuran: seluruh isi baris ragu
 dianggap salah (termasuk 13 katanya) atau seluruhnya benar. Set sastra memakai

@@ -32,7 +32,10 @@ Semua teks diambil dari Wikisource Korea (ko.wikisource.org) lewat API
 | 풍년가 · 천안삼거리 · 한오백년 · 태평가 · 창부타령 | 민요, anonim (tradisional) | — (tidak diambil dari Wikisource) | Nyanyian rakyat tanpa penulis; tidak ada halaman yang saya klaim berlabel PD | 14 | tahan 3 |
 
 Jumlah: 100 baris di `korea-pengembangan.jsonl`, 32 di `korea-tahan-2.jsonl`,
-41 di `korea-tahan-3.jsonl`, 44 baris dihitung + 6 ragu di `korea-modern.jsonl`.
+41 di `korea-tahan-3.jsonl`, 38 di `korea-tahan-4.jsonl` (sintetis, ditulis
+tangan setelah Opsi A diputuskan), 50 baris dihitung + 2 ragu di
+`korea-modern.jsonl` (total 52), dan 9 baris ragu di
+`korea-perlu-diperiksa.jsonl`.
 
 Catatan penting soal lisensi: empat varian 아리랑 berasal dari satu halaman yang
 **tidak** memakai templat lisensi apa pun. Isinya nyanyian rakyat tanpa penulis,
@@ -67,8 +70,9 @@ URL:
 | `korea-tahan.jsonl` | Ditulis setelah mesin selesai, tidak dipakai menyetel | 15 |
 | `korea-tahan-2.jsonl` | Set tahan dari sumber yang tidak dipakai menyetel; ikut dijaga | 32 |
 | `korea-tahan-3.jsonl` | Set tahan baru (시조, 《님의 침묵》, 민요) yang belum dilihat saat aturan ㅎ diperbaiki | 41 |
-| `korea-modern.jsonl` | Baris sintetis bergaya lirik modern; 44 dihitung, 6 ragu | 50 |
-| `korea-perlu-diperiksa.jsonl` | Bacaan belum terverifikasi, tidak dihitung | 12 |
+| `korea-tahan-4.jsonl` | Baris sintetis bergaya lirik dengan `-해/-했어/-할래` dan 체언 ㅎ, ditulis setelah Opsi A diputuskan; acuan per pasal | 38 |
+| `korea-modern.jsonl` | Baris sintetis bergaya lirik modern; 50 dihitung, 2 ragu | 52 |
+| `korea-perlu-diperiksa.jsonl` | Bacaan belum terverifikasi, tidak dihitung | 9 |
 
 Kenapa 62 baris baru masuk pengembangan, bukan terpisah: baris itu saya tulis
 tangan sambil sudah tahu perilaku mesin (saya sengaja menghindari atau justru
@@ -142,23 +146,68 @@ Kalau nanti ada yang mengubah aturan mesin karena baris di set tahan 2 atau
 tahan 3, angka di berkas itu tidak lagi boleh disebut bersih. Keduanya sudah
 dilihat setelah pengukuran.
 
+### Tahap 3 — kebijakan Opsi A (`-해`) dan set tahan 4
+
+9. Opsi A diputuskan He pada 16 Desember 2026 (`docs/KEBIJAKAN-KOREA-HA.md`):
+   bentuk 용언 `-해/-했/-하` setelah 받침 ㄱ/ㅂ-family mengaspirasikan `ㅎ`
+   menjadi 거센소리 tanpa `h` (`sijakae`, `gadeukae`, `haengbokae`,
+   `saenggakae`, `gieokae`, `daedapae`, `chukahae`); 체언 tetap menulis `h`
+   lewat `NOMINA_TETAP_H` (`축하` chukha, `북한` bukhan, `역할` yeokhal).
+   Aturan bunyi di `src/lib/romaji/korea.ts` berubah, jadi ini bukan sekadar
+   pembaruan acuan.
+10. Angka sebelum dan sesudah (sebelum = `f3e656d`; sesudah = commit Opsi A):
+
+    | Set | Sebelum | Sesudah |
+    | --- | --- | --- |
+    | pengembangan (100) | 100,0% baris · 100,0% kata | 100,0% · 100,0% |
+    | terpisah (22) | 100,0% · 100,0% | 100,0% · 100,0% |
+    | tahan (15) | 100,0% · 100,0% | 100,0% · 100,0% |
+    | tahan 2 (32) | 100,0% · 100,0% | 100,0% · 100,0% |
+    | tahan 3 (41) | 40/41 = 97,6% baris · 99,5% kata | 41/41 = 100,0% · 100,0% |
+    | modern | 43/44 = 97,7% · 98,9% (44 dihitung, 6 ragu) | 50/50 = 100,0% · 100,0% (50 dihitung, 2 ragu) |
+    | tahan 4 (38, baru) | — | 38/38 = 100,0% · 100,0% |
+
+    Perubahan acuan yang menyertai: `korea-modern.jsonl` (`우리 다시 시작해`
+    → sijakae; `나 지금 행복해`, `그냥 생각해`, `기억해`, `축하해` kini
+    dihitung; `축하` dan `행복했어` dipindah dari `korea-perlu-diperiksa.jsonl`),
+    `korea-tahan-3.jsonl` (`야속한` → yasokan, karena 야속하다 adalah 용언;
+    satu-satunya baris tahan 1–3 yang terdampak), dan `korea-perlu-diperiksa.jsonl`
+    (duplikat `생각해` dihapus; sisa 9 baris).
+11. Rentang set modern sesudah Opsi A (52 baris, 108 kata, 2 ragu): dihitung
+    50/50 = 100,0% baris, 102/102 = 100,0% kata; terburuk 50/52 = 96,2% baris,
+    102/108 = 94,4% kata; terbaik 52/52 = 100,0% baris, 108/108 = 100,0% kata.
+12. Set tahan 4 (38 baris sintetis bergaya lirik dengan `-해/-했어/-할래` dan
+    체언 ㅎ, acuan tiap baris mengutip 표준 발음법 제12항 붙임 1 / RR 제3장
+    제1항 4 + 다만) dijalankan tiga putaran:
+    - putaran pertama 35/38: dua acuan salah tulis saya sendiri
+      (`역할할게` saya tulis yeokalkalge, seharusnya yeokalhalge karena 받침 ㄹ
+      tidak mengaspirasikan ㅎ; `박해를` saya tulis bakhareul, seharusnya
+      bakhaereul karena `해` tidak ber받침), dan satu baris saya ganti karena
+      memuat pelesapan vokal `졌어` yang di luar cakupan kebijakan (menjadi
+      `역할이 끝났어`).
+    - putaran kedua 37/38: `역할이 끝났어` saya tulis kkeumnasseo; 받침 ㅄ + ㄴ
+      menjadi ㄴ → kkeunnasseo.
+    - putaran ketiga 38/38. Mesin tidak disetel untuk set ini; yang dibetulkan
+      hanya acuan saya dari pasal. Angka tahan 4 adalah pengukuran bersih
+      pertama untuk aturan Opsi A, terpisah dari set yang sudah dilihat.
+
 ## 4. Kegagalan yang dibiarkan
 
 Setelah tahap 2, tiga kegagalan lama sudah beres lewat aturan ㅎ dan dua
-override (`못해` → motae, `갈잎의` → gallipui, `못잊어` → monnijeo). Yang masih
-terbuka:
-
-| Baris | Acuan | Hasil mesin | Sebab |
-| --- | --- | --- | --- |
-| 꽃향기 가득해 (set modern) | gadeukae | gadeukhae | ㄱ + ㅎ: standar meluluhkan jadi ㅋ, mesin mempertahankan h supaya 체언 (묵호, 집현전) tetap benar. Butuh kamus untuk membedakan 체언 dari 어미, jadi tidak diperbaiki |
-| 기억해, 생각해, 축하, 행복했어 | — | — | kelas yang sama; `기억해` dan `생각해` di daftar ragu, `축하해`/`행복했어` di set modern bertanda `ragu`, bukan ditambal per kata. Kebijakannya dibahas di `docs/KEBIJAKAN-KOREA-HA.md` |
+override (`못해` → motae, `갈잎의` → gallipui, `못잊어` → monnijeo). Kelas
+`-해` yang dulu dibiarkan (`꽃향기 가득해`, `기억해`, `생각해`, `축하`,
+`행복했어`) kini diselesaikan kebijakan Opsi A di tahap 3; tidak ada lagi baris
+yang dihitung gagal di ketujuh berkas golden Korea. Baris yang keraguannya pada
+acuan (bukan pada mesin) tetap di daftar periksa: 2 baris ragu di set modern
+(`인터넷에서 봤어`, `너 없인 못 살아`) dan 9 baris di
+`korea-perlu-diperiksa.jsonl`.
 
 Batas transkripsi yang harus dikatakan: teks 시조 dan 민요 di set tahan 3 saya
 tulis ulang dari edisi modern. Kesalahan ejaan kecil di teks sumber tidak akan
 tertangkap evaluasi, karena evaluasi hanya membandingkan romanisasi.
 
 Yang lain sudah dipindahkan ke daftar periksa penutur: `좇이는` (bacaan [조지]
-atau [조치] belum pasti) kini ada di `korea-perlu-diperiksa.jsonl`, dan seluruh
+atau [조치] belum pasti) ada di `korea-perlu-diperiksa.jsonl`, dan seluruh
 baris ragu dikumpulkan di `docs/PERIKSA-PENUTUR-KOREA.md`.
 
 ## 5. Pembanding independen
@@ -171,33 +220,31 @@ Dijalankan sekali, di luar repo, tidak masuk `package.json`, tidak masuk bundel.
   transliterasi huruf, tanpa aturan bunyi) dan `hangul-romanize` 0.3.2
   (`byeoli`, `eopeo`, `haedoti` — juga tanpa 연음/비음화). Keduanya akan
   menghasilkan selisih di hampir semua baris tanpa informasi berguna.
-- Cakupan: **semua** baris Korea, 272 baris dari tujuh berkas
+- Cakupan: dihitung ulang setelah Opsi A pada tujuh berkas lama, 271 baris
   (pengembangan 100, terpisah 22, tahan 15, tahan 2 32, tahan 3 41,
-  modern 50, perlu-diperiksa 12). `기억해` hanya ada di `korea-modern.jsonl`
-  supaya tidak dihitung dua kali.
-- Hasil: 90 baris berbeda.
-  - 86 baris: mesin **sama** dengan acuan yang saya anggap benar; pembanding
+  modern 52, perlu-diperiksa 9). `korea-tahan-4.jsonl` belum ikut dibandingkan.
+- Hasil: 96 baris berbeda.
+  - 94 baris: mesin **sama** dengan acuan yang saya anggap benar; pembanding
     yang melewatkan aturan.
-  - 1 baris: mesin salah, sudah diketahui dan dibiarkan
-    (`꽃향기 가득해`).
-  - 3 baris: acuan dan mesin sama-sama belum pasti, keduanya ada di daftar
-    ragu.
+  - 2 baris: acuan dan mesin sama-sama belum pasti (`인터넷에서 봤어`,
+    `너 없인 못 살아`).
   - **0 baris** di mana pembanding lebih benar daripada mesin ditambah acuan.
+  - **0 baris** mesin salah yang diketahui; `꽃향기 가득해` kini mesin =
+    acuan setelah Opsi A, pembanding tetap menulis `gadeukhae`.
 
 | Aturan yang tidak diterapkan pembanding | Baris | Contoh (mesin / pembanding) |
 | --- | --- | --- |
 | 연음 | 35 | 아침이 왔어 → achimi wasseo / achimi waneo; 창밖에 비가 와 → changbakke biga wa / changbange biga wa |
-| ㅎ | 15 | 잊혀지지 않아 → ichyeojiji ana / ithyeojiji ana; 동해 물과 백두산이 마르고 닳도록 → donghae mulgwa baekdusani mareugo daltorok / donghae mulgwa baekdusani mareugo dalhdorok |
+| ㅎ | 23 | 잊혀지지 않아 → ichyeojiji ana / ithyeojiji ana; 꽃향기 가득해 → kkotyanggi gadeukae / kkothyanggi gadeukhae; 우리 다시 시작해 → uri dasi sijakae / uri dasi sijakhae; 행복했어 → haengbokaesseo / haengbokhaeneo |
 | 붙임 2 | 9 | 두어라 이 다섯 밖에 또 더하여 무엇하리 → dueora i daseot bakke tto deohayeo mueotari / dueora i daseot bange tto deohayeo mueothari; 정든 임이 오시는데 인사를 못해 → jeongdeun imi osineunde insareul motae / jeongdeun imi osineunde insareul mothae |
 | 구개음화 | 8 | 여전히 같아 → yeojeonhi gata / yeojeonhi gana; 굳이 → guji / gudi |
 | 받침 akhir | 7 | 님은 갔습니다 → nimeun gatseumnida / nimeun gassseumnida; 아아 사랑하는 나의 님은 갔습니다 → aa saranghaneun naui nimeun gatseumnida / aa saranghaneun naui nimeun gassseumnida |
 | pemenggalan | 5 | 정선의 구명은 무릉도원이 아니냐 → jeongseonui gumyeongeun mureungdowoni aninya / jeongseonui gumyeong eun mureungdowoni aninya; 아우라지 뱃사공아 배 좀 건너 주게 → auraji baetsagonga bae jom geonneo juge / auraji baetsagong a bae jom geonneo juge |
 | ejaan | 4 | 천리에 외로운 꿈만 오락가락 하노라 → cheollie oeroun kkumman orakgarak hanora / cheollie woeroun kkumman orakgarak hanora; 사랑의 노래는 님의 침묵을 휩싸고 돕니다 → sarangui noraeneun nimui chimmugeul hwipssago domnida / sarang ui noraeneun nimui chimmugeul hwipssago domnida |
 | 첨가 | 3 | 뒷문 밖에는 갈잎의 노래 → dwinmun bakkeneun gallipui norae / dwinmun bangeneun garimui norae; 못잊어 생각이 나겠지요 → monnijeo saenggagi nagetjiyo / mosijeo saenggagi nagessjiyo |
-| **kedua bacaan belum pasti (ragu)** | 3 | 인터넷에서 봤어 → inteoneseseo bwasseo / inteoneseseo bwaneo; 너 없인 못 살아 → neo eopsin mot sara / neo eomin mot sara |
-| **mesin salah (diketahui)** | 1 | 꽃향기 가득해 → kkotyanggi gadeukhae / kkothyanggi gadeukhae |
+| **kedua bacaan belum pasti (ragu)** | 2 | 인터넷에서 봤어 → inteoneseseo bwasseo / inteoneseseo bwaneo; 너 없인 못 살아 → neo eopsin mot sara / neo eomin mot sara |
 
-Tabel lengkap 90 baris ada di `docs/PERIKSA-PENUTUR-KOREA.md` §D,
+Tabel lengkap 96 baris ada di `docs/PERIKSA-PENUTUR-KOREA.md` §D,
 dengan kolom mesin, pembanding, acuan, dan penilaian per baris.
 
 Kesimpulan yang jujur: pembanding ini **bukan acuan**. Ia berguna sebagai

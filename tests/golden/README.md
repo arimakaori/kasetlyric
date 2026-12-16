@@ -24,14 +24,15 @@ menurunkan ambang; kalau mesin membaik, naikkan angkanya secara sadar.
 | `korea-tahan.jsonl` | 15 baris | Ditulis setelah mesin selesai; angka bersih |
 | `korea-tahan-2.jsonl` | 32 baris | Set tahan dari sumber yang tidak dipakai menyetel; ambang 95/95 |
 | `korea-tahan-3.jsonl` | 41 baris | 시조, 《님의 침묵》, 민요; belum dilihat saat aturan ㅎ diperbaiki; ambang 95/95 |
-| `korea-modern.jsonl` | 50 baris (44 dihitung, 6 `ragu`) | Baris sintetis gaya lirik modern; ambang 95/95 |
-| `korea-perlu-diperiksa.jsonl` | 12 baris | `ragu: true`; **tidak dihitung sama sekali** |
+| `korea-tahan-4.jsonl` | 38 baris | Sintetis gaya lirik untuk `-해/-했어/-할래` + 체언 ㅎ, acuan per pasal; ditulis setelah Opsi A diputuskan; ambang 95/95 |
+| `korea-modern.jsonl` | 52 baris (50 dihitung, 2 `ragu`) | Baris sintetis gaya lirik modern; ambang 95/95 |
+| `korea-perlu-diperiksa.jsonl` | 9 baris | `ragu: true`; **tidak dihitung sama sekali** |
 
 `korea-ambang.json` diisi tangan (95% baris, 95% kata untuk set terpisah, dan
-95/95 juga untuk set tahan 2, tahan 3, serta gaya modern), bukan hasil pembekuan
-otomatis: set terpisah Korea hanya 22 baris, jadi satu baris salah sudah
-menggeser angka 4,5 poin. Ambang otomatis "terukur − 2" akan terlihat ketat
-padahal hanya mewakili satu baris.
+95/95 juga untuk set tahan 2, tahan 3, tahan 4, serta gaya modern), bukan hasil
+pembekuan otomatis: set terpisah Korea hanya 22 baris, jadi satu baris salah
+sudah menggeser angka 4,5 poin. Ambang otomatis "terukur − 2" akan terlihat
+ketat padahal hanya mewakili satu baris.
 
 Set tahan 2 (`korea-tahan-2.jsonl`) berisi baris dari 강원도 아리랑,
 정선 아리랑, 진도 아리랑, dan 애국가 — sumber yang tidak dipakai menyetel satu
@@ -39,14 +40,19 @@ aturan pun. Set tahan 3 mengambil 시조 (정철, 황진이, 김종서, 이순�
 김상헌), 《님의 침묵》 (한용운), dan 민요 (풍년가, 천안삼거리, 한오백년, 태평가,
 창부타령). Keduanya dijaga ambang, tetapi angkanya **tidak** boleh dipakai
 menurunkan atau menaikkan aturan: kalau mesin diubah karena kegagalan di sana,
-berkas itu berhenti menjadi pengukuran bersih. Set tahan 3 tetap 41/41 karena
-enam kegagalan pertamanya adalah salah tulis acuan saya sendiri, bukan mesin.
+berkas itu berhenti menjadi pengukuran bersih. Set tahan 3 kembali 41/41 setelah
+kebijakan Opsi A: acuan `야속한` diperbarui ke `yasokan` karena bentuk 용언
+(fakta itu dicatat di `docs/SUMBER-GOLDEN-KOREA.md` §3), jadi angka tahan 3
+bukan pengukuran bersih untuk aturan baru ini. Pengukuran bersihnya ada di
+`korea-tahan-4.jsonl` (38 baris, putaran pertama 35/38 karena tiga acuan saya
+salah tulis, lalu 37/38, akhirnya 38/38; mesin tidak disetel).
 
 `korea-modern.jsonl` sengaja terpisah: set sastra memakai ejaan lama yang sudah
 diperbarui, jadi angkanya tidak mewakili lirik modern. Baris `ragu` di berkas
-ini ikut masuk daftar periksa, tidak dihitung. Kegagalan yang dibiarkan di sana
-adalah `꽃향기 가득해` (`gadeukhae` vs `gadeukae`), batas ㄱ/ㅂ + ㅎ yang butuh
-kamus.
+ini ikut masuk daftar periksa, tidak dihitung. Setelah Opsi A, tidak ada lagi
+baris dihitung yang gagal di berkas mana pun; `꽃향기 가득해` (`gadeukae`) dan
+empat baris ragu (`행복해`, `생각해`, `기억해`, `축하해`) kini dihitung, dan
+`축하`/`행복했어` dipindah dari daftar periksa ke set modern.
 
 Sumber setiap baris, status domain publiknya, dan riwayat pengukuran ada di
 [`docs/SUMBER-GOLDEN-KOREA.md`](../../docs/SUMBER-GOLDEN-KOREA.md). Daftar yang
@@ -54,10 +60,10 @@ siap dibawa ke penutur asli ada di
 [`docs/PERIKSA-PENUTUR-KOREA.md`](../../docs/PERIKSA-PENUTUR-KOREA.md).
 
 Berkas `korea-perlu-diperiksa.jsonl` menampung bacaan yang belum terverifikasi
-dari standar atau dua kamus independen — terutama ㅎ setelah 받침 ㄱ/ㅂ
-(`기억해`, `축하`), partikel `의`, nama diri, dan bacaan yang sumbernya sendiri
-meragukan (`좇이는`). Entri di sana wajib punya `ragu: true` dan ditegakkan oleh
-test; memindahkannya ke set terpisah hanya boleh dilakukan setelah bacaannya
+dari standar atau dua kamus independen — partikel `의`, nama diri, dan bacaan
+yang sumbernya sendiri meragukan (`좇이는`, `따뜻한`, `끝나지`, `몇 명`,
+`한국 사람`). Entri di sana wajib punya `ragu: true` dan ditegakkan oleh test;
+memindahkannya ke set terpisah hanya boleh dilakukan setelah bacaannya
 dipastikan.
 
 ## Format

@@ -1,43 +1,44 @@
 # Daftar Periksa Penutur Korea
 
-Satu berkas untuk dibawa ke penutur asli. Bagian §0 adalah pertanyaan kebijakan
-yang butuh jawaban cepat; sisanya tempat mesin masih menggantung. Tidak ada baris
-di sini yang dihitung sebagai benar di angka akurasi.
+Satu berkas untuk dibawa ke penutur asli. Bagian §0 mencatat keputusan kebijakan
+`-해` yang sudah diterapkan; sisanya tempat mesin masih menggantung. Tidak ada
+baris di sini yang dihitung sebagai benar di angka akurasi.
 
-Jumlah: 5 pertanyaan kebijakan · 18 baris ragu · 3 baris yang dulu
-dua-duanya salah · 6 koreksi acuan emas · 90
-selisih pembanding.
+Jumlah: keputusan kebijakan `-해` (Opsi A, diterapkan) · 11 baris
+ragu · 3 baris yang dulu dua-duanya salah · 6 koreksi acuan
+emas · 96 selisih pembanding.
 
 Kolom **Dipakai di lirik umum?** adalah perkiraan, bukan pengukuran lirik:
 token Korea yang muncul ≥ 100 kali pada 50.000 kata teratas korpus subtitle
 OpenSubtitles 2018 (FrequencyWords, MIT) ditandai "ya", sisanya "jarang".
 
-## 0. Pertanyaan kebijakan `-해` (jawab ini dulu)
+## 0. Keputusan kebijakan `-해` (Opsi A, diterapkan 16 Desember 2026)
 
-Untuk tiap baris, pilih **A** (tulis `h`) atau **B** (luluh jadi `ㅋ/ㅌ/ㅍ/ㅊ`).
-Latar lengkap dan kutipan pasalnya ada di
+Bentuk **용언** `-해/-했/-하` setelah 받침 ㄱ/ㅂ/ㄷ-family mengaspirasikan `ㅎ`
+menjadi 거센소리 dan ditulis **tanpa `h`** (`sijakae`, `gadeukae`,
+`haengbokae`, `saenggakae`, `gieokae`, `daedapae`, `chukahae`). **체언** tetap
+menulis `h` menurut klausa 다만 (`축하` chukha, `묵호` Mukho, `집현전`
+Jiphyeonjeon). Latar lengkap dan kutipan pasalnya ada di
 [`docs/KEBIJAKAN-KOREA-HA.md`](KEBIJAKAN-KOREA-HA.md).
 
-| Contoh di lirik | Bacaan A — `ㅎ` ditulis | Bacaan B — `ㅎ` luluh | Dipakai di lirik umum? | Catatan |
+| Contoh di lirik | Bacaan Opsi A (dipakai mesin) | Bacaan alternatif (tidak dipakai) | Dipakai di lirik umum? | Catatan |
 | --- | --- | --- | --- | --- |
-| 꽃향기 가득해 | gadeukhae | gadeukae | jarang | 용언 (가득하다); butir 4 → ㅋ |
-| 나 지금 행복해 | haengbokhae | haengbokae | ya | 용언 (행복하다); butir 4 → ㅋ |
-| 그냥 생각해 | saenggakhae | saenggakae | ya | 용언 (생각하다); butir 4 → ㅋ |
-| 우리 다시 시작해 | sijakhae | sijakae | ya | 용언 (시작하다); butir 4 → ㅋ |
-| 축하해 | chukhahae | chukahae | ya | 용언 (축하하다); `축하` → [추카] |
+| 꽃향기 가득해 | gadeukae | gadeukhae | jarang | 용언 (가득하다); aspirasi ㄱ + ㅎ → ㅋ tanpa `h` |
+| 나 지금 행복해 | haengbokae | haengbokhae | ya | 용언 (행복하다); aspirasi ㄱ + ㅎ → ㅋ tanpa `h` |
+| 그냥 생각해 | saenggakae | saenggakhae | ya | 용언 (생각하다); aspirasi ㄱ + ㅎ → ㅋ tanpa `h` |
+| 우리 다시 시작해 | sijakae | sijakhae | ya | 용언 (시작하다); aspirasi ㄱ + ㅎ → ㅋ tanpa `h` |
+| 축하해 | chukahae | chukhahae | ya | 용언 (축하하다); `축하` → [추카] lalu `해` setelah vokal tetap `h` |
 
 Catatan untuk penutur: `축하` (nomina) tetap **chukha** menurut klausa 다만,
 sedangkan `축하해` (bentuk 용언) menjadi **chukahae**. `사랑해` tidak
 terpengaruh karena 받침nya `ㅇ`; ia tetap **saranghae**. `못해` sudah
-**motae** dan tidak perlu diputuskan.
+**motae** (ㅅ + ㅎ → ㅌ) dan tidak terpengaruh Opsi A.
 
 ## A. Baris ragu (tidak dihitung)
 
 | Baris Korea | Bacaan sementara | Dipakai di lirik umum? | Sumber | Alasan keraguan |
 | --- | --- | --- | --- | --- |
-| 생각해 | saenggakhae | ya | — | Sama seperti 기억해; penulisan ㅎ yang luluh belum dipastikan. |
 | 따뜻한 | ttatteutan | ya | — | [따뜨탄] per 표준 발음법 제12항 붙임 2; mesin sudah menulis ttatteutan. Acuan lama ttatteuthan keliru; baris tetap di daftar periksa sampai penutur mengonfirmasi. |
-| 축하 | chukha | jarang | — | Diucapkan [추카]; penulisan h belum dipastikan. |
 | 너의 | neoui | ya | — | Partikel 의: RR menulis ui, pelafalan [에]. Perlu keputusan gaya. |
 | 몇 명 | myeot myeong | ya | — | Lintas kata mati menghasilkan myeot myeong; pelafalan [면명] butuh opsi lintas kata. |
 | 김민준 | gimminjun | jarang | — | Nama diri: tidak ada logika nama; bacaan perlu override bila dipakai. |
@@ -45,12 +46,7 @@ terpengaruh karena 받침nya `ㅇ`; ia tetap **saranghae**. `못해` sudah
 | 박지훈 | bakjihun | jarang | — | Nama diri. |
 | 끝나지 | kkeunnaji | ya | — | Nasalisasi ㄲ + ㄴ: [끈나지], belum diuji terhadap contoh resmi. |
 | 한국 사람 | hanguk saram | ya | — | Lintas kata mati; pelafalan [한국싸람] tidak ditulis. |
-| 행복했어 | haengbokaesseo | jarang | — | ㅎ setelah ㄱ (행복+했): RR tidak memberi contoh; bisa haengbokhaesseo atau haengbokaesseo. |
 | 떼를 지어 좇이는 바다는 어디 | ttereul jieo jojjineun badaneun eodi | ya | — | 좇이는 [조지] atau [조치]: bacaan ㄷ/ㅈ sebelum 이 belum dipastikan untuk kata ini. Sumber: 바다 — 김소월 (1921). |
-| 나 지금 행복해 | na jigeum haengbokaesseo | ya | baris sintetis (gaya lirik modern) | 행복해 [행보캐]: ㄱ + ㅎ → ㅋ (제12항 2) atau h dipertahankan? Belum diputuskan. |
-| 그냥 생각해 | geunyang saenggakae | ya | baris sintetis (gaya lirik modern) | 생각해 [생가캐]: sama seperti 행복해. |
-| 기억해 | gieokhae | ya | baris sintetis (gaya lirik modern) | Bacaan sementara: gieokhae (h ditulis) atau gieokae (ㄱ + ㅎ → ㅋ, 표준 발음법 제12항 2). Kebijakan -해 belum diputuskan; lihat docs/KEBIJAKAN-KOREA-HA.md. Entri ini satu-satunya untuk 기억해. |
-| 축하해 | chukahae | ya | baris sintetis (gaya lirik modern) | 축하 [추카]: ㄱ + ㅎ → ㅋ. |
 | 인터넷에서 봤어 | inteonesseo bwasseo | ya | baris sintetis (kata serapan) | 인터넷에서 [인터네세서] atau [인터넷써서]? Dua bacaan terdengar. |
 | 너 없인 못 살아 | neo eopsin mot sara | ya | baris sintetis (gaya lirik modern) | 못 살아 lintas kata: [모싸라] atau [몯싸라]? Bacaan belum pasti. |
 
@@ -60,10 +56,10 @@ terpengaruh karena 받침nya `ㅇ`; ia tetap **saranghae**. `못해` sudah
 | --- | --- | --- | --- | --- |
 | 뒷문 밖에는 갈잎의 노래 | gallipui | garimui | gallipui | mesin sudah benar lewat override; pembanding salah dua kali (ㄴ/ㄹ dan 의) |
 | 못잊어 생각이 나겠지요 | monnijeo | mosijeo | monnijeo | mesin sudah benar lewat override; pembanding melewatkan ㄴ 첨가 |
-| 행복했어 | haengbokhaesseo | haengbokhaeneo | haengbokaesseo (ragu) | masih menggantung: ㄱ + ㅎ, lihat §0 |
+| 행복했어 | haengbokaesseo | haengbokhaeneo | haengbokaesseo | mesin sudah benar setelah Opsi A; pembanding melewatkan aturan |
 
-Dua yang pertama sudah tidak menggantung setelah `data/overrides-korea.json`
-diisi; yang tersisa hanya `행복했어`, dan jawabannya bergantung pada §0.
+Ketiganya sudah tidak menggantung: dua yang pertama beres setelah
+`data/overrides-korea.json` diisi, dan `행복했어` beres setelah Opsi A (§0).
 
 ## C. Koreksi acuan emas saya
 
@@ -85,7 +81,10 @@ Koreksi tahap 1 ada di `docs/SUMBER-GOLDEN-KOREA.md` §3.
 Pembanding hanya menerapkan sebagian aturan bunyi, jadi hampir semua baris di
 bawah adalah pembanding yang melewatkan aturan, bukan mesin yang salah. Kolom
 terakhir menyebut penilaian per baris; yang perlu perhatian penutur hanya baris
-bertanda "mesin salah" atau "belum pasti".
+bertanda "mesin salah" atau "belum pasti". Tabel ini dihitung ulang setelah
+Opsi A diterapkan, pada 7 berkas lama (272 → 271 baris setelah
+`korea-perlu-diperiksa.jsonl` menyusut); `korea-tahan-4.jsonl` belum ikut
+dibandingkan.
 
 | Baris Korea | Mesin | Pembanding | Acuan | Penilaian |
 | --- | --- | --- | --- | --- |
@@ -122,6 +121,7 @@ bertanda "mesin salah" atau "belum pasti".
 | 사랑의 노래는 님의 침묵을 휩싸고 돕니다 | sarangui noraeneun nimui chimmugeul hwipssago domnida | sarang ui noraeneun nimui chimmugeul hwipssago domnida | sarangui noraeneun nimui chimmugeul hwipssago domnida | mesin = acuan; pembanding melewatkan aturan |
 | 지화자 좋다 저기 농부들 | jihwaja jota jeogi nongbudeul | jihwaja jotda jeogi nongbudeul | jihwaja jota jeogi nongbudeul | mesin = acuan; pembanding melewatkan aturan |
 | 풍년이 왔다고 노래를 하네 | pungnyeoni watdago noraereul hane | pungnyeoni wassdago noraereul hane | pungnyeoni watdago noraereul hane | mesin = acuan; pembanding melewatkan aturan |
+| 한 많은 이 세상 야속한 님아 | han maneun i sesang yasokan nima | han maneun i sesang yasokhan nima | han maneun i sesang yasokan nima | mesin = acuan; pembanding melewatkan aturan |
 | 정을 두고 몸만 가니 눈물이 나네 | jeongeul dugo momman gani nunmuri nane | jeong eul dugo momman gani nunmuri nane | jeongeul dugo momman gani nunmuri nane | mesin = acuan; pembanding melewatkan aturan |
 | 태평성대 좋은 세상에 | taepyeongseongdae joeun sesange | taepyeongseongdae joheun sesang e | taepyeongseongdae joeun sesange | mesin = acuan; pembanding melewatkan aturan |
 | 보고 싶어 | bogo sipeo | bogo simeo | bogo sipeo | mesin = acuan; pembanding melewatkan aturan |
@@ -161,7 +161,7 @@ bertanda "mesin salah" atau "belum pasti".
 | 싫어 | sireo | silheo | sireo | mesin = acuan; pembanding melewatkan aturan |
 | 싫다는 말 대신 | siltaneun mal daesin | silhdaneun mal daesin | siltaneun mal daesin | mesin = acuan; pembanding melewatkan aturan |
 | 꽃잎처럼 흩어져 | kkonnipcheoreom heuteojyeo | kkochipcheoreom heuneojyeo | kkonnipcheoreom heuteojyeo | mesin = acuan; pembanding melewatkan aturan |
-| 꽃향기 가득해 | kkotyanggi gadeukhae | kkothyanggi gadeukhae | kkotyanggi gadeukae | mesin salah; pembanding juga salah |
+| 꽃향기 가득해 | kkotyanggi gadeukae | kkothyanggi gadeukhae | kkotyanggi gadeukae | mesin = acuan; pembanding melewatkan aturan |
 | 낮보다 밤이 좋아 | natboda bami joa | natboda bami joha | natboda bami joa | mesin = acuan; pembanding melewatkan aturan |
 | 옷이 젖었어 | osi jeojeosseo | osi jeojeoneo | osi jeojeosseo | mesin = acuan; pembanding melewatkan aturan |
 | 숱한 날들 | sutan naldeul | suthan naldeul | sutan naldeul | mesin = acuan; pembanding melewatkan aturan |
@@ -174,8 +174,13 @@ bertanda "mesin salah" atau "belum pasti".
 | 셀카 찍었어 | selka jjigeosseo | selka jjigeoneo | selka jjigeosseo | mesin = acuan; pembanding melewatkan aturan |
 | DM 보냈어 | dm bonaesseo | dm bonaeneo | DM bonaesseo | mesin = acuan; pembanding melewatkan aturan |
 | 보고 싶어 | bogo sipeo | bogo simeo | bogo sipeo | mesin = acuan; pembanding melewatkan aturan |
+| 우리 다시 시작해 | uri dasi sijakae | uri dasi sijakhae | uri dasi sijakae | mesin = acuan; pembanding melewatkan aturan |
 | 네가 보고 싶어 | nega bogo sipeo | nega bogo simeo | nega bogo sipeo | mesin = acuan; pembanding melewatkan aturan |
+| 나 지금 행복해 | na jigeum haengbokae | na jigeum haengbokhae | na jigeum haengbokae | mesin = acuan; pembanding melewatkan aturan |
+| 그냥 생각해 | geunyang saenggakae | geunyang saenggakhae | geunyang saenggakae | mesin = acuan; pembanding melewatkan aturan |
+| 기억해 | gieokae | gieokhae | gieokae | mesin = acuan; pembanding melewatkan aturan |
+| 축하해 | chukahae | chukhahae | chukahae | mesin = acuan; pembanding melewatkan aturan |
+| 행복했어 | haengbokaesseo | haengbokhaeneo | haengbokaesseo | mesin = acuan; pembanding melewatkan aturan |
 | 인터넷에서 봤어 | inteoneseseo bwasseo | inteoneseseo bwaneo | inteonesseo bwasseo | belum pasti; ada di §A |
 | 너 없인 못 살아 | neo eopsin mot sara | neo eomin mot sara | neo eopsin mot sara | belum pasti; ada di §A |
 | 따뜻한 | ttatteutan | ttatteuthan | ttatteutan | mesin = acuan; pembanding melewatkan aturan |
-| 행복했어 | haengbokhaesseo | haengbokhaeneo | haengbokaesseo | belum pasti; ada di §A |
