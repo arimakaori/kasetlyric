@@ -175,3 +175,41 @@ hanya **kategori selisih dan jumlahnya** yang dilaporkan. Teks liriknya tidak
 masuk repo, tidak masuk laporan, dan tidak menjadi acuan akurasi. Karena dipakai
 menyetel aturan, kumpulan itu tidak berstatus set tahan; set tahan tetap
 `mandarin-tahan.jsonl` dan `mandarin-tahan-2.jsonl` dari sumber lain.
+
+Hasil pengukuran (220 baris dari 242 lagu, satu lagu maksimal 4 baris):
+
+- 130 baris (59,1%) sama persis dengan `pinyin-pro`, termasuk pembagian kata.
+- 67 baris hanya berbeda nada.
+- 21 baris berbeda bacaan (bukan hanya nada).
+- 2 baris berbeda jumlah suku kata.
+
+Pada 21 baris yang berbeda bacaan, posisi yang terlibat terbagi begini:
+sandhi 一/不 51 posisi (mesin menulis nada asli, `pinyin-pro` menulis sandhi),
+nada netral 40 posisi, nada lain 9 posisi, dan polifon 19 posisi. Polifon yang
+paling sering muncul: 谁 `shéi`/`shuí`, 重 `chóng`/`zhòng`, 地 `dì`/`de`.
+
+`pinyin-pro` **tidak** dipakai sebagai acuan kebenaran. Alat itu terbukti
+menghilangkan 么/得/吧/的 pada sebagian baris, menulis sandhi, dan memakai `0`,
+bukan `5`, untuk nada netral. Karena itu ia hanya dipakai sebagai pendeteksi
+selisih, sedangkan acuan kebenaran tetap moedict dan Wiktionary dengan catatan
+per baris.
+
+## 8. Selisih bacaan yang diketahui dan tidak disetel
+
+Tiga bacaan ini tetap salah setelah pengukuran dan **tidak** disetel ulang,
+karena menyetelnya setelah melihat hasil akan membuat angka set tahan tidak lagi
+bersih:
+
+- 泊 `bó` pada `移舟泊煙渚` (set tahan 2). Mesin memilih `pō`; kedua bacaan sah
+  menurut moedict, `bó` yang dipakai di baris itu.
+- 多少 `duōshao` (set tahan): mesin menulis `duōshǎo` karena CC-CEDICT memuat
+  `duo1 shao3` sebagai entri utama. Bentuk netral adalah bacaan yang lazim di
+  lirik.
+- 吃過 `chīguo` (set terpisah): mesin menulis `chīguò` karena aspektual 过
+  diambil dari entri kamus, bukan ditebak dari konteks.
+
+Baris-baris itu muncul apa adanya di tabel "belum cocok" pada
+`docs/AKURASI-MANDARIN.md`. Tidak ada baris yang ditandai `ragu` setelah
+pengukuran; `ragu` hanya dipakai untuk bacaan yang belum terverifikasi sebelum
+mesin dijalankan.
+

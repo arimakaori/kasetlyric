@@ -9,6 +9,10 @@ dist-ssr/
 public/kamus/
 .kamus/
 
+# Unduhan mentah data Mandarin (Unihan, CC-CEDICT). Hanya cache skrip;
+# hasil olahannya di public/data-mandarin/ ikut di-commit.
+.data-mandarin-cache/
+
 # Berkas lingkungan
 .env
 .env.*

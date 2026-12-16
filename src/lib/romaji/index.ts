@@ -2,6 +2,7 @@
 
 import type { OpsiGaya } from "../opsiGaya";
 import type { OpsiKorea } from "../opsiKorea";
+import type { OpsiMandarin } from "../opsiMandarin";
 
 export type StatusRomanisasi = "siap" | "lewat" | "gagal";
 
@@ -24,4 +25,15 @@ export interface Romanizer {
 export interface RomanizerKorea {
   bahasa: "ko";
   romanisasi(baris: string, opsi: OpsiKorea): HasilRomanisasi;
+}
+
+/**
+ * Romanizer Mandarin.
+ *
+ * Sinkron seperti Korea, tapi butuh data kamus (Unihan + CC-CEDICT) yang dimuat
+ * sekali dari berkas same-origin. Data hanya dipakai halaman `#/zh`.
+ */
+export interface RomanizerMandarin {
+  bahasa: "zh";
+  romanisasi(baris: string, opsi: OpsiMandarin): HasilRomanisasi;
 }
