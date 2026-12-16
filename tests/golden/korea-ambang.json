@@ -9,9 +9,13 @@
     "baris": 95,
     "kata": 95
   },
+  "tahan4": {
+    "baris": 95,
+    "kata": 95
+  },
   "modern": {
     "baris": 95,
     "kata": 95
   },
-  "catatan": "Set terpisah Korea diukur 100% saat dibekukan; ambang diberi ruang 5 poin. Set tahan 2 (32 baris) dibekukan pada 95/95 dengan angka yang sama, bukan dari pengukuran. Set tahan 3 (41 baris) diukur 100,0% baris dan 100,0% kata pada putaran pertama yang bersih, lalu dibekukan di 95/95. Set gaya modern (44 baris dihitung) diukur 97,7% baris dan 98,9% kata; ambangnya 95/95. Jangan turunkan tanpa alasan yang dilaporkan."
+  "catatan": "Set terpisah Korea diukur 100% saat dibekukan; ambang diberi ruang 5 poin. Set tahan 2 (32 baris) dibekukan pada 95/95 dengan angka yang sama, bukan dari pengukuran. Set tahan 3 (41 baris) diukur 100,0% baris dan 100,0% kata pada putaran pertama yang bersih, lalu dibekukan di 95/95; satu baris (야속한) ikut berubah karena kebijakan Opsi A, acuannya diperbarui dengan alasan di docs/SUMBER-GOLDEN-KOREA.md. Set tahan 4 (38 baris sintetis bergaya lirik, ditulis setelah Opsi A diputuskan) diukur 100,0% baris dan 100,0% kata pada putaran pertama; ambangnya 95/95. Set gaya modern (50 baris dihitung setelah Opsi A, 2 baris ragu) diukur 100,0% baris dan 100,0% kata; ambangnya 95/95. Jangan turunkan tanpa alasan yang dilaporkan."
 }

@@ -18,6 +18,10 @@
  * - `korea-modern.jsonl` — baris sintetis bergaya lirik modern (akhiran -해,
  *   partikel, kata serapan, campuran Latin). Baris `ragu: true` tidak dihitung
  *   dan masuk daftar periksa; sisanya diukur terpisah dari set sastra.
+ * - `korea-tahan-4.jsonl` — set tahan keempat, ditulis setelah kebijakan
+ *   Opsi A (-해) diputuskan supaya perubahan aturan itu punya pengukuran yang
+ *   belum pernah dilihat. Isinya sintetis bergaya lirik dengan -해/-했어/-할래
+ *   dan 체언 ㅎ; acuan tiap baris mengutip pasal. Bukan bahan penyetelan.
  *
  * `korea-perlu-diperiksa.jsonl` menampung baris yang bacaannya belum
  * terverifikasi. Baris itu tidak dihitung sama sekali; berkasnya hanya untuk
@@ -41,6 +45,7 @@ const BERKAS_TERPISAH = join(FOLDER, "korea-terpisah.jsonl");
 const BERKAS_TAHAN = join(FOLDER, "korea-tahan.jsonl");
 const BERKAS_TAHAN_2 = join(FOLDER, "korea-tahan-2.jsonl");
 const BERKAS_TAHAN_3 = join(FOLDER, "korea-tahan-3.jsonl");
+const BERKAS_TAHAN_4 = join(FOLDER, "korea-tahan-4.jsonl");
 const BERKAS_MODERN = join(FOLDER, "korea-modern.jsonl");
 const BERKAS_RAGU = join(FOLDER, "korea-perlu-diperiksa.jsonl");
 const BERKAS_AMBANG = join(FOLDER, "korea-ambang.json");
@@ -62,6 +67,10 @@ interface Ambang {
     kata: number;
   };
   tahan3?: {
+    baris: number;
+    kata: number;
+  };
+  tahan4?: {
     baris: number;
     kata: number;
   };
@@ -126,6 +135,7 @@ function tulisLaporan(
   tahan: LaporanKorea,
   tahan2: LaporanKorea,
   tahan3: LaporanKorea,
+  tahan4: LaporanKorea,
   modern: LaporanKorea,
   ambang: Ambang,
   ragu: Pasangan[],
@@ -163,15 +173,17 @@ function tulisLaporan(
     "Yang tidak ditebak mesin dan karena itu lewat `data/overrides-korea.json`:",
     "ㄴ 첨가 (학여울, 꽃잎, 못잊어), kata majemuk ㄴ+ㄹ (신문로), ㄹㄹ pada 갈잎,",
     "dan ㅎ awal morfem yang tetap ditulis h (집현전). Nama diri tidak punya",
-    "logika khusus.",
+    "logika khusus. Kebijakan Opsi A untuk `-해/-했/-하` (aspirasi tanpa `h`",
+    "pada 용언, 체언 tetap `h` lewat daftar kecil di mesin) ada di",
+    "`docs/KEBIJAKAN-KOREA-HA.md`.",
     "",
     "## Ringkasan set sastra",
     "",
-    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Tahan 3 (${tahan3.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
-    "| --- | --- | --- | --- | --- | --- |",
-    `| Akurasi baris (spasi) | ${terpisah.akurasiBaris.toFixed(1)}% | ${tahan.akurasiBaris.toFixed(1)}% | ${tahan2.akurasiBaris.toFixed(1)}% | ${tahan3.akurasiBaris.toFixed(1)}% | ${pengembangan.akurasiBaris.toFixed(1)}% |`,
-    `| Akurasi baris (longgar) | ${terpisah.akurasiBarisLonggar.toFixed(1)}% | ${tahan.akurasiBarisLonggar.toFixed(1)}% | ${tahan2.akurasiBarisLonggar.toFixed(1)}% | ${tahan3.akurasiBarisLonggar.toFixed(1)}% | ${pengembangan.akurasiBarisLonggar.toFixed(1)}% |`,
-    `| Akurasi kata | ${terpisah.akurasiKata.toFixed(1)}% | ${tahan.akurasiKata.toFixed(1)}% | ${tahan2.akurasiKata.toFixed(1)}% | ${tahan3.akurasiKata.toFixed(1)}% | ${pengembangan.akurasiKata.toFixed(1)}% |`,
+    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Tahan 3 (${tahan3.totalBaris}) | Tahan 4 (${tahan4.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    `| Akurasi baris (spasi) | ${terpisah.akurasiBaris.toFixed(1)}% | ${tahan.akurasiBaris.toFixed(1)}% | ${tahan2.akurasiBaris.toFixed(1)}% | ${tahan3.akurasiBaris.toFixed(1)}% | ${tahan4.akurasiBaris.toFixed(1)}% | ${pengembangan.akurasiBaris.toFixed(1)}% |`,
+    `| Akurasi baris (longgar) | ${terpisah.akurasiBarisLonggar.toFixed(1)}% | ${tahan.akurasiBarisLonggar.toFixed(1)}% | ${tahan2.akurasiBarisLonggar.toFixed(1)}% | ${tahan3.akurasiBarisLonggar.toFixed(1)}% | ${tahan4.akurasiBarisLonggar.toFixed(1)}% | ${pengembangan.akurasiBarisLonggar.toFixed(1)}% |`,
+    `| Akurasi kata | ${terpisah.akurasiKata.toFixed(1)}% | ${tahan.akurasiKata.toFixed(1)}% | ${tahan2.akurasiKata.toFixed(1)}% | ${tahan3.akurasiKata.toFixed(1)}% | ${tahan4.akurasiKata.toFixed(1)}% | ${pengembangan.akurasiKata.toFixed(1)}% |`,
     "",
     "## Gaya modern (terpisah)",
     "",
@@ -182,6 +194,7 @@ function tulisLaporan(
     "",
     `Ambang CI: **${ambang.baris}%** baris · **${ambang.kata}%** kata pada set terpisah;`,
     `tahan 2 **${ambang.tahan2?.baris ?? ambang.baris}%**, tahan 3 **${ambang.tahan3?.baris ?? ambang.baris}%**,`,
+    `tahan 4 **${ambang.tahan4?.baris ?? ambang.baris}%**,`,
     `gaya modern **${ambang.modern?.baris ?? ambang.baris}%** (per metrik yang sama).`,
     "Set tahan tidak dipakai menyetel aturan; kegagalannya dilaporkan apa adanya.",
     "",
@@ -189,6 +202,7 @@ function tulisLaporan(
     ...ringkasan("Set tahan", tahan),
     ...ringkasan("Set tahan 2", tahan2),
     ...ringkasan("Set tahan 3", tahan3),
+    ...ringkasan("Set tahan 4", tahan4),
     ...ringkasan("Set pengembangan", pengembangan),
     ...ringkasan("Set gaya modern", modern),
     "## Baris set terpisah yang belum cocok",
@@ -206,6 +220,10 @@ function tulisLaporan(
     "## Baris set tahan 3 yang belum cocok",
     "",
     ...tabelSalah(tahan3),
+    "",
+    "## Baris set tahan 4 yang belum cocok",
+    "",
+    ...tabelSalah(tahan4),
     "",
     "## Baris set pengembangan yang belum cocok",
     "",
@@ -230,6 +248,7 @@ describe("golden set Korea", () => {
   let tahan2: Pasangan[];
   let ragu: Pasangan[];
   let tahan3: Pasangan[];
+  let tahan4: Pasangan[];
   let modern: Pasangan[];
 
   beforeAll(async () => {
@@ -240,20 +259,24 @@ describe("golden set Korea", () => {
     tahan2 = await bacaJsonl(BERKAS_TAHAN_2);
     ragu = await bacaJsonl(BERKAS_RAGU);
     tahan3 = await bacaJsonl(BERKAS_TAHAN_3);
+    tahan4 = await bacaJsonl(BERKAS_TAHAN_4);
     // Baris ragu di set modern dipisah: tidak dihitung, ikut daftar periksa.
     const modernMentah = await bacaJsonl(BERKAS_MODERN);
     modern = modernMentah.filter((r) => r.ragu !== true);
     ragu = [...ragu, ...modernMentah.filter((r) => r.ragu === true)];
 
     expect(ragu.every((r) => r.ragu === true)).toBe(true);
-    for (const daftar of [pengembangan, terpisah, tahan, tahan2, tahan3, modern]) {
+    for (const daftar of [pengembangan, terpisah, tahan, tahan2, tahan3, tahan4, modern]) {
       expect(daftar.every((r) => r.ragu !== true)).toBe(true);
     }
-    // Set tahan 2 dan 3 harus bisa ditelusuri ke sumber domain publiknya.
-    for (const daftar of [tahan2, tahan3]) {
+    // Set tahan 2, 3, dan 4 harus bisa ditelusuri ke sumbernya, dan tiap baris
+    // tahan 4 mengutip pasal di `catatan`.
+    for (const daftar of [tahan2, tahan3, tahan4]) {
       expect(daftar.every((r) => typeof r.sumber === "string" && r.sumber.length > 0)).toBe(true);
     }
+    expect(tahan4.every((r) => typeof r.catatan === "string" && r.catatan.length > 0)).toBe(true);
     expect(tahan3.length).toBeGreaterThanOrEqual(40);
+    expect(tahan4.length).toBeGreaterThanOrEqual(30);
     expect(modern.length).toBeGreaterThanOrEqual(40);
   });
 
@@ -264,6 +287,7 @@ describe("golden set Korea", () => {
     const hasilTahan = bandingkanKorea(tahan, jalankan);
     const hasilTahan2 = bandingkanKorea(tahan2, jalankan);
     const hasilTahan3 = bandingkanKorea(tahan3, jalankan);
+    const hasilTahan4 = bandingkanKorea(tahan4, jalankan);
     const hasilModern = bandingkanKorea(modern, jalankan);
     const ambang = await bacaAmbang(hasilTerpisah);
 
@@ -275,6 +299,7 @@ describe("golden set Korea", () => {
         hasilTahan,
         hasilTahan2,
         hasilTahan3,
+        hasilTahan4,
         hasilModern,
         ambang,
         ragu,
@@ -287,6 +312,7 @@ describe("golden set Korea", () => {
         `Korea tahan     · ${hasilTahan.barisCocok}/${hasilTahan.totalBaris} · baris ${hasilTahan.akurasiBaris.toFixed(1)}% · kata ${hasilTahan.akurasiKata.toFixed(1)}%\n` +
         `Korea tahan 2   · ${hasilTahan2.barisCocok}/${hasilTahan2.totalBaris} · baris ${hasilTahan2.akurasiBaris.toFixed(1)}% · kata ${hasilTahan2.akurasiKata.toFixed(1)}%\n` +
         `Korea tahan 3   · ${hasilTahan3.barisCocok}/${hasilTahan3.totalBaris} · baris ${hasilTahan3.akurasiBaris.toFixed(1)}% · kata ${hasilTahan3.akurasiKata.toFixed(1)}%\n` +
+        `Korea tahan 4   · ${hasilTahan4.barisCocok}/${hasilTahan4.totalBaris} · baris ${hasilTahan4.akurasiBaris.toFixed(1)}% · kata ${hasilTahan4.akurasiKata.toFixed(1)}%\n` +
         `Korea modern    · ${hasilModern.barisCocok}/${hasilModern.totalBaris} · baris ${hasilModern.akurasiBaris.toFixed(1)}% · kata ${hasilModern.akurasiKata.toFixed(1)}%\n` +
         `Korea pengembangan · ${hasilPengembangan.barisCocok}/${hasilPengembangan.totalBaris} · baris ${hasilPengembangan.akurasiBaris.toFixed(1)}% · kata ${hasilPengembangan.akurasiKata.toFixed(1)}%\n`,
     );
@@ -296,6 +322,7 @@ describe("golden set Korea", () => {
       ...hasilTahan.salah,
       ...hasilTahan2.salah,
       ...hasilTahan3.salah,
+      ...hasilTahan4.salah,
     ]) {
       process.stdout.write(`  ✗ ${s.ko}\n    acuan: ${s.acuan}\n    hasil: ${s.hasil}\n`);
     }
@@ -311,6 +338,11 @@ describe("golden set Korea", () => {
     const ambangTahan3 = ambang.tahan3 ?? { baris: ambang.baris, kata: ambang.kata };
     expect(hasilTahan3.akurasiBaris).toBeGreaterThanOrEqual(ambangTahan3.baris);
     expect(hasilTahan3.akurasiKata).toBeGreaterThanOrEqual(ambangTahan3.kata);
+
+    // Set tahan 4: pengukuran bersih untuk kebijakan Opsi A (-해).
+    const ambangTahan4 = ambang.tahan4 ?? { baris: ambang.baris, kata: ambang.kata };
+    expect(hasilTahan4.akurasiBaris).toBeGreaterThanOrEqual(ambangTahan4.baris);
+    expect(hasilTahan4.akurasiKata).toBeGreaterThanOrEqual(ambangTahan4.kata);
 
     const ambangModern = ambang.modern ?? { baris: ambang.baris, kata: ambang.kata };
     expect(hasilModern.akurasiBaris).toBeGreaterThanOrEqual(ambangModern.baris);
