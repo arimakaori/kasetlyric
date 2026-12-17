@@ -274,7 +274,17 @@ Halaman `#/zh` memuat data itu **hanya setelah** pengguna menekan Romanisasi dan
 menyetujui dialog yang menyebut ukuran unduhan; setelah itu berkas di-cache
 peramban dan kunjungan berikutnya tidak menanyakan lagi. Rute lain (`#/`,
 `#/en`, `#/ko`, `#/ja`) tidak boleh meminta berkas ini; `npm run uji:browser`
-memeriksanya.
+memeriksanya lewat lapisan jaringan CDP (permintaan berasal dari Worker, jadi
+tidak muncul di `performance.getEntriesByType('resource')` halaman).
+
+Unduhan, `JSON.parse`, pembangunan indeks, dan pencocokan semuanya berjalan di
+Worker (`src/worker/mandarin.worker.ts`); UI tidak pernah menyentuh data 3,29 MB.
+Hasil ukur `npm run uji:browser` (Chrome headless, dev server, mesin pengembang):
+tanpa throttle `JSON.parse` 9 ms dan `muatDataMandarin` 169 ms; dengan
+`Emulation.setCPUThrottlingRate` 4x `JSON.parse` 12,3 ms dan `muatDataMandarin`
+293,4 ms. `performance.memory` di halaman saat itu 12,9 MB (batas heap 4075 MB);
+itu heap UI, bukan heap Worker, dan memori Worker belum terukur. Angka 4x adalah
+perkiraan kasar CPU lambat, bukan pengukuran ponsel sungguhan.
 
 ## Platform
 

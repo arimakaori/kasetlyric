@@ -52,8 +52,8 @@ export const en: KamusTeks = {
     zh: {
       nama: "Mandarin",
       aksara: "中文",
-      deskripsi: "Find synced lyrics and download right away.",
-      lencana: "Download only",
+      deskripsi: "Romanize to Hanyu Pinyin, then download.",
+      lencana: "Pinyin + download",
     },
     ko: {
       nama: "Korean",
@@ -80,6 +80,8 @@ export const en: KamusTeks = {
     hanyaUnduh: "This page only downloads the original lyrics. There is no romanization step.",
     koreaBatas:
       "Readings for special compounds (신문로, 꽃잎) and personal names come from an exception list. Check the result before downloading.",
+    mandarinBatas:
+      "Word splitting follows CC-CEDICT entries, not the full 正词法 rules: 天亮了 becomes tiānliàng le. 一/不 keep their original tones, and third-tone sandhi is never written. Check the result before downloading.",
   },
 
   kepala: {
@@ -107,6 +109,7 @@ export const en: KamusTeks = {
     pratinjau: "Preview",
     unduh: "Download",
     kamus: "Dictionary",
+    data: "Pinyin data",
     catatan: "Notes",
     opsiGaya: "Style options",
   },
@@ -133,6 +136,8 @@ export const en: KamusTeks = {
     lencanaContoh: "Layout",
     edit: "Edit romaji",
     editBaris: "Edit romaji, line {baris}",
+    editPinyin: "Edit pinyin",
+    editBarisPinyin: "Edit pinyin, line {baris}",
     kosongWaktu: "No time",
   },
 
@@ -161,6 +166,21 @@ export const en: KamusTeks = {
     },
   },
 
+  modePinyin: {
+    pinyin: {
+      label: "Pinyin only",
+      keterangan: "Timestamps kept, original text replaced with pinyin.",
+    },
+    duaBaris: {
+      label: "Two lines",
+      keterangan: "Original text, then pinyin, on the same timestamp.",
+    },
+    pinyinBertag: {
+      label: "Pinyin + tag",
+      keterangan: "Pinyin only, plus the [re:KasetLyric] metadata tag.",
+    },
+  },
+
   kamus: {
     judul: "UniDic dictionary",
     ukuran: "44 MB",
@@ -180,6 +200,30 @@ export const en: KamusTeks = {
     faseBelum: "Not loaded",
     faseKonfirmasi: "Needs download",
     faseGagal: "Failed",
+  },
+
+  dataMandarin: {
+    judul: "Pinyin data",
+    judulDialog: "Download pinyin data",
+    dialogIsi:
+      "Pinyin romanization needs the reading data ({mentah}). This site serves the compressed copy, about {gzip}. Once it is stored on this device, further visits do not download it again.",
+    dialogRinci: "raw {mentah} · compressed {gzip} · stored in the browser cache",
+    setuju: "Download and romanize",
+    batal: "Cancel",
+    faseBelum: "Not downloaded",
+    faseTersimpan: "Stored",
+    faseMengunduh: "Downloading",
+    faseMenyiapkan: "Preparing",
+    faseSiap: "Ready",
+    faseGagal: "Failed",
+    belumTeks: "It is only fetched after you press Romanize and accept the size.",
+    tersimpanTeks: "The file is already on this device. Romanizing needs no new download.",
+    mengunduh: "Downloading pinyin data",
+    menyiapkanTeks:
+      "Building the word and character index in the background. The tab stays usable.",
+    siapTeks: "Ready · prepared in {parse} ms parse + {muat} ms index.",
+    siapTeksSingkat: "Ready to use.",
+    gagalTeks: "The pinyin data failed to load. Check your connection, then press Romanize again.",
   },
 
   gaya: {
@@ -208,6 +252,28 @@ export const en: KamusTeks = {
     contohLintasHidup: "on",
   },
 
+  gayaMandarin: {
+    nada: "Tone style",
+    nadaTanda: "Tone marks",
+    nadaAngka: "Tone numbers",
+    nadaTanpa: "No tones",
+    nadaCatatan:
+      "Tone marks sit on the main vowel. Tone numbers use 1–5 and the toneless style drops them; both only change how the reading is written.",
+    sandhi: "一/不 sandhi",
+    sandhiStandar: "Original tones",
+    sandhiTulis: "Write sandhi",
+    sandhiCatatan:
+      "The default follows GB/T 16159-2012: 一 and 不 keep their original tones. Third-tone sandhi is never written.",
+    varianShei: "Reading of 谁",
+    shei: "shéi",
+    shui: "shuí",
+    sheiCatatan:
+      "Both are valid: shéi is the spoken form, shuí the dictionary form. It is the only per-character reading offered as an option.",
+    kapitalAwal: "Capitalize line starts",
+    kapitalMati: "off",
+    kapitalHidup: "on",
+  },
+
   status: {
     siap: "Ready",
     lewat: "Skipped",
@@ -227,6 +293,9 @@ export const en: KamusTeks = {
     umum: "Something went wrong. Try again.",
     kamusGagal: "The dictionary failed to load. Check your connection and try again.",
     kamusTidakTersimpan: "The dictionary could not be stored on this device.",
+    dataGagal: "The pinyin data failed to load. Check your connection and try again.",
+    dataTidakTersimpan:
+      "The pinyin data could not be stored on this device; the next visit will download it again.",
     lrclibWaktu: "LRCLIB did not answer within 8 seconds. Try again.",
     lrclibJaringan: "Could not reach LRCLIB. Check your connection.",
     lrclibHttp: "LRCLIB rejected the request (HTTP {status}).",
@@ -241,6 +310,8 @@ export const en: KamusTeks = {
     dimuat: "Loaded: {judul} — {artis}",
     dimuatTanpaWaktu: "Loaded without timestamps: {judul} — {artis}",
     tungguKamus: "Romanization is waiting for the dictionary download.",
+    gagalData: "The pinyin data failed to load, so romanization did not run.",
+    tungguData: "Romanization is waiting for you to accept the pinyin data.",
   },
 
   catatanPanel: {

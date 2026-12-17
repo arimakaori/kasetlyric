@@ -41,6 +41,9 @@ const URL_UJI = `${URL_DASAR}#/ja`;
  */
 const SUMBER_BERAT = "kamus|lindera|wasm|romanisasi\\.worker";
 
+/** Berkas data pinyin: hanya boleh diminta halaman Mandarin, setelah disetujui. */
+const SUMBER_DATA_MANDARIN = "data-mandarin/pinyin\\.json";
+
 const CONTOH_LRC = [
   "[ti:Uji Asap]",
   "[ar:KasetLyric]",
@@ -57,6 +60,18 @@ const CONTOH_LRC_KO = [
   "[00:01.00]사랑해 너를",
   "[00:04.00]신문로에서 만나",
   "[00:07.00]YES YES, 좋아",
+].join("\n");
+
+/**
+ * Contoh Mandarin: kata kamus, apostrof 隔音符号, dan baris Latin. Judul dan
+ * artis sengaja pendek supaya nama unduhan tanpa nada mudah diperiksa.
+ */
+const CONTOH_LRC_ZH = [
+  "[ti:夜空]",
+  "[ar:星星]",
+  "[00:01.00]夜空的星星在闪烁",
+  "[00:04.00]西安的天空",
+  "[00:07.00]YES YES, 我不会停下",
 ].join("\n");
 
 const tidur = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
@@ -77,6 +92,7 @@ async function tungguPort() {
 function hubungkan(wsUrl) {
   const soket = new WebSocket(wsUrl);
   const menunggu = new Map();
+  const pendengar = new Map();
   let nomor = 0;
 
   const siap = new Promise((selesai, gagal) => {
@@ -86,6 +102,13 @@ function hubungkan(wsUrl) {
 
   soket.addEventListener("message", (peristiwa) => {
     const pesan = JSON.parse(peristiwa.data);
+
+    if (pesan.id === undefined) {
+      const daftar = pendengar.get(pesan.method);
+      if (daftar) for (const fn of daftar) fn(pesan.params);
+      return;
+    }
+
     const tunggu = menunggu.get(pesan.id);
     if (!tunggu) return;
     menunggu.delete(pesan.id);
@@ -93,14 +116,22 @@ function hubungkan(wsUrl) {
     else tunggu.selesai(pesan.result);
   });
 
-  const kirim = (method, params = {}) =>
+  const kirim = (method, params = {}, sessionId) =>
     new Promise((selesai, gagal) => {
       nomor += 1;
       menunggu.set(nomor, { selesai, gagal });
-      soket.send(JSON.stringify({ id: nomor, method, params }));
+      const pesan = { id: nomor, method, params };
+      if (sessionId) pesan.sessionId = sessionId;
+      soket.send(JSON.stringify(pesan));
     });
 
-  return { siap, kirim, tutup: () => soket.close() };
+  const dengar = (method, fn) => {
+    const daftar = pendengar.get(method) ?? new Set();
+    daftar.add(fn);
+    pendengar.set(method, daftar);
+  };
+
+  return { siap, kirim, dengar, tutup: () => soket.close() };
 }
 
 async function evaluasi(sesi, ekspresi) {
@@ -124,16 +155,45 @@ async function tungguSampai(sesi, ekspresi, batasMs, label) {
   throw new Error(`Waktu habis menunggu: ${label}`);
 }
 
-/** Buka tab baru pada hash tertentu; tiap tab punya sesi CDP sendiri. */
-async function bukaTab(hash) {
+/**
+ * Buka tab baru pada hash tertentu dan pasang pemantau jaringan sebelum
+ * navigasi. Permintaan pinyin.json dihitung di lapisan jaringan CDP, bukan
+ * `performance.getEntriesByType('resource')`, karena unduhan dilakukan Worker
+ * dan entri resource-nya tidak muncul di timeline halaman.
+ *
+ * `sebelumNavigasi` opsional untuk menyalakan emulasi (mis. batas CPU 4x).
+ */
+async function bukaTab(hash, sebelumNavigasi) {
   const target = await (
-    await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_DASAR + hash)}`, {
-      method: "PUT",
-    })
+    await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: "PUT" })
   ).json();
   const sesi = hubungkan(target.webSocketDebuggerUrl);
   await sesi.siap;
   await sesi.kirim("Runtime.enable");
+  await sesi.kirim("Page.enable");
+  await sesi.kirim("Network.enable");
+
+  const hitung = { pinyin: 0 };
+  sesi.dengar("Network.requestWillBeSent", (peristiwa) => {
+    const alamat = peristiwa.request?.url ?? "";
+    if (alamat.includes("data-mandarin/pinyin.json")) hitung.pinyin += 1;
+  });
+  sesi.jaringan = hitung;
+
+  // Permintaan dari Worker terjadi di target terpisah; pasang Network di setiap
+  // sesi Worker yang otomatis ditempelkan supaya tetap terhitung.
+  sesi.dengar("Target.attachedToTarget", (peristiwa) => {
+    if (peristiwa.targetInfo?.type !== "worker") return;
+    void sesi.kirim("Network.enable", {}, peristiwa.sessionId).catch(() => {});
+  });
+  await sesi.kirim("Target.setAutoAttach", {
+    autoAttach: true,
+    waitForDebuggerOnStart: false,
+    flatten: true,
+  });
+
+  if (sebelumNavigasi) await sebelumNavigasi(sesi);
+  await sesi.kirim("Page.navigate", { url: URL_DASAR + hash });
   return sesi;
 }
 
@@ -146,6 +206,36 @@ function hitungSumberBerat(sesi) {
     )}).test(r.name)).length`,
   );
 }
+
+/** Hitung permintaan berkas data pinyin. Rute selain `#/zh` harus nol. */
+async function hitungPermintaanData(sesi) {
+  return sesi.jaringan.pinyin;
+}
+
+/** Tempel teks LRC ke textarea seperti pengguna. */
+function tempelLrc(teks) {
+  return `(() => {
+    const area = document.querySelector('#tempel-lrc');
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    setter.call(area, ${JSON.stringify(teks)});
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`;
+}
+
+/** Cegat `HTMLAnchorElement.click` supaya nama unduhan bisa dibaca tanpa disk. */
+const CEGAT_UNDUH = `(() => {
+  window.__unduhan = [];
+  if (!window.__cegatUnduh) {
+    const asli = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      window.__unduhan.push(this.download);
+      return asli.call(this);
+    };
+    window.__cegatUnduh = true;
+  }
+  return true;
+})()`;
 
 async function main() {
   const profil = PROFIL_TETAP || (await mkdtemp(join(tmpdir(), "kasetlyric-asap-")));
@@ -175,6 +265,7 @@ async function main() {
       ["#/", ".kartu-bahasa a"],
       ["#/en", "#nama-file"],
       ["#/ko", "#tempel-lrc"],
+      ["#/zh", "#seksi-data"],
     ]) {
       const tab = await bukaTab(hash);
       try {
@@ -186,9 +277,17 @@ async function main() {
         );
         await tidur(2_000);
         const berat = await hitungSumberBerat(tab);
-        process.stdout.write(`isolasi ${hash}: ${berat} sumber kamus/wasm/worker\n`);
+        const data = await hitungPermintaanData(tab);
+        process.stdout.write(
+          `isolasi ${hash}: ${berat} sumber kamus/wasm/worker · ${data} permintaan data pinyin\n`,
+        );
         if (berat !== 0) {
           throw new Error(`${hash} memuat sumber yang seharusnya hanya ada di halaman Jepang.`);
+        }
+        // Data pinyin hanya boleh diminta setelah pengguna menyetujui dialog di
+        // `#/zh`. Membuka halaman saja tidak boleh memicu unduhan.
+        if (data !== 0) {
+          throw new Error(`${hash} meminta data pinyin sebelum disetujui.`);
         }
       } finally {
         tab.tutup();
@@ -277,6 +376,215 @@ async function main() {
         if (beratKorea !== 0) {
           throw new Error("#/ko memuat sumber berat; mesin Korea seharusnya mandiri.");
         }
+      } finally {
+        tab.tutup();
+      }
+    }
+
+    // Halaman Mandarin: data pinyin tidak boleh diambil sebelum tombol
+    // Romanisasi ditekan dan dialog disetujui. Setelah itu satu permintaan,
+    // tersimpan di Cache Storage, dan nama berkas memakai pinyin tanpa nada.
+    {
+      const tab = await bukaTab("#/zh");
+      try {
+        await tungguSampai(
+          tab,
+          "!!document.querySelector('#tempel-lrc')",
+          20_000,
+          "halaman Mandarin",
+        );
+
+        await evaluasi(tab, tempelLrc(CONTOH_LRC_ZH));
+        await tungguSampai(
+          tab,
+          "document.body.innerText.includes('夜空的星星在闪烁')",
+          10_000,
+          "pratinjau Mandarin",
+        );
+        await tungguSampai(
+          tab,
+          "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
+          10_000,
+          "tombol romanisasi Mandarin",
+        );
+
+        const sebelumDialog = await hitungPermintaanData(tab);
+        if (sebelumDialog !== 0) {
+          throw new Error(`Data pinyin diminta sebelum tombol Romanisasi: ${sebelumDialog}`);
+        }
+
+        await evaluasi(tab, "document.querySelector('#seksi-unggah .k-btn-utama').click(), true");
+        await tungguSampai(
+          tab,
+          "!!document.querySelector('.lapis-dialog .dialog')",
+          10_000,
+          "dialog konfirmasi data",
+        );
+
+        const dialog = await evaluasi(
+          tab,
+          `(() => {
+            const kotak = document.querySelector('.lapis-dialog .dialog');
+            const tombol = kotak.querySelectorAll('.dialog-aksi button');
+            return {
+              ukuran: /3[.,]3\\s*MB/.test(kotak.innerText),
+              duaTombol: tombol.length === 2,
+            };
+          })()`,
+        );
+        process.stdout.write(`mandarin dialog: ${JSON.stringify(dialog)}\n`);
+        if (!dialog.ukuran || !dialog.duaTombol) {
+          throw new Error(`Dialog data tidak sesuai: ${JSON.stringify(dialog)}`);
+        }
+
+        await tidur(1_000);
+        const sebelumSetuju = await hitungPermintaanData(tab);
+        if (sebelumSetuju !== 0) {
+          throw new Error(`Data pinyin diminta sebelum dialog disetujui: ${sebelumSetuju}`);
+        }
+
+        await evaluasi(tab, "document.querySelector('.dialog-aksi .k-btn-utama').click(), true");
+        await tungguSampai(
+          tab,
+          "document.querySelector('.data-mandarin')?.dataset.fase === 'siap'",
+          120_000,
+          "data pinyin siap",
+        );
+        await tungguSampai(
+          tab,
+          "document.body.innerText.includes('yèkōng de xīngxing zài shǎnshuò')",
+          30_000,
+          "hasil pinyin",
+        );
+
+        const ringkasZh = await evaluasi(
+          tab,
+          `(() => {
+            const teks = document.body.innerText;
+            return {
+              baris1: teks.includes('yèkōng de xīngxing zài shǎnshuò'),
+              apostrof: teks.includes("xī'ān de tiānkōng"),
+              latin: teks.includes('YES YES, wǒ bùhuì tíngxià'),
+            };
+          })()`,
+        );
+        process.stdout.write(`mandarin: ${JSON.stringify(ringkasZh)}\n`);
+
+        const gagalZh = Object.entries(ringkasZh).filter(([, nilai]) => !nilai);
+        if (gagalZh.length > 0) {
+          throw new Error(`Mandarin gagal: ${gagalZh.map(([k]) => k).join(", ")}`);
+        }
+
+        const permintaanZh = await hitungPermintaanData(tab);
+        process.stdout.write(`mandarin: ${permintaanZh} permintaan data pinyin\n`);
+        if (permintaanZh !== 1) {
+          throw new Error(`Data pinyin diminta ${permintaanZh} kali, seharusnya satu.`);
+        }
+
+        await evaluasi(tab, CEGAT_UNDUH);
+        await evaluasi(
+          tab,
+          "document.querySelector('#seksi-unduh .unduh-aksi .k-btn-utama').click(), true",
+        );
+        await tungguSampai(tab, "window.__unduhan.length > 0", 15_000, "nama berkas Mandarin");
+        const namaZh = await evaluasi(tab, "window.__unduhan[0]");
+        process.stdout.write(`unduh (Mandarin): ${namaZh}\n`);
+        if (namaZh !== "yekong - xingxing.lrc") {
+          throw new Error(`Nama berkas Mandarin tidak sesuai: ${namaZh}`);
+        }
+      } finally {
+        tab.tutup();
+      }
+    }
+
+    // Kunjungan kedua: data sudah di Cache Storage, jadi tombol Romanisasi
+    // langsung jalan tanpa dialog dan tanpa permintaan jaringan.
+    {
+      const tab = await bukaTab("#/zh");
+      try {
+        await tungguSampai(
+          tab,
+          "document.querySelector('.data-mandarin')?.dataset.fase === 'tersimpan'",
+          20_000,
+          "status tersimpan",
+        );
+        await evaluasi(tab, tempelLrc(CONTOH_LRC_ZH));
+        await tungguSampai(
+          tab,
+          "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
+          10_000,
+          "tombol romanisasi kunjungan kedua",
+        );
+        await evaluasi(tab, "document.querySelector('#seksi-unggah .k-btn-utama').click(), true");
+        await tidur(800);
+        const adaDialog = await evaluasi(tab, "!!document.querySelector('.lapis-dialog')");
+        if (adaDialog) {
+          throw new Error("Dialog muncul lagi padahal data sudah tersimpan.");
+        }
+        await tungguSampai(
+          tab,
+          "document.body.innerText.includes('yèkōng de xīngxing zài shǎnshuò')",
+          30_000,
+          "hasil pinyin kunjungan kedua",
+        );
+        const dataKedua = await hitungPermintaanData(tab);
+        process.stdout.write(
+          `mandarin kunjungan kedua: tanpa dialog · ${dataKedua} permintaan data\n`,
+        );
+        if (dataKedua !== 0) {
+          throw new Error(`Kunjungan kedua meminta data pinyin ${dataKedua} kali.`);
+        }
+      } finally {
+        tab.tutup();
+      }
+    }
+
+    // Ukur parse dan pembangunan indeks di Worker dengan CPU diperlambat 4x.
+    {
+      const tab = await bukaTab("#/zh", (sesi) =>
+        sesi.kirim("Emulation.setCPUThrottlingRate", { rate: 4 }),
+      );
+      try {
+        await tungguSampai(
+          tab,
+          "!!document.querySelector('#tempel-lrc')",
+          30_000,
+          "halaman Mandarin 4x",
+        );
+        await tungguSampai(
+          tab,
+          "document.querySelector('.data-mandarin')?.dataset.fase === 'tersimpan'",
+          20_000,
+          "status tersimpan 4x",
+        );
+        await evaluasi(tab, tempelLrc(CONTOH_LRC_ZH));
+        await tungguSampai(
+          tab,
+          "(() => { const b = document.querySelector('#seksi-unggah .k-btn-utama'); return !!b && !b.disabled; })()",
+          15_000,
+          "tombol romanisasi 4x",
+        );
+        await evaluasi(tab, "document.querySelector('#seksi-unggah .k-btn-utama').click(), true");
+        await tungguSampai(
+          tab,
+          "document.querySelector('.data-mandarin')?.dataset.fase === 'siap'",
+          60_000,
+          "data siap 4x",
+        );
+        const ukur = await evaluasi(
+          tab,
+          `(() => {
+            const kotak = document.querySelector('.data-mandarin');
+            const memori = performance.memory;
+            return {
+              parseMs: Number(kotak.dataset.parseMs),
+              muatMs: Number(kotak.dataset.muatMs),
+              heapMB: memori ? Math.round((memori.usedJSHeapSize / 1e6) * 10) / 10 : null,
+              batasMB: memori ? Math.round(memori.jsHeapSizeLimit / 1e6) : null,
+            };
+          })()`,
+        );
+        process.stdout.write(`mandarin 4x CPU: ${JSON.stringify(ukur)}\n`);
       } finally {
         tab.tutup();
       }

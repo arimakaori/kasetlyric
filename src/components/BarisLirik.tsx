@@ -10,13 +10,24 @@ interface BarisLirikProps {
   aktif?: boolean;
   /** Bila diisi, romaji bisa disunting inline. */
   onUbah?: (indeks: number, romaji: string) => void;
+  /** Istilah yang dipakai di label sunting; halaman Mandarin menulis pinyin. */
+  istilah?: "romaji" | "pinyin";
 }
 
-export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikProps) {
+export function BarisLirik({
+  baris,
+  indeks,
+  aktif = false,
+  onUbah,
+  istilah = "romaji",
+}: BarisLirikProps) {
   const { t } = useTeks();
   const [menyunting, setMenyunting] = useState(false);
   const [draf, setDraf] = useState(baris.romaji);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const labelSunting = istilah === "pinyin" ? t.pratinjau.editPinyin : t.pratinjau.edit;
+  const labelBaris = istilah === "pinyin" ? t.pratinjau.editBarisPinyin : t.pratinjau.editBaris;
 
   useEffect(() => {
     if (menyunting) {
@@ -54,7 +65,7 @@ export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikP
             ref={inputRef}
             className="baris-edit"
             value={draf}
-            aria-label={isi(t.pratinjau.editBaris, { baris: indeks + 1 })}
+            aria-label={isi(labelBaris, { baris: indeks + 1 })}
             onChange={(e) => setDraf(e.target.value)}
             onBlur={simpan}
             onKeyDown={(e) => {
@@ -72,7 +83,7 @@ export function BarisLirik({ baris, indeks, aktif = false, onUbah }: BarisLirikP
             type="button"
             className="baris-romaji baris-romaji-bisa-edit"
             onClick={() => setMenyunting(true)}
-            title={t.pratinjau.edit}
+            title={labelSunting}
           >
             {baris.romaji}
           </button>

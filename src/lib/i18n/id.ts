@@ -55,8 +55,8 @@ export const id = {
     zh: {
       nama: "Mandarin",
       aksara: "中文",
-      deskripsi: "Cari lirik bersinkron dan unduh langsung.",
-      lencana: "Unduh saja",
+      deskripsi: "Romanisasi ke Hanyu Pinyin, lalu unduh.",
+      lencana: "Pinyin + unduh",
     },
     ko: {
       nama: "Korea",
@@ -83,6 +83,8 @@ export const id = {
     hanyaUnduh: "Halaman ini hanya mengunduh lirik asli. Tidak ada langkah romanisasi.",
     koreaBatas:
       "Bacaan kata majemuk khusus (신문로, 꽃잎) dan nama diri memakai daftar pengecualian. Periksa hasil sebelum diunduh.",
+    mandarinBatas:
+      "Pemisahan kata mengikuti entri CC-CEDICT, bukan seluruh aturan 正词法: 天亮了 menjadi tiānliàng le. 一/不 memakai nada asli, sandhi nada ketiga tidak pernah ditulis. Periksa hasil sebelum diunduh.",
   },
 
   kepala: {
@@ -110,6 +112,7 @@ export const id = {
     pratinjau: "Pratinjau",
     unduh: "Unduh",
     kamus: "Kamus",
+    data: "Data pinyin",
     catatan: "Catatan",
     opsiGaya: "Opsi gaya",
   },
@@ -136,6 +139,8 @@ export const id = {
     lencanaContoh: "Tata letak",
     edit: "Sunting romaji",
     editBaris: "Sunting romaji, baris {baris}",
+    editPinyin: "Sunting pinyin",
+    editBarisPinyin: "Sunting pinyin, baris {baris}",
     kosongWaktu: "Tanpa waktu",
   },
 
@@ -163,6 +168,21 @@ export const id = {
     },
   },
 
+  modePinyin: {
+    pinyin: {
+      label: "Pinyin saja",
+      keterangan: "Timestamp dipertahankan, teks asli diganti pinyin.",
+    },
+    duaBaris: {
+      label: "Dua baris",
+      keterangan: "Teks asli lalu pinyin pada timestamp yang sama.",
+    },
+    pinyinBertag: {
+      label: "Pinyin + tag",
+      keterangan: "Pinyin saja, ditambah tag metadata [re:KasetLyric].",
+    },
+  },
+
   kamus: {
     judul: "Kamus UniDic",
     ukuran: "44 MB",
@@ -182,6 +202,29 @@ export const id = {
     faseBelum: "Belum dimuat",
     faseKonfirmasi: "Butuh unduhan",
     faseGagal: "Gagal",
+  },
+
+  dataMandarin: {
+    judul: "Data pinyin",
+    judulDialog: "Unduh data pinyin",
+    dialogIsi:
+      "Romanisasi pinyin butuh data bacaan {mentah}. Situs ini mengirim versi terkompresi, sekitar {gzip}. Setelah tersimpan di perangkat ini, kunjungan berikutnya tidak mengunduh lagi.",
+    dialogRinci: "mentah {mentah} · terkompresi {gzip} · disimpan di cache peramban",
+    setuju: "Unduh dan romanisasi",
+    batal: "Batal",
+    faseBelum: "Belum diunduh",
+    faseTersimpan: "Tersimpan",
+    faseMengunduh: "Mengunduh",
+    faseMenyiapkan: "Menyiapkan",
+    faseSiap: "Siap",
+    faseGagal: "Gagal",
+    belumTeks: "Berkasnya hanya diambil setelah kamu menekan Romanisasi dan menyetujui ukurannya.",
+    tersimpanTeks: "Berkas sudah ada di perangkat ini. Romanisasi tidak perlu mengunduh lagi.",
+    mengunduh: "Mengunduh data pinyin",
+    menyiapkanTeks: "Membangun indeks kata dan aksara di latar belakang. Tab tetap bisa dipakai.",
+    siapTeks: "Siap · penyiapan {parse} ms parse + {muat} ms indeks.",
+    siapTeksSingkat: "Siap dipakai.",
+    gagalTeks: "Data pinyin gagal dimuat. Periksa koneksi, lalu tekan Romanisasi lagi.",
   },
 
   gaya: {
@@ -210,6 +253,28 @@ export const id = {
     contohLintasHidup: "hidup",
   },
 
+  gayaMandarin: {
+    nada: "Gaya nada",
+    nadaTanda: "Tanda nada",
+    nadaAngka: "Angka nada",
+    nadaTanpa: "Tanpa nada",
+    nadaCatatan:
+      "Tanda nada diletakkan di vokal utama. Gaya angka memakai 1–5 dan gaya tanpa nada membuang angkanya; keduanya hanya mengubah tampilan.",
+    sandhi: "Sandhi 一/不",
+    sandhiStandar: "Nada asli",
+    sandhiTulis: "Tulis sandhi",
+    sandhiCatatan:
+      "Bawaan mengikuti GB/T 16159-2012: 一 dan 不 ditulis dengan nada aslinya. Sandhi nada ketiga tidak pernah ditulis.",
+    varianShei: "Bacaan 谁",
+    shei: "shéi",
+    shui: "shuí",
+    sheiCatatan:
+      "Dua-duanya sah: shéi bentuk lisan, shuí bentuk kamus. Ini satu-satunya bacaan per aksara yang dijadikan opsi.",
+    kapitalAwal: "Kapital di awal baris",
+    kapitalMati: "mati",
+    kapitalHidup: "hidup",
+  },
+
   status: {
     siap: "Siap",
     lewat: "Lewat",
@@ -229,6 +294,9 @@ export const id = {
     umum: "Terjadi kesalahan. Coba lagi.",
     kamusGagal: "Kamus gagal dimuat. Periksa koneksi lalu coba lagi.",
     kamusTidakTersimpan: "Kamus tidak bisa disimpan di perangkat ini.",
+    dataGagal: "Data pinyin gagal dimuat. Periksa koneksi lalu coba lagi.",
+    dataTidakTersimpan:
+      "Data pinyin tidak bisa disimpan di perangkat ini; kunjungan berikutnya akan mengunduh lagi.",
     lrclibWaktu: "LRCLIB tidak menjawab dalam 8 detik. Coba lagi.",
     lrclibJaringan: "Tidak bisa menghubungi LRCLIB. Periksa koneksi.",
     lrclibHttp: "LRCLIB menolak permintaan (HTTP {status}).",
@@ -246,6 +314,8 @@ export const id = {
     dimuat: "Dimuat: {judul} — {artis}",
     dimuatTanpaWaktu: "Dimuat tanpa timestamp: {judul} — {artis}",
     tungguKamus: "Romanisasi menunggu kamus diunduh.",
+    gagalData: "Data pinyin gagal dimuat. Romanisasi tidak dijalankan.",
+    tungguData: "Romanisasi menunggu data pinyin disetujui.",
   },
 
   catatanPanel: {

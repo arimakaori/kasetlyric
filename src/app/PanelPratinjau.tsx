@@ -11,10 +11,10 @@ interface PanelPratinjauProps {
   onPilihBaris: (indeks: number) => void;
   onPilihSumber: () => void;
   /** Bahasa contoh tata letak saat belum ada lirik. */
-  kode: "ja" | "ko";
+  kode: "ja" | "ko" | "zh";
 }
 
-const CONTOH: Record<"ja" | "ko", TipeBaris[]> = {
+const CONTOH: Record<"ja" | "ko" | "zh", TipeBaris[]> = {
   ja: [
     {
       waktu: "00:12.40",
@@ -55,6 +55,26 @@ const CONTOH: Record<"ja" | "ko", TipeBaris[]> = {
       status: "diedit",
     },
   ],
+  zh: [
+    {
+      waktu: "00:12.40",
+      asli: "夜空的星星在闪烁",
+      romaji: "yèkōng de xīngxing zài shǎnshuò",
+      status: "siap",
+    },
+    {
+      waktu: "00:18.10",
+      asli: "YES YES, 我不会停下",
+      romaji: "YES YES, wǒ bùhuì tíngxià",
+      status: "siap",
+    },
+    {
+      waktu: "00:23.75",
+      asli: "想陪在你身边",
+      romaji: "xiǎng péi zài nǐ shēnbiān",
+      status: "diedit",
+    },
+  ],
 };
 
 export function PanelPratinjau({
@@ -91,7 +111,13 @@ export function PanelPratinjau({
                   }}
                   role="presentation"
                 >
-                  <BarisLirik baris={b} indeks={i} aktif={aktif === i} onUbah={onUbahBaris} />
+                  <BarisLirik
+                    baris={b}
+                    indeks={i}
+                    aktif={aktif === i}
+                    onUbah={onUbahBaris}
+                    istilah={kode === "zh" ? "pinyin" : "romaji"}
+                  />
                 </div>
               ))}
             </ul>
@@ -106,7 +132,13 @@ export function PanelPratinjau({
             </div>
             <ul className="daftar-lirik">
               {CONTOH[kode].map((b, i) => (
-                <BarisLirik key={`contoh-${i}`} baris={b} indeks={i} aktif={i === 0} />
+                <BarisLirik
+                  key={`contoh-${i}`}
+                  baris={b}
+                  indeks={i}
+                  aktif={i === 0}
+                  istilah={kode === "zh" ? "pinyin" : "romaji"}
+                />
               ))}
             </ul>
           </div>

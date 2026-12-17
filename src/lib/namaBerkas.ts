@@ -29,6 +29,7 @@ export const NAMA_CADANGAN = "KasetLyric";
 /** Nama arsip batch per jenis halaman. */
 export const NAMA_ZIP_ROMAJI = "KasetLyric-romaji.zip";
 export const NAMA_ZIP_ROMAJA = "KasetLyric-romaja.zip";
+export const NAMA_ZIP_PINYIN = "KasetLyric-pinyin.zip";
 export const NAMA_ZIP_LIRIK = "KasetLyric-lirik.zip";
 
 /** Buang karakter tak terlihat: kendali C0/C1, zero-width, dan BOM. */

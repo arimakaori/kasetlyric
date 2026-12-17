@@ -17,7 +17,8 @@ Situs terdiri dari beranda dan empat halaman bahasa:
 | `#/` | Beranda: kartu bahasa, cara kerja, catatan privasi |
 | `#/ja` | Jepang: romanisasi UniDic penuh, unduh `.lrc`/`.zip` |
 | `#/ko` | Korea: romanisasi Revised Romanization, unduh `.lrc`/`.zip` |
-| `#/zh` `#/en` | Cari/unggah lirik bersinkron, unduh byte apa adanya |
+| `#/zh` | Mandarin: romanisasi pinyin (Unihan + CC-CEDICT), unduh `.lrc`/`.zip` |
+| `#/en` | Cari/unggah lirik bersinkron, unduh byte apa adanya |
 
 - Situs: <https://arimakaori.github.io/kasetlyric/>
 - Repo: <https://github.com/arimakaori/kasetlyric> (publik, karena Pages di akun
@@ -54,7 +55,7 @@ npm run build           # tsc --noEmit && vite build
 npm run typecheck       # tsc --noEmit
 npm run lint            # eslint .
 npm test                # vitest run (semua test)
-npm run evaluasi        # golden test Jepang + Korea + tulis docs/AKURASI*.md
+npm run evaluasi        # golden test Jepang + Korea + Mandarin, tulis docs/AKURASI*.md
 npm run uji:browser     # uji asap Chrome via CDP, butuh dev server jalan
 npm run format:write    # prettier
 ```
@@ -74,15 +75,21 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/app/useRute.ts` — berlangganan `hashchange`, menggulir ke atas tiap
   perpindahan.
 - `src/app/App.tsx` — `App` (tema/bahasa/grid + penyedia teks) dan `Kerangka`
-  (header, halaman aktif, footer). `HalamanJepang`, `HalamanKorea`, dan
-  `HalamanBahasa` dimuat lewat `React.lazy`.
+  (header, halaman aktif, footer). `HalamanJepang`, `HalamanKorea`,
+  `HalamanMandarin`, dan `HalamanBahasa` dimuat lewat `React.lazy`.
 - `src/app/jepang/HalamanJepang.tsx` — alur romanisasi penuh. Satu-satunya tempat
-  yang memakai `useRomanisasi`, jadi satu-satunya rute yang boleh memuat Worker,
-  WASM, dan kamus.
+  yang memakai `useRomanisasi`, jadi satu-satunya rute yang boleh memuat WASM
+  Lindera dan kamus UniDic.
 - `src/app/korea/HalamanKorea.tsx` — alur romanisasi RR Korea. Memakai mesin
   sinkron langsung di UI: tanpa Worker, tanpa kamus, tanpa jaringan.
-- `src/app/bahasa/HalamanBahasa.tsx` — template bersama `zh`/`en`. Bahasa
-  dipilih lewat prop `kode`, state diberi awalan kode tersebut.
+- `src/app/mandarin/HalamanMandarin.tsx` — alur romanisasi pinyin. Chunk sendiri;
+  Worker terpisah (`src/worker/mandarin.worker.ts`), panel `StatusData`,
+  `PilihanGayaMandarin`, `KonfirmasiData`, dan jembatan `src/app/useMandarin.ts`.
+  Data 3,29 MB hanya diminta setelah Romanisasi ditekan dan dialog disetujui,
+  lalu di-cache di Cache Storage (`kasetlyric-data-mandarin-v1`). `diperiksa`
+  menahan tombol sampai status cache pertama datang.
+- `src/app/bahasa/HalamanBahasa.tsx` — template unduh-saja untuk Inggris, state
+  diberi awalan kode bahasa.
 - `src/app/gudang.ts` — `useTersimpan(kunci, awal)` menyimpan state di objek
   modul supaya tidak hilang saat pindah rute. Hanya memori tab; tidak ada
   localStorage untuk lirik. Kunci selalu berawalan kode bahasa.
@@ -90,8 +97,8 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
   `punyaWaktu`. Dipakai bersama daftar hasil dan tombol unduh.
 - `src/components/PanelSumber.tsx`, `src/components/PratinjauTeks.tsx`,
   `src/app/PanelUnduh.tsx` — panel bersama. `bagianMode`, `aksi`, dan
-  `catatanTambah` opsional, jadi halaman non-Jepang tidak menampilkan kontrol
-  romanisasi.
+  `catatanTambah` opsional, jadi halaman Inggris tidak menampilkan kontrol
+  romanisasi. `PanelPratinjau` menerima `kode`/`istilah` untuk label pinyin.
 - `src/worker/romanisasi.worker.ts` — memegang WASM Lindera dan tokenizer. UI
   tidak pernah menyentuh analyzer langsung.
 - `src/lib/kamus/konstanta.ts` — `URL_KAMUS` memakai `import.meta.env.BASE_URL`,
@@ -118,6 +125,26 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/components/PilihanGayaKorea.tsx` — opsi Korea; contoh dihitung mesin RR.
 - `tests/korea.test.ts` (20 contoh resmi RR + blok 표준 발음법 제12항),
   `tests/golden-korea.test.ts`, `tests/opsiKorea.test.ts`.
+- `src/lib/romaji/mandarin.ts` — mesin pinyin (`buatRomanizerMandarin`,
+  `muatDataMandarin`). Urutan pembacaan: `BACAAAN_BAWAAN` → `kecuali` → Unihan →
+  CC-CEDICT; kata dan kecuali diperlakukan sama dalam longest-match; lookahead
+  negasi; `KATA_DI` untuk 的 dì. Default 一/不 nada asli, 谁 `shéi` (opsi
+  `varianShei: "shui"`), 多少 `duōshao` (kecuali sebelum 有), 得 netral berdiri
+  sendiri, 着/过/们 hanya digabung bila suku netral (`/5$/`). Jangan menyetel ke
+  set tahan.
+- `src/lib/opsiMandarin.ts` — opsi Mandarin (`gayaNada`, `sandhi`, `kapitalAwal`,
+  `varianShei`), localStorage `kasetlyric:opsi-mandarin`,
+  `VERSI_SKEMA_OPSI_MANDARIN = 2`. Sandhi mati secara bawaan.
+- `src/lib/mandarin/{konstanta,pesan,contoh}.ts` — URL, nama cache, ukuran
+  mentah/gzip, protokol Worker, dan contoh statis panel opsi (dijaga unit test
+  terhadap mesin).
+- `src/worker/mandarin.worker.ts` — unduh, Cache Storage, `JSON.parse`,
+  `muatDataMandarin`, romanisasi; semua di Worker. `public/data-mandarin/` berisi
+  `pinyin.json` (3.287.892 B), `README.md`, `LICENSE`.
+- `scripts/siapkan-data-mandarin.mjs` — builder manual data pinyin (pin SHA-256
+  Unihan 18.0.0 dan CC-CEDICT 2026-12-15), tidak pernah dipanggil build/predev.
+- `tests/mandarin.test.ts`, `tests/golden-mandarin.test.ts`,
+  `tests/golden/mandarin-ambang.json` (88/97 longgar/suku untuk set tahan).
 - `src/lib/opsiGaya.ts` — opsi gaya + localStorage (`kasetlyric:opsi-gaya`,
   `VERSI_SKEMA_OPSI`).
 - `src/lib/tema.ts` — tema (`sistem`/`gelap`/`terang`, kunci
@@ -134,7 +161,7 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `src/lib/namaBerkas.ts` — satu-satunya tempat pembentukan nama unduhan:
   `sanitasiNama` (NFKC, karakter terlarang → spasi, batas 80/60/120, nama
   perangkat Windows), `namaLrc`, `namaDariSuntingan`, `namaZip`, `namaUnik`,
-  serta `NAMA_ZIP_ROMAJI`/`NAMA_ZIP_ROMAJA`/`NAMA_ZIP_LIRIK`/`NAMA_CADANGAN`.
+  serta `NAMA_ZIP_ROMAJI`/`NAMA_ZIP_ROMAJA`/`NAMA_ZIP_PINYIN`/`NAMA_ZIP_LIRIK`/`NAMA_CADANGAN`.
 - `src/styles/tokens.css` — palet dan skala huruf, disalin dari
   `crates/kaset-desktop/src/theme.rs` proyek Kaset. `global.css` memuat tata
   letak: tiga kolom ≥1000px; kolom kiri sticky, dibatasi
@@ -150,7 +177,8 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 
 Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
 `docs/LIMITATIONS.md`, `docs/AKURASI.md`, `docs/AKURASI-KOREA.md`,
-`docs/SUMBER-GOLDEN-KOREA.md`, `docs/PERIKSA-PENUTUR-KOREA.md`.
+`docs/AKURASI-MANDARIN.md`, `docs/SUMBER-GOLDEN-KOREA.md`,
+`docs/SUMBER-GOLDEN-MANDARIN.md`, `docs/PERIKSA-PENUTUR-KOREA.md`.
 
 ## Keputusan yang sudah dikunci
 
@@ -182,15 +210,14 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
   dijalankan lebih dulu. Test lama yang mengharapkan `"abcdefg"` sudah diubah.
 - Nama zip: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`; batch
   Jepang `KasetLyric-romaji.zip`; batch Korea `KasetLyric-romaja.zip`; batch
-  Mandarin/Inggris `KasetLyric-lirik.zip`. Mandarin nanti memakai
-  `KasetLyric-pinyin.zip`.
-- Halaman non-Jepang mengunduh **byte mentah** yang tersimpan, bukan hasil
+  Mandarin `KasetLyric-pinyin.zip`; batch Inggris `KasetLyric-lirik.zip`.
+- Halaman Inggris mengunduh **byte mentah** yang tersimpan, bukan hasil
   `rakitLrc` — timestamp tidak boleh ditulis ulang. Dikunci
-  `tests/lirikSinkron.test.ts`. Pengecualian: halaman **Korea** memakai
-  `rakitLrc` seperti Jepang, karena isi barisnya diganti romaji.
-- Penyaringan lirik bersinkron hanya di halaman Mandarin/Inggris. Halaman Jepang
-  dan Korea tetap menerima lirik polos karena romanisasi berguna untuk teks apa
-  pun.
+  `tests/lirikSinkron.test.ts`. Halaman Jepang, Korea, dan Mandarin memakai
+  `rakitLrc` karena isi barisnya diganti romaji/pinyin.
+- Penyaringan lirik bersinkron hanya di halaman Inggris. Halaman Jepang, Korea,
+  dan Mandarin tetap menerima lirik polos karena romanisasi berguna untuk teks
+  apa pun.
 - Korea memakai Revised Romanization (국어의 로마자 표기법, 2000), huruf kecil,
   spasi sumber dipertahankan, aturan lintas spasi **mati** secara bawaan.
   경음화 tidak ditulis. Aturan ㅎ mengikuti 표준 발음법 제12항: 받침 [ㄷ]
@@ -224,15 +251,23 @@ Dokumen pendukung: `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
 - Halaman Korea punya chunk sendiri (`HalamanKorea`) dan mesinnya sinkron di UI.
   Jangan menambahkan Worker/kamus/jaringan ke sana; `uji:browser` memastikan
   `#/ko` memuat nol sumber berat.
+- Mandarin: label "Pinyin" (bukan "romaji"), nama berkas selalu memakai pinyin
+  tanpa nada (`gayaNada: "tanpa"`) sementara isi lirik mengikuti opsi nada; data
+  CC-BY-SA 4.0 (CEDICT) + Unicode License V3 (Unihan), atribusi di footer;
+  `pinyin.json` tidak diunduh build dan tidak diminta rute lain; dialog ukuran
+  menyebut angka mentah (3,3 MB) dan gzip (1,3 MB); tanpa dependensi baru.
 - Suntingan nama berkas bertahan sampai sumber lirik berganti; mengganti mode
   keluaran tidak menyentuhnya; kolom kosong kembali ke nama otomatis.
 - Ambang tata letak tiga kolom **1000px** (bukan 1024px). Di bawahnya panel unduh
   menempel di bawah layar.
 - `uji:browser` memakai selektor id/kelas, bukan teks tombol, dan memeriksa
   nama unduhan lewat `HTMLAnchorElement.prototype.click` yang dicegat. Skrip ini
-  juga memastikan `#/`, `#/en`, dan `#/ko` memuat **nol** permintaan ke
-  kamus/WASM/skrip Worker, sementara `#/ja` memuatnya, lalu menjalankan alur
-  romanisasi Korea dan Jepang.
+  juga memastikan `#/`, `#/en`, `#/ko`, dan `#/zh` memuat **nol** permintaan ke
+  kamus/WASM/skrip Worker dan **nol** permintaan data pinyin (dihitung lewat
+  `Network.requestWillBeSent` CDP, termasuk sesi Worker via
+  `Target.setAutoAttach`), sementara `#/ja` memuat sumber berat, lalu menjalankan
+  alur Korea, Mandarin (dialog → setuju → satu unduhan → `yekong - xingxing.lrc`,
+  kunjungan kedua tanpa dialog, ukur 4x CPU), dan Jepang.
 - Jangan mengubah mesin romanisasi, kamus, `data/`, `tests/golden/`, atau logika
   `src/worker/` saat mengerjakan halaman. `npm run evaluasi` harus tetap sama.
 - **Panah dan ikon tidak pernah diketik sebagai karakter.** Remah "Beranda" memakai

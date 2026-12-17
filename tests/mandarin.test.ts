@@ -15,6 +15,7 @@ import {
   normalisasiOpsiMandarin,
 } from "../src/lib/opsiMandarin";
 import type { OpsiMandarin } from "../src/lib/opsiMandarin";
+import { SEMUA_CONTOH } from "../src/lib/mandarin/contoh";
 import {
   buatRomanizerMandarin,
   muatDataMandarin,
@@ -253,6 +254,22 @@ describe("gaya keluaran", () => {
   it("mempertahankan teks non-Han di antara aksara", () => {
     expect(hasil("我 love 你")).toBe("wǒ love nǐ");
   });
+});
+
+/**
+ * Contoh di panel opsi gaya adalah teks tetap, karena menghitungnya di komponen
+ * berarti memuat data 3,3 MB hanya untuk membuka halaman. Uji ini yang menjaga
+ * teks itu tetap sama dengan keluaran mesin; kalau mesin berubah, tes gagal dan
+ * contohnya harus diperbarui.
+ */
+describe("contoh panel opsi gaya", () => {
+  for (const kelompok of SEMUA_CONTOH) {
+    for (const varian of kelompok.varian) {
+      it(`${kelompok.sumber} → ${varian.hasil} (${varian.nama})`, () => {
+        expect(hasil(kelompok.sumber, varian.opsi)).toBe(varian.hasil);
+      });
+    }
+  }
 });
 
 describe("aksara tradisional", () => {

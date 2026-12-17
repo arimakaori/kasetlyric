@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   NAMA_CADANGAN,
   NAMA_ZIP_LIRIK,
+  NAMA_ZIP_PINYIN,
   NAMA_ZIP_ROMAJA,
   NAMA_ZIP_ROMAJI,
   namaDariSuntingan,
@@ -128,6 +129,7 @@ describe("namaZip", () => {
   it("memakai nama arsip tetap per jenis halaman", () => {
     expect(NAMA_ZIP_ROMAJI).toBe("KasetLyric-romaji.zip");
     expect(NAMA_ZIP_ROMAJA).toBe("KasetLyric-romaja.zip");
+    expect(NAMA_ZIP_PINYIN).toBe("KasetLyric-pinyin.zip");
     expect(NAMA_ZIP_LIRIK).toBe("KasetLyric-lirik.zip");
   });
 });

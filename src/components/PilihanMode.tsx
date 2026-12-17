@@ -5,11 +5,25 @@ import type { ModeKeluaran } from "../lib/keluaran";
 interface PilihanModeProps {
   mode: ModeKeluaran;
   onUbah: (mode: ModeKeluaran) => void;
+  /**
+   * Halaman yang memakainya. Id mode tetap `romaji` karena itu kunci internal,
+   * tetapi labelnya mengikuti bahasa: halaman Mandarin menulis "pinyin".
+   */
+  kode?: "ja" | "ko" | "zh";
 }
 
-/** Pemilih mode keluaran; hanya dipakai halaman Jepang. */
-export function PilihanMode({ mode, onUbah }: PilihanModeProps) {
+/** Pemilih mode keluaran; dipakai halaman Jepang, Korea, dan Mandarin. */
+export function PilihanMode({ mode, onUbah, kode = "ja" }: PilihanModeProps) {
   const { t } = useTeks();
+
+  const label =
+    kode === "zh"
+      ? {
+          romaji: t.modePinyin.pinyin,
+          duaBaris: t.modePinyin.duaBaris,
+          romajiBertag: t.modePinyin.pinyinBertag,
+        }
+      : t.mode;
 
   return (
     <fieldset className="mode">
@@ -17,11 +31,7 @@ export function PilihanMode({ mode, onUbah }: PilihanModeProps) {
 
       {MODE_KELUARAN.map((id) => {
         const teks =
-          id === "romaji"
-            ? t.mode.romaji
-            : id === "dua-baris"
-              ? t.mode.duaBaris
-              : t.mode.romajiBertag;
+          id === "romaji" ? label.romaji : id === "dua-baris" ? label.duaBaris : label.romajiBertag;
         return (
           <label key={id} className="mode-opsi" data-aktif={mode === id ? "true" : "false"}>
             <input

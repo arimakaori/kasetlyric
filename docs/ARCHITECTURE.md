@@ -318,8 +318,6 @@ Perintah yang direncanakan: `npm run dev`, `npm run build`, `npm run preview`,
 ## 12. Yang secara sadar TIDAK dikerjakan
 
 - Backend, akun, basis data lirik, telemetri.
-- Romanisasi Korea dan Mandarin. Keduanya sudah punya halaman sendiri (§14),
-  tetapi hanya untuk mencari dan mengunduh lirik asli — tanpa transformasi.
 - Deploy, workflow Pages, branch `gh-pages`.
 - Sinkronisasi otomatis dengan aplikasi Kaset (tombol di app menunggu pemiliknya).
 
@@ -367,20 +365,25 @@ tidak dikenal jatuh ke beranda — halaman kosong lebih buruk daripada beranda.
 | `#/` | `app/beranda/Beranda.tsx` | di `index` | tidak pernah |
 | `#/ja` | `app/jepang/HalamanJepang.tsx` (lazy) | `HalamanJepang` | ya, satu-satunya |
 | `#/ko` | `app/korea/HalamanKorea.tsx` (lazy) | `HalamanKorea` | tidak pernah |
-| `#/zh` `#/en` | `app/bahasa/HalamanBahasa.tsx` (lazy) | `HalamanBahasa` | tidak pernah |
+| `#/zh` | `app/mandarin/HalamanMandarin.tsx` (lazy) | `HalamanMandarin` | Worker sendiri, data pinyin 3,29 MB hanya setelah disetujui |
+| `#/en` | `app/bahasa/HalamanBahasa.tsx` (lazy) | `HalamanBahasa` | tidak pernah |
 
 `HalamanJepang` memuat `useRomanisasi`, yang membuat Worker di `useEffect` —
 jadi chunk berisi Worker + `lindera-wasm`, dan kamus baru diunduh setelah
-pengguna menekan tombol konfirmasi. `HalamanBahasa` berbagi satu modul untuk
-Mandarin dan Inggris; bahasa dipilih lewat prop `kode`, bukan salinan komponen.
+pengguna menekan tombol konfirmasi. `HalamanBahasa` sekarang hanya dipakai
+Inggris: cari/unggah lirik bersinkron lalu unduh byte apa adanya.
 
 Halaman Korea dipisah dari `HalamanBahasa` karena ia punya langkah romanisasi
 sendiri: mesin RR berjalan langsung di UI (tanpa Worker, tanpa kamus, tanpa
 jaringan), opsi gayanya berbeda, dan unduhannya ditulis lewat `rakitLrc`.
-Menumpangkannya ke `HalamanBahasa` akan menyeret mesin Korea ke chunk yang juga
-dipakai `#/zh` dan `#/en`. Tombol Romanisasi di `PanelSumber` dan
-`PanelPratinjau` yang dipakai bersama tetap dipakai ulang, jadi tidak ada
-salinan alur.
+Halaman Mandarin juga dipisah, dengan chunk sendiri: Worker terpisah
+(`src/worker/mandarin.worker.ts`) memegang unduhan, `JSON.parse`, pembangunan
+indeks kata/aksara, dan romanisasi, sedangkan UI tidak pernah memegang data
+3,29 MB. Data hanya diminta setelah tombol Romanisasi ditekan **dan** dialog
+ukuran disetujui; sesudah itu tersimpan di Cache Storage (`kasetlyric-data-mandarin-v1`)
+supaya kunjungan berikutnya tidak menanyakan lagi. Tombol Romanisasi di
+`PanelSumber` dan `PanelPratinjau` yang dipakai bersama tetap dipakai ulang, jadi
+tidak ada salinan alur.
 
 Kartu di beranda digambar dari `KODE_LAGU`, jadi tidak mungkin ada tautan ke
 halaman yang belum ada.
@@ -402,7 +405,8 @@ menghapus semuanya, sesuai janji privasi di README.
 
 State antarmuka yang memang milik pengguna dan bertahan antar sesi tetap di
 `localStorage` dengan kunci sendiri: `kasetlyric:tema`, `kasetlyric:grid`,
-`kasetlyric:bahasa`, `kasetlyric:opsi-gaya`, `kasetlyric:opsi-korea`.
+`kasetlyric:bahasa`, `kasetlyric:opsi-gaya`, `kasetlyric:opsi-korea`,
+`kasetlyric:opsi-mandarin`.
 
 ### 14.4 Panel bersama
 
@@ -411,12 +415,13 @@ dengan bagian opsional:
 
 | Komponen | Dipakai | Catatan |
 | --- | --- | --- |
-| `components/PanelSumber.tsx` | semua halaman lagu | cari/unggah/tempel; `aksi` untuk tombol Romanisasi (Jepang, Korea), `infoTambahan` untuk catatan bahasa |
-| `components/PratinjauTeks.tsx` | non-Jepang | pratinjau apa adanya, peringatan bila tidak ada timestamp |
-| `app/PanelPratinjau.tsx` | Jepang, Korea | daftar baris + editor romaji per baris; dipecah ke chunk sendiri karena dipakai dua halaman |
-| `app/PanelUnduh.tsx` | semua halaman lagu | kolom "Nama file" bisa disunting; `bagianMode` hanya diisi halaman Jepang dan Korea |
+| `components/PanelSumber.tsx` | semua halaman lagu | cari/unggah/tempel; `aksi` untuk tombol Romanisasi (Jepang, Korea, Mandarin), `infoTambahan` untuk catatan bahasa |
+| `components/PratinjauTeks.tsx` | Inggris | pratinjau apa adanya, peringatan bila tidak ada timestamp |
+| `app/PanelPratinjau.tsx` | Jepang, Korea, Mandarin | daftar baris + editor romaji/pinyin per baris; dipecah ke chunk sendiri karena dipakai tiga halaman |
+| `app/PanelUnduh.tsx` | semua halaman lagu | kolom "Nama file" bisa disunting; `bagianMode` hanya diisi halaman Jepang, Korea, dan Mandarin |
 | `components/PilihanGaya.tsx` | Jepang | sistem Hepburn, vokal panjang, partikel, spasi kata |
 | `components/PilihanGayaKorea.tsx` | Korea | hanya `lintasKata` dan `kapitalAwal`; contoh dihitung mesin RR yang sama |
+| `components/PilihanGayaMandarin.tsx` | Mandarin | gaya nada, sandhi, kapital awal, varian 谁; contoh adalah konstanta statis di `src/lib/mandarin/contoh.ts`, dijaga unit test terhadap mesin |
 
 ### 14.5 Nama berkas
 
@@ -440,8 +445,9 @@ membentuk nama:
    `KasetLyric.lrc`.
 7. **Zip**: satu dokumen → nama `.lrc` yang sama dengan akhiran `.zip`. Batch
    halaman Jepang → `KasetLyric-romaji.zip`, batch Korea →
-   `KasetLyric-romaja.zip`, batch Mandarin/Inggris → `KasetLyric-lirik.zip`.
-   Duplikat di dalam satu arsip diberi ` (2)`, ` (3)`.
+   `KasetLyric-romaja.zip`, batch Mandarin → `KasetLyric-pinyin.zip`, batch
+   Inggris → `KasetLyric-lirik.zip`. Duplikat di dalam satu arsip diberi ` (2)`,
+   ` (3)`.
 
 Di halaman Jepang judul dan artis diromankan lebih dulu lewat Worker; bila
 romanisasi gagal, teks yang sudah dibersihkan dipakai. Unduhan tidak boleh gagal
@@ -451,25 +457,24 @@ Suntingan nama bertahan sampai **sumber lirik** berganti (pencarian lain, unggah
 lain, tempelan lain). Mengganti mode keluaran tidak menyentuhnya, dan
 mengosongkan kolom mengembalikan nama otomatis.
 
-### 14.6 Unduhan non-Jepang harus byte-identik
+### 14.6 Unduhan Inggris byte-identik; halaman romanisasi memakai `rakitLrc`
 
-Halaman Mandarin dan Inggris menyimpan `Uint8Array` hasil `File.arrayBuffer()`
-atau `TextEncoder` dari teks tempelan/LRCLIB, lalu mengunduh byte itu apa adanya.
-
+Halaman Inggris menyimpan `Uint8Array` hasil `File.arrayBuffer()` atau
+`TextEncoder` dari teks tempelan/LRCLIB, lalu mengunduh byte itu apa adanya.
 `rakitLrc` **tidak** boleh dipakai di sana: ia menormalkan timestamp
 (`[1:2]` → `[01:02.00]`) dan menyusun ulang baris, sehingga berkas hasilnya tidak
 lagi sama dengan sumber. Aturan ini dikunci oleh `tests/lirikSinkron.test.ts`.
 
-Halaman Jepang dan Korea justru **wajib** memakai `rakitLrc`: keduanya mengganti
-isi baris dengan romaji, jadi byte sumber tidak mungkin dipertahankan. Keduanya
-juga menerima lirik polos tanpa timestamp, karena romanisasi tetap berguna untuk
-teks apa pun.
+Halaman Jepang, Korea, dan Mandarin **wajib** memakai `rakitLrc`: ketiganya
+mengganti isi baris dengan romaji/pinyin, jadi byte sumber tidak mungkin
+dipertahankan. Ketiganya juga menerima lirik polos tanpa timestamp, karena
+romanisasi tetap berguna untuk teks apa pun.
 
-Lirik tanpa satu pun timestamp tidak ditawarkan di halaman Mandarin/Inggris:
-hasil LRCLIB disaring lewat `hanyaSinkron`, dan teks tempelan tanpa timestamp
-mematikan tombol unduh sambil menampilkan alasan. Logikanya ada di
-`src/lib/lirikSinkron.ts`, dipakai bersama oleh daftar hasil dan tombol unduh
-supaya keduanya tidak berbeda pendapat.
+Lirik tanpa satu pun timestamp tidak ditawarkan di halaman Inggris: hasil LRCLIB
+disaring lewat `hanyaSinkron`, dan teks tempelan tanpa timestamp mematikan tombol
+unduh sambil menampilkan alasan. Logikanya ada di `src/lib/lirikSinkron.ts`,
+dipakai bersama oleh daftar hasil dan tombol unduh supaya keduanya tidak berbeda
+pendapat.
 
 ### 14.7 Tata letak
 
@@ -505,15 +510,24 @@ berubah kodenya; selisihnya hanya batas chunk.
 
 Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
 
+Tahap Mandarin menambah dua chunk sendiri: `HalamanMandarin.js` 16,28 kB
+(gzip 5,66 kB) dan `mandarin.worker.js` 10,59 kB (gzip 4,77 kB). `index.js`
+sekarang 250,60 kB (gzip 79,28 kB), `index.css` 22,78 kB (gzip 5,12 kB), dan
+`HalamanBahasa.js` 5,21 kB (gzip 2,23 kB) karena tinggal dipakai Inggris. Data
+`pinyin.json` 3,29 MB bukan bagian bundel JS: ia masuk `dist/data-mandarin/`
+dan hanya diambil `#/zh` setelah dialog disetujui.
+
 ### 14.9 Verifikasi
 
-- `npm run test` — 258 test, termasuk `tests/rute.test.ts`,
-  `tests/lirikSinkron.test.ts`, `tests/korea.test.ts`,
+- `npm run test` — 383 test (23 berkas), termasuk `tests/rute.test.ts`,
+  `tests/lirikSinkron.test.ts`, `tests/korea.test.ts`, `tests/mandarin.test.ts`,
   `tests/opsiKorea.test.ts`, `tests/encoding.test.ts`, dan paritas kunci locale
   id/en di `tests/i18n.test.ts` (kunci baru otomatis ikut diperiksa).
 - `tests/korea.test.ts` memuat 20 contoh resmi RR beserta tabel aturan
-  sehari-hari; `tests/golden-korea.test.ts` mengukur tiga set dan menulis
-  `docs/AKURASI-KOREA.md`.
+  sehari-hari; `tests/golden-korea.test.ts` mengukur set Korea dan menulis
+  `docs/AKURASI-KOREA.md`, sedangkan `tests/golden-mandarin.test.ts` memakai
+  ambang tangan `tests/golden/mandarin-ambang.json` dan menulis
+  `docs/AKURASI-MANDARIN.md`.
 - `tests/encoding.test.ts` memindai seluruh `src/` untuk BOM UTF-8, urutan
   mojibake hasil UTF-8 yang dibaca sebagai cp1252, karakter pengganti U+FFFD, dan
   kendali C1. Test ini ada karena satu berkas pernah ditulis ulang lewat
@@ -525,11 +539,16 @@ Code splitting **tidak** dimatikan; `vite.config.ts` tidak berubah.
   encoding berkas.
 - `npm run evaluasi` — angka Jepang identik dengan baseline: terpisah
   100/100/100, tahan 96,0/99,1/80,0, pengembangan 100. Perintah ini sekarang juga
-  menjalankan golden Korea.
-- `npm run uji:browser` — membuka `#/`, `#/en`, dan `#/ko`, memastikan **0**
-  permintaan ke kamus/WASM/skrip Worker, menjalankan alur Korea (tempel →
-  romanisasi → unduh `Uji Korea - KasetLyric.lrc`), lalu alur Jepang dan
-  memastikan sumber berat memang termuat di sana. Tanpa perbandingan itu,
+  menjalankan golden Korea dan Mandarin.
+- `npm run uji:browser` — membuka `#/`, `#/en`, `#/ko`, dan `#/zh`, memastikan
+  **0** permintaan ke kamus/WASM/skrip Worker dan **0** permintaan data pinyin,
+  menjalankan alur Korea (tempel → romanisasi → unduh `Uji Korea - KasetLyric.lrc`),
+  alur Mandarin (dialog ukuran → setuju → satu unduhan → periksa hasil pinyin →
+  unduh `yekong - xingxing.lrc`; kunjungan kedua tanpa dialog; ukur parse/indeks
+  di Worker dengan CPU 4x), lalu alur Jepang dan memastikan sumber berat memang
+  termuat di sana. Permintaan data pinyin dihitung lewat `Network.requestWillBeSent`
+  CDP, termasuk sesi Worker yang ditempelkan `Target.setAutoAttach`, karena fetch
+  dari Worker tidak tercatat di resource timing halaman. Tanpa perbandingan itu,
   pemeriksaan isolasi bisa lulus secara palsu.
 
 ### 14.10 Mesin Korea
@@ -555,3 +574,30 @@ pipeline pengecualian ditulis ulang.
   angka Jepang dan bukan angka hasil pembekuan otomatis.
 - **Tanpa dependensi runtime baru**: tidak ada entri `hangul-romanizer` di
   `package.json`, jadi tidak ada yang bisa berubah diam-diam lewat `npm update`.
+
+### 14.11 Mesin Mandarin
+
+- **Data**: `public/data-mandarin/pinyin.json` dibangun manual oleh
+  `scripts/siapkan-data-mandarin.mjs` dari Unihan 18.0.0 (`kMandarin`,
+  `kSimplifiedVariant`/`kTraditionalVariant`) dan CC-CEDICT 2026-12-15. Bentuk
+  bundel: `kata`, `peta`, `kecuali`, `aksara`, `suku`, `verba`; 3.287.892 B
+  mentah, 1,27 MB gzip. Lisensi data CC BY-SA 4.0 + Unicode License V3, terpisah
+  dari kode MIT (`public/data-mandarin/LICENSE`, `NOTICE` §7).
+- **Pembacaan**: `BACAAAN_BAWAAN` → `kecuali` → Unihan → CC-CEDICT. Kata dan
+  kecuali sama-sama lewat longest-match; kata yang diikuti aksara negasi memakai
+  lookahead. `KATA_DI` menangani 的 dì. Default 一/不 nada asli; 谁 `shéi`
+  (opsi `shui`); 多少 `duōshao` kecuali sebelum 有; 得 netral berdiri sendiri;
+  着/过/们 digabung hanya bila suku netral dan bukan setelah pronomina/不.
+- **Opsi** di `src/lib/opsiMandarin.ts` (`gayaNada`, `sandhi`, `kapitalAwal`,
+  `varianShei`), disimpan di `kasetlyric:opsi-mandarin`
+  (`VERSI_SKEMA_OPSI_MANDARIN = 2`); sandhi mati secara bawaan. Contoh panel
+  adalah konstanta di `src/lib/mandarin/contoh.ts` dan dijaga
+  `tests/mandarin.test.ts` terhadap mesin.
+- **Worker**: `src/worker/mandarin.worker.ts` mengunduh, menyimpan ke Cache
+  Storage (`kasetlyric-data-mandarin-v1`), `JSON.parse`, `muatDataMandarin`, dan
+  meromanisasi. Protokol pesan di `src/lib/mandarin/pesan.ts`; jembatan UI di
+  `src/app/useMandarin.ts` dengan satu janji `muat` bersama.
+- **Ambang golden** di `tests/golden/mandarin-ambang.json` (88% longgar · 97%
+  suku untuk tiap set tahan), tidak diperketat sebelum tiap set tahan ≥ 60 baris.
+  Angka dan batas yang disengaja ada di `docs/AKURASI-MANDARIN.md` dan
+  `docs/LIMITATIONS.md` §19.
