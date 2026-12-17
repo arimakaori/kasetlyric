@@ -144,7 +144,20 @@ node scripts/uji-browser.mjs --url https://arimakaori.github.io/kasetlyric/
 - `scripts/siapkan-data-mandarin.mjs` — builder manual data pinyin (pin SHA-256
   Unihan 18.0.0 dan CC-CEDICT 2026-12-15), tidak pernah dipanggil build/predev.
 - `tests/mandarin.test.ts`, `tests/golden-mandarin.test.ts`,
-  `tests/golden/mandarin-ambang.json` (88/97 longgar/suku untuk set tahan).
+  `tests/golden/mandarin-ambang.json` (88/97 longgar/suku untuk set tahan,
+  tahan 2, tahan 3, dan modern). Set Mandarin yang **independen** hanya
+  `mandarin-tahan-4.jsonl` (56 baris / 421 suku kata, ditulis dan di-commit di
+  `3909ab4` sebelum diukur; tanpa ambang, 98,6% suku / 92,9% longgar / 58,9%
+  baris). Tahan (24 baris), tahan 2 (22 baris), modern (24 baris), pengembangan
+  (24 baris), dan sampel lirik dev (220 baris) **sudah dipakai menyetel (bukan
+  independen)**; tahan 3 (42 baris) bukan independen penuh karena aturan
+  `e48a63f` sebagian dipicu kegagalannya. Angka 100% pada tahan, tahan 2, dan
+  modern bukan angka independen. Sebelum/sesudah perbaikan (baris / longgar /
+  suku): tahan 50,0/91,7/98,5 → 58,3/100,0/100,0; tahan 2 40,9/95,5/99,3 →
+  45,5/100,0/100,0; modern 70,8/95,8/99,4 → 70,8/100,0/100,0; tahan 3
+  26,2/66,7/94,4 (`ade9bd0`) → 40,5/90,5/98,8. Akurasi bacaan (suku kata) bukan
+  akurasi ejaan spasi pinyin resmi (正词法). Pemicu tiap aturan ada di
+  `docs/SUMBER-GOLDEN-MANDARIN.md` §9.
 - `src/lib/opsiGaya.ts` — opsi gaya + localStorage (`kasetlyric:opsi-gaya`,
   `VERSI_SKEMA_OPSI`).
 - `src/lib/tema.ts` — tema (`sistem`/`gelap`/`terang`, kunci

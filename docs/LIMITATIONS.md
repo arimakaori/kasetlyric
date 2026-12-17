@@ -247,10 +247,31 @@ aturan. Ini **bukan** kesalahan bacaan, jadi dilaporkan terpisah: angka
 angka **baris** ikut menghukum perbedaan spasi. Jangan memakai angka baris
 sebagai ukuran ketepatan baca.
 
-**Akurasi.** Angka terukur ada di `docs/AKURASI-MANDARIN.md`; rentang perkiraan
-galat suku kata 0–1,3% dengan perkiraan terbaik ±1% (satu suku kata tiap ±8
-baris lirik). Ambang CI 88% longgar · 97% suku untuk tiap set tahan, dan tidak
-diperketat sebelum setiap set tahan mencapai 60 baris.
+**Akurasi.** Angka terukur ada di `docs/AKURASI-MANDARIN.md`. Satu-satunya set
+**independen** adalah **tahan 4** (56 baris / 421 suku kata; 24 klasik, 32
+modern; 28 sederhana, 28 tradisional), ditulis dan di-commit (`3909ab4`) sebelum
+diukur dan tidak menyetel aturan: **suku 98,6% (415/421) · longgar 92,9%
+(52/56) · baris 58,9% (33/56)**; klasik 100,0% suku (144/144) · 100,0% longgar ·
+33,3% baris; modern 97,8% suku (271/277) · 87,5% longgar · 78,1% baris. Enam
+suku kata salah ada di baris modern (多少 `duōshao`, 都会 `dōu huì`) dan hanya
+dicatat, tidak disetel. Set tahan (24 baris), tahan 2 (22 baris), tahan 3 (42
+baris), modern (24 baris), pengembangan (24 baris), dan sampel lirik dev (220
+baris) **sudah dipakai menyetel (bukan independen)**; angka 100% pada tahan,
+tahan 2, dan modern bukan angka independen. Perbandingan sebelum/sesudah
+perbaikan aturan Tahap 2:
+
+| Set (baris, status) | Metrik | Sebelum | Sesudah |
+| --- | --- | --- | --- |
+| tahan (24, sudah menyetel) | baris / longgar / suku | 50,0% / 91,7% / 98,5% | 58,3% / 100,0% / 100,0% |
+| tahan 2 (22, sudah menyetel) | baris / longgar / suku | 40,9% / 95,5% / 99,3% | 45,5% / 100,0% / 100,0% |
+| modern (24, sudah menyetel) | baris / longgar / suku | 70,8% / 95,8% / 99,4% | 70,8% / 100,0% / 100,0% |
+| tahan 3 (42, bukan independen penuh) | baris / longgar / suku | 26,2% / 66,7% / 94,4% (`ade9bd0`) | 40,5% / 90,5% / 98,8% |
+
+**Akurasi bacaan (suku kata) bukan akurasi ejaan spasi pinyin resmi**
+(正词法); metrik baris ikut menghukum pembagian kata. Ambang CI 88% longgar ·
+97% suku untuk tiap set tahan (terpisah: 70% baris · 90% longgar · 97% suku),
+tidak diperketat sebelum setiap set tahan mencapai 60 baris; tahan 4 diukur
+tanpa ambang.
 
 **Data, bukan kode.** `pinyin.json` adalah basis data turunan CC-CEDICT
 (CC BY-SA 4.0) dan Unihan (Unicode License V3). Kode KasetLyric tetap MIT;

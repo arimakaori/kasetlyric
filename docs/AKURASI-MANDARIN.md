@@ -25,15 +25,47 @@ Jumlah baris yang **hanya** berbeda spasi dicatat di tiap ringkasan set.
 Pemisahan suku kata memakai daftar suku kata dari data kamus, bukan pola huruf,
 jadi `xian` tidak pernah dipecah menjadi `xi`+`an`.
 
+**Akurasi bacaan (suku kata) bukan akurasi ejaan spasi pinyin resmi.** Metrik
+suku kata dan longgar mengukur bacaan; metrik baris ikut menghukum kebijakan
+pemisahan kata. Tidak ada angka 100% dari set yang dipakai menyetel mesin yang
+dikutip sebagai akurasi independen.
+
+## Status set
+
+| Set | Status | Catatan |
+| --- | --- | --- |
+| terpisah | ambang CI | ditulis dari aturan sebelum mesin ada |
+| tahan | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu aturan 多少 dan lain-lain |
+| tahan 2 | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu 泊 dan lain-lain |
+| tahan 3 | bukan independen | di-commit sebelum perbaikan, tetapi beberapa aturan Tahap 2 dipicu kegagalannya |
+| tahan 4 | **independen** | ditulis dan di-commit sebelum diukur; tidak menyetel mesin |
+| modern | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu 过/个 dan lain-lain |
+| pengembangan | sudah dipakai menyetel | optimistis |
+| sampel lirik dev | sudah dipakai menyetel (bukan independen) | 220 baris lirik nyata, hanya kategori yang dilaporkan |
+
+## Sebelum dan sesudah perbaikan aturan
+
+| Set (baris) | Metrik | Sebelum perbaikan | Sesudah |
+| --- | --- | --- | --- |
+| tahan (24) | baris / longgar / suku | 50,0% / 91,7% / 98,5% | 58.3% / 100.0% / 100.0% |
+| tahan 2 (22) | baris / longgar / suku | 40,9% / 95,5% / 99,3% | 45.5% / 100.0% / 100.0% |
+| modern (24) | baris / longgar / suku | 70,8% / 95,8% / 99,4% | 70.8% / 100.0% / 100.0% |
+| tahan 3 (42) | baris / longgar / suku | 26,2% / 66,7% / 94,4% (ade9bd0) | 40.5% / 90.5% / 98.8% |
+
+Sampel lirik dev: 21 baris / 19 posisi selisih sebelum perbaikan, 16 posisi
+sesudah perbaikan. Angka sebelum perbaikan tahan, tahan 2, dan modern berasal
+dari catatan ambang Tahap 1; angka tahan 3 sebelum berasal dari pengukuran mesin
+di commit ade9bd0 (sebelum e48a63f).
+
 ## Ringkasan
 
-| Metrik | Terpisah (20) | Tahan (24) | Tahan 2 (22) | Tahan 3 (42) | Modern (24) | Pengembangan (24) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Baris (spasi) | 80.0% | 58.3% | 45.5% | 40.5% | 70.8% | 95.8% |
-| Baris (longgar) | 100.0% | 100.0% | 100.0% | 90.5% | 100.0% | 100.0% |
-| Suku kata | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% | 100.0% |
-| Kata | 88.9% | 70.6% | 59.3% | 62.3% | 80.0% | 97.6% |
-| Persis mentah | 80.0% | 58.3% | 45.5% | 40.5% | 70.8% | 91.7% |
+| Metrik | Terpisah (20) | Tahan (24) | Tahan 2 (22) | Tahan 3 (42) | Tahan 4 (56) | Modern (24) | Pengembangan (24) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baris (spasi) | 80.0% | 58.3% | 45.5% | 40.5% | 58.9% | 70.8% | 95.8% |
+| Baris (longgar) | 100.0% | 100.0% | 100.0% | 90.5% | 92.9% | 100.0% | 100.0% |
+| Suku kata | 100.0% | 100.0% | 100.0% | 98.8% | 98.6% | 100.0% | 100.0% |
+| Kata | 88.9% | 70.6% | 59.3% | 62.3% | 72.8% | 80.0% | 97.6% |
+| Persis mentah | 80.0% | 58.3% | 45.5% | 40.5% | 58.9% | 70.8% | 91.7% |
 
 Ambang CI (diisi tangan, lihat `tests/golden/mandarin-ambang.json`):
 terpisah **70%** baris · **90%** longgar · **97%** suku;
@@ -41,9 +73,11 @@ tahan **88%** longgar · **97%** suku;
 tahan 2 **88%** longgar · **97%** suku;
 tahan 3 **88%** longgar · **97%** suku;
 modern **88%** longgar · **97%** suku.
-Set tahan tidak dipakai menyetel aturan; kegagalannya dilaporkan apa adanya.
-Set tahan 3 ditulis dan di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`),
-jadi angkanya pengukuran bersih, bukan hasil penyetelan.
+Tahan 4 diukur tanpa ambang CI dan tanpa menyetel aturan: ia pengukuran independen.
+Tahan, tahan 2, modern, dan sampel lirik dev **sudah dipakai menyetel (bukan
+independen)**; kegagalannya memicu aturan Tahap 2 lalu angkanya naik menjadi
+100%. Tahan 3 ditulis dan di-commit sebelum perbaikan (`ade9bd0`), tetapi beberapa
+aturan e48a63f dipicu kegagalannya, jadi ia juga bukan pengukuran independen penuh.
 
 ## Ukuran dan bentuk data
 
@@ -90,6 +124,121 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 - Kata: 62.3% (154/247)
 - Persis mentah (kapital, apostrof): 40.5% (17/42)
 - Baris yang hanya berbeda pembagian kata: 21
+
+### Set tahan 4 — 56 baris dihitung
+
+- Baris (spasi dipertahankan): 58.9% (33/56)
+- Baris (spasi dibuang): 92.9% (52/56)
+- Suku kata: 98.6% (415/421)
+- Kata: 72.8% (238/327)
+- Persis mentah (kapital, apostrof): 58.9% (33/56)
+- Baris yang hanya berbeda pembagian kata: 19
+
+### Set tahan 4 — klasik (24 baris)
+
+- Baris (spasi dipertahankan): 33.3% (8/24)
+- Baris (spasi dibuang / longgar): 100.0% (24/24)
+- Suku kata: 100.0% (144/144)
+- Baris yang hanya berbeda pembagian kata: 16
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 日照香炉生紫烟 | rì zhào xiānglú shēng zǐyān | rìzhào xiānglú shēng zǐ yān | 7/7 | ya |
+| 遥看瀑布挂前川 | yáo kàn pùbù guà qiánchuān | yáo kàn pùbù guà qián chuān | 7/7 | ya |
+| 飞流直下三千尺 | fēiliú zhí xià sānqiān chǐ | fēi liú zhí xià sān qiān chǐ | 7/7 | ya |
+| 空山不见人 | kōng shān bù jiàn rén | kōng shān bùjiàn rén | 5/5 | ya |
+| 但闻人语响 | dàn wén rén yǔ xiǎng | dàn wénrén yǔ xiǎng | 5/5 | ya |
+| 返景入深林 | fǎn jǐng rù shēnlín | fǎn jǐng rù shēn lín | 5/5 | ya |
+| 日暮客愁新 | rì mù kè chóu xīn | rìmù kè chóu xīn | 5/5 | ya |
+| 江清月近人 | jiāng qīng yuè jìn rén | jiāng qīng yuè jìnrén | 5/5 | ya |
+| 月落烏啼霜滿天 | yuè luò wū tí shuāng mǎn tiān | yuè luò wū tí shuāng mǎntiān | 7/7 | ya |
+| 江楓漁火對愁眠 | jiāng fēng yúhuǒ duì chóu mián | jiāng fēng yú huǒ duì chóu mián | 7/7 | ya |
+| 姑蘇城外寒山寺 | gūsū chéngwài hánshān sì | gūsū chéngwài hán shān sì | 7/7 | ya |
+| 夜半鐘聲到客船 | yè bàn zhōngshēng dào kè chuán | yèbàn zhōngshēng dào kèchuán | 7/7 | ya |
+| 千山鳥飛絕 | qiān shān niǎo fēi jué | qiānshān niǎo fēi jué | 5/5 | ya |
+| 碧玉妝成一樹高 | bìyù zhuāngchéng yī shù gāo | bìyù zhuāng chéng yī shù gāo | 7/7 | ya |
+| 不知細葉誰裁出 | bù zhī xì yè shéi cái chū | bùzhī xì yè shéi cái chū | 7/7 | ya |
+| 二月春風似剪刀 | èr yuè chūn fēng sì jiǎndāo | èryuè chūnfēng sì jiǎndāo | 7/7 | ya |
+
+### Set tahan 4 — modern (32 baris)
+
+- Baris (spasi dipertahankan): 78.1% (25/32)
+- Baris (spasi dibuang / longgar): 87.5% (28/32)
+- Suku kata: 97.8% (271/277)
+- Baris yang hanya berbeda pembagian kata: 3
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 那首歌你听过多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 别难过一切都会好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我记得那天下着大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+| 那首歌你聽過多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 別難過一切都會好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我記得那天下著大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+| 外面下著小雨我們回家吧 | wàimiàn xiàzhe xiǎoyǔ wǒmen huí jiā ba | wàimiàn xiàzhe xiǎoyǔ wǒmen huíjiā ba | 11/11 | ya |
+
+### Set tahan 4 — klasik — sederhana (12 baris)
+
+- Baris (spasi dipertahankan): 33.3% (4/12)
+- Baris (spasi dibuang / longgar): 100.0% (12/12)
+- Suku kata: 100.0% (68/68)
+- Baris yang hanya berbeda pembagian kata: 8
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 日照香炉生紫烟 | rì zhào xiānglú shēng zǐyān | rìzhào xiānglú shēng zǐ yān | 7/7 | ya |
+| 遥看瀑布挂前川 | yáo kàn pùbù guà qiánchuān | yáo kàn pùbù guà qián chuān | 7/7 | ya |
+| 飞流直下三千尺 | fēiliú zhí xià sānqiān chǐ | fēi liú zhí xià sān qiān chǐ | 7/7 | ya |
+| 空山不见人 | kōng shān bù jiàn rén | kōng shān bùjiàn rén | 5/5 | ya |
+| 但闻人语响 | dàn wén rén yǔ xiǎng | dàn wénrén yǔ xiǎng | 5/5 | ya |
+| 返景入深林 | fǎn jǐng rù shēnlín | fǎn jǐng rù shēn lín | 5/5 | ya |
+| 日暮客愁新 | rì mù kè chóu xīn | rìmù kè chóu xīn | 5/5 | ya |
+| 江清月近人 | jiāng qīng yuè jìn rén | jiāng qīng yuè jìnrén | 5/5 | ya |
+
+### Set tahan 4 — klasik — tradisional (12 baris)
+
+- Baris (spasi dipertahankan): 33.3% (4/12)
+- Baris (spasi dibuang / longgar): 100.0% (12/12)
+- Suku kata: 100.0% (76/76)
+- Baris yang hanya berbeda pembagian kata: 8
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 月落烏啼霜滿天 | yuè luò wū tí shuāng mǎn tiān | yuè luò wū tí shuāng mǎntiān | 7/7 | ya |
+| 江楓漁火對愁眠 | jiāng fēng yúhuǒ duì chóu mián | jiāng fēng yú huǒ duì chóu mián | 7/7 | ya |
+| 姑蘇城外寒山寺 | gūsū chéngwài hánshān sì | gūsū chéngwài hán shān sì | 7/7 | ya |
+| 夜半鐘聲到客船 | yè bàn zhōngshēng dào kè chuán | yèbàn zhōngshēng dào kèchuán | 7/7 | ya |
+| 千山鳥飛絕 | qiān shān niǎo fēi jué | qiānshān niǎo fēi jué | 5/5 | ya |
+| 碧玉妝成一樹高 | bìyù zhuāngchéng yī shù gāo | bìyù zhuāng chéng yī shù gāo | 7/7 | ya |
+| 不知細葉誰裁出 | bù zhī xì yè shéi cái chū | bùzhī xì yè shéi cái chū | 7/7 | ya |
+| 二月春風似剪刀 | èr yuè chūn fēng sì jiǎndāo | èryuè chūnfēng sì jiǎndāo | 7/7 | ya |
+
+### Set tahan 4 — modern — sederhana (16 baris)
+
+- Baris (spasi dipertahankan): 81.3% (13/16)
+- Baris (spasi dibuang / longgar): 87.5% (14/16)
+- Suku kata: 97.8% (133/136)
+- Baris yang hanya berbeda pembagian kata: 1
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 那首歌你听过多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 别难过一切都会好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我记得那天下着大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+
+### Set tahan 4 — modern — tradisional (16 baris)
+
+- Baris (spasi dipertahankan): 75.0% (12/16)
+- Baris (spasi dibuang / longgar): 87.5% (14/16)
+- Suku kata: 97.9% (138/141)
+- Baris yang hanya berbeda pembagian kata: 2
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 那首歌你聽過多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 別難過一切都會好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我記得那天下著大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+| 外面下著小雨我們回家吧 | wàimiàn xiàzhe xiǎoyǔ wǒmen huí jiā ba | wàimiàn xiàzhe xiǎoyǔ wǒmen huíjiā ba | 11/11 | ya |
 
 ### Set pengembangan — 24 baris dihitung
 
@@ -179,6 +328,34 @@ dan `kecuali` sebagai teks berindeks. Ukuran dan rincian ada di
 | 窗外的树叶在动 | chuāngwài de shùyè zài dòng | chuāng wài de shùyè zài dòng | 7/7 | ya |
 | 这首歌唱给远方的你 | zhè shǒu gē chàng gěi yuǎnfāng de nǐ | zhè shǒu gēchàng gěi yuǎnfāng de nǐ | 9/9 | ya |
 | 天亮以前别说再见 | tiān liàng yǐqián bié shuō zàijiàn | tiānliàng yǐqián biéshuō zàijiàn | 8/8 | ya |
+
+## Baris set tahan 4 yang belum cocok (independen)
+
+| Baris Han | Acuan | Hasil | Suku benar | Beda spasi saja |
+| --- | --- | --- | --- | --- |
+| 日照香炉生紫烟 | rì zhào xiānglú shēng zǐyān | rìzhào xiānglú shēng zǐ yān | 7/7 | ya |
+| 遥看瀑布挂前川 | yáo kàn pùbù guà qiánchuān | yáo kàn pùbù guà qián chuān | 7/7 | ya |
+| 飞流直下三千尺 | fēiliú zhí xià sānqiān chǐ | fēi liú zhí xià sān qiān chǐ | 7/7 | ya |
+| 空山不见人 | kōng shān bù jiàn rén | kōng shān bùjiàn rén | 5/5 | ya |
+| 但闻人语响 | dàn wén rén yǔ xiǎng | dàn wénrén yǔ xiǎng | 5/5 | ya |
+| 返景入深林 | fǎn jǐng rù shēnlín | fǎn jǐng rù shēn lín | 5/5 | ya |
+| 日暮客愁新 | rì mù kè chóu xīn | rìmù kè chóu xīn | 5/5 | ya |
+| 江清月近人 | jiāng qīng yuè jìn rén | jiāng qīng yuè jìnrén | 5/5 | ya |
+| 月落烏啼霜滿天 | yuè luò wū tí shuāng mǎn tiān | yuè luò wū tí shuāng mǎntiān | 7/7 | ya |
+| 江楓漁火對愁眠 | jiāng fēng yúhuǒ duì chóu mián | jiāng fēng yú huǒ duì chóu mián | 7/7 | ya |
+| 姑蘇城外寒山寺 | gūsū chéngwài hánshān sì | gūsū chéngwài hán shān sì | 7/7 | ya |
+| 夜半鐘聲到客船 | yè bàn zhōngshēng dào kè chuán | yèbàn zhōngshēng dào kèchuán | 7/7 | ya |
+| 千山鳥飛絕 | qiān shān niǎo fēi jué | qiānshān niǎo fēi jué | 5/5 | ya |
+| 碧玉妝成一樹高 | bìyù zhuāngchéng yī shù gāo | bìyù zhuāng chéng yī shù gāo | 7/7 | ya |
+| 不知細葉誰裁出 | bù zhī xì yè shéi cái chū | bùzhī xì yè shéi cái chū | 7/7 | ya |
+| 二月春風似剪刀 | èr yuè chūn fēng sì jiǎndāo | èryuè chūnfēng sì jiǎndāo | 7/7 | ya |
+| 那首歌你听过多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 别难过一切都会好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我记得那天下着大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+| 那首歌你聽過多少遍 | nà shǒu gē nǐ tīngguo duōshao biàn | nà shǒu gē nǐ tīng guòduō shǎo biàn | 7/9 | tidak |
+| 別難過一切都會好的 | bié nánguò yīqiè dōu huì hǎo de | bié nánguò yīqiè dūhuì hǎo de | 9/10 | tidak |
+| 我記得那天下著大雪 | wǒ jìde nà tiān xiàzhe dà xuě | wǒ jìde nàtiān xiàzhe dàxuě | 9/9 | ya |
+| 外面下著小雨我們回家吧 | wàimiàn xiàzhe xiǎoyǔ wǒmen huí jiā ba | wàimiàn xiàzhe xiǎoyǔ wǒmen huíjiā ba | 11/11 | ya |
 
 ## Baris gaya modern yang belum cocok
 

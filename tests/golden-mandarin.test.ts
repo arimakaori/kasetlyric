@@ -5,9 +5,13 @@
  *
  * - `mandarin-pengembangan.jsonl` — dipakai menyetel aturan; angkanya optimistis.
  * - `mandarin-terpisah.jsonl` — ditulis dari aturan sebelum mesin ada; ikut ambang.
- * - `mandarin-tahan.jsonl` — ditulis dan di-commit sebelum kode mesin; pengukuran bersih.
- * - `mandarin-tahan-2.jsonl` — sumber baru yang tidak dipakai menyetel; pengukuran bersih.
- * - `mandarin-modern.jsonl` — baris sintetis bergaya lirik, diukur terpisah.
+ * - `mandarin-tahan.jsonl` — sudah dipakai menyetel (bukan independen).
+ * - `mandarin-tahan-2.jsonl` — sudah dipakai menyetel (bukan independen).
+ * - `mandarin-tahan-3.jsonl` — di-commit sebelum perbaikan, tetapi beberapa aturan
+ *   Tahap 2 dipicu kegagalannya; dilaporkan terpisah, bukan independen.
+ * - `mandarin-tahan-4.jsonl` — pengukuran independen; belum pernah dilihat mesin
+ *   saat ditulis, diukur saja tanpa ambang dan tanpa menyetel aturan.
+ * - `mandarin-modern.jsonl` — sudah dipakai menyetel (bukan independen).
  * - `mandarin-perlu-diperiksa.jsonl` — bacaan belum terverifikasi; tidak dihitung.
  *
  * Angka utama adalah **longgar** (spasi dibuang) dan **suku** (posisi suku kata).
@@ -36,6 +40,7 @@ const BERKAS = {
   tahan: join(FOLDER, "mandarin-tahan.jsonl"),
   tahan2: join(FOLDER, "mandarin-tahan-2.jsonl"),
   tahan3: join(FOLDER, "mandarin-tahan-3.jsonl"),
+  tahan4: join(FOLDER, "mandarin-tahan-4.jsonl"),
   modern: join(FOLDER, "mandarin-modern.jsonl"),
   ragu: join(FOLDER, "mandarin-perlu-diperiksa.jsonl"),
 };
@@ -46,6 +51,8 @@ interface Pasangan {
   ragu?: boolean;
   sumber?: string;
   catatan?: string;
+  kelompok?: string;
+  aksara?: string;
 }
 
 interface AmbangSatu {
@@ -106,12 +113,35 @@ function ringkasan(nama: string, laporan: LaporanMandarin): string[] {
   ];
 }
 
+function ringkasanKelompok(
+  nama: string,
+  baris: Pasangan[],
+  jalankan: (zh: string) => string,
+  opsi: Parameters<typeof bandingkanMandarin>[2],
+): string[] {
+  if (baris.length === 0) return [];
+  const laporan = bandingkanMandarin(baris, jalankan, opsi);
+  return [
+    `### Set tahan 4 — ${nama} (${laporan.totalBaris} baris)`,
+    "",
+    `- Baris (spasi dipertahankan): ${laporan.akurasiBaris.toFixed(1)}% (${laporan.barisCocok}/${laporan.totalBaris})`,
+    `- Baris (spasi dibuang / longgar): ${laporan.akurasiBarisLonggar.toFixed(1)}% (${laporan.barisCocokLonggar}/${laporan.totalBaris})`,
+    `- Suku kata: ${laporan.akurasiSuku.toFixed(1)}% (${laporan.sukuCocok}/${laporan.totalSuku})`,
+    `- Baris yang hanya berbeda pembagian kata: ${laporan.salah.filter((s) => s.cocokLonggar && !s.cocok).length}`,
+    "",
+    ...tabelSalah(laporan),
+    "",
+  ];
+}
+
 function tulisLaporan(
   pengembangan: LaporanMandarin,
   terpisah: LaporanMandarin,
   tahan: LaporanMandarin,
   tahan2: LaporanMandarin,
   tahan3: LaporanMandarin,
+  tahan4: LaporanMandarin,
+  tahan4Kelompok: string[],
   modern: LaporanMandarin,
   ambang: Ambang,
   ragu: Pasangan[],
@@ -159,16 +189,49 @@ function tulisLaporan(
     "Pemisahan suku kata memakai daftar suku kata dari data kamus, bukan pola huruf,",
     "jadi `xian` tidak pernah dipecah menjadi `xi`+`an`.",
     "",
+    "**Akurasi bacaan (suku kata) bukan akurasi ejaan spasi pinyin resmi.** Metrik",
+    "suku kata dan longgar mengukur bacaan; metrik baris ikut menghukum kebijakan",
+    "pemisahan kata. Tidak ada angka 100% dari set yang dipakai menyetel mesin yang",
+    "dikutip sebagai akurasi independen.",
+    "",
+    "## Status set",
+    "",
+    "| Set | Status | Catatan |",
+    "| --- | --- | --- |",
+    "| terpisah | ambang CI | ditulis dari aturan sebelum mesin ada |",
+    "| tahan | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu aturan 多少 dan lain-lain |",
+    "| tahan 2 | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu 泊 dan lain-lain |",
+    "| tahan 3 | bukan independen | di-commit sebelum perbaikan, tetapi beberapa aturan Tahap 2 dipicu kegagalannya |",
+    "| tahan 4 | **independen** | ditulis dan di-commit sebelum diukur; tidak menyetel mesin |",
+    "| modern | **sudah dipakai menyetel (bukan independen)** | kegagalannya memicu 过/个 dan lain-lain |",
+    "| pengembangan | sudah dipakai menyetel | optimistis |",
+    "| sampel lirik dev | sudah dipakai menyetel (bukan independen) | 220 baris lirik nyata, hanya kategori yang dilaporkan |",
+    "",
+    "## Sebelum dan sesudah perbaikan aturan",
+    "",
+    "| Set (baris) | Metrik | Sebelum perbaikan | Sesudah |",
+    "| --- | --- | --- | --- |",
+    `| tahan (${tahan.totalBaris}) | baris / longgar / suku | 50,0% / 91,7% / 98,5% | ${tahan.akurasiBaris.toFixed(1)}% / ${tahan.akurasiBarisLonggar.toFixed(1)}% / ${tahan.akurasiSuku.toFixed(1)}% |`,
+    `| tahan 2 (${tahan2.totalBaris}) | baris / longgar / suku | 40,9% / 95,5% / 99,3% | ${tahan2.akurasiBaris.toFixed(1)}% / ${tahan2.akurasiBarisLonggar.toFixed(1)}% / ${tahan2.akurasiSuku.toFixed(1)}% |`,
+    `| modern (${modern.totalBaris}) | baris / longgar / suku | 70,8% / 95,8% / 99,4% | ${modern.akurasiBaris.toFixed(1)}% / ${modern.akurasiBarisLonggar.toFixed(1)}% / ${modern.akurasiSuku.toFixed(1)}% |`,
+    `| tahan 3 (${tahan3.totalBaris}) | baris / longgar / suku | 26,2% / 66,7% / 94,4% (ade9bd0) | ${tahan3.akurasiBaris.toFixed(1)}% / ${tahan3.akurasiBarisLonggar.toFixed(1)}% / ${tahan3.akurasiSuku.toFixed(1)}% |`,
+    "",
+    "Sampel lirik dev: 21 baris / 19 posisi selisih sebelum perbaikan, 16 posisi",
+    "sesudah perbaikan. Angka sebelum perbaikan tahan, tahan 2, dan modern berasal",
+    "dari catatan ambang Tahap 1; angka tahan 3 sebelum berasal dari pengukuran mesin",
+    "di commit ade9bd0 (sebelum e48a63f).",
+    "",
     "## Ringkasan",
     "",
-    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Tahan 3 (${tahan3.totalBaris}) | Modern (${modern.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
-    "| --- | --- | --- | --- | --- | --- | --- |",
+    `| Metrik | Terpisah (${terpisah.totalBaris}) | Tahan (${tahan.totalBaris}) | Tahan 2 (${tahan2.totalBaris}) | Tahan 3 (${tahan3.totalBaris}) | Tahan 4 (${tahan4.totalBaris}) | Modern (${modern.totalBaris}) | Pengembangan (${pengembangan.totalBaris}) |`,
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
     baris(
       "Baris (spasi)",
       terpisah.akurasiBaris,
       tahan.akurasiBaris,
       tahan2.akurasiBaris,
       tahan3.akurasiBaris,
+      tahan4.akurasiBaris,
       modern.akurasiBaris,
       pengembangan.akurasiBaris,
     ),
@@ -178,6 +241,7 @@ function tulisLaporan(
       tahan.akurasiBarisLonggar,
       tahan2.akurasiBarisLonggar,
       tahan3.akurasiBarisLonggar,
+      tahan4.akurasiBarisLonggar,
       modern.akurasiBarisLonggar,
       pengembangan.akurasiBarisLonggar,
     ),
@@ -187,6 +251,7 @@ function tulisLaporan(
       tahan.akurasiSuku,
       tahan2.akurasiSuku,
       tahan3.akurasiSuku,
+      tahan4.akurasiSuku,
       modern.akurasiSuku,
       pengembangan.akurasiSuku,
     ),
@@ -196,6 +261,7 @@ function tulisLaporan(
       tahan.akurasiKata,
       tahan2.akurasiKata,
       tahan3.akurasiKata,
+      tahan4.akurasiKata,
       modern.akurasiKata,
       pengembangan.akurasiKata,
     ),
@@ -205,6 +271,7 @@ function tulisLaporan(
       tahan.akurasiBarisKetat,
       tahan2.akurasiBarisKetat,
       tahan3.akurasiBarisKetat,
+      tahan4.akurasiBarisKetat,
       modern.akurasiBarisKetat,
       pengembangan.akurasiBarisKetat,
     ),
@@ -215,9 +282,11 @@ function tulisLaporan(
     `tahan 2 **${ambang.tahan2.longgar}%** longgar · **${ambang.tahan2.suku}%** suku;`,
     `tahan 3 **${ambang.tahan3.longgar}%** longgar · **${ambang.tahan3.suku}%** suku;`,
     `modern **${ambang.modern.longgar}%** longgar · **${ambang.modern.suku}%** suku.`,
-    "Set tahan tidak dipakai menyetel aturan; kegagalannya dilaporkan apa adanya.",
-    "Set tahan 3 ditulis dan di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`),",
-    "jadi angkanya pengukuran bersih, bukan hasil penyetelan.",
+    "Tahan 4 diukur tanpa ambang CI dan tanpa menyetel aturan: ia pengukuran independen.",
+    "Tahan, tahan 2, modern, dan sampel lirik dev **sudah dipakai menyetel (bukan",
+    "independen)**; kegagalannya memicu aturan Tahap 2 lalu angkanya naik menjadi",
+    "100%. Tahan 3 ditulis dan di-commit sebelum perbaikan (`ade9bd0`), tetapi beberapa",
+    "aturan e48a63f dipicu kegagalannya, jadi ia juga bukan pengukuran independen penuh.",
     "",
     "## Ukuran dan bentuk data",
     "",
@@ -233,6 +302,8 @@ function tulisLaporan(
     ...ringkasan("Set tahan", tahan),
     ...ringkasan("Set tahan 2", tahan2),
     ...ringkasan("Set tahan 3", tahan3),
+    ...ringkasan("Set tahan 4", tahan4),
+    ...tahan4Kelompok,
     ...ringkasan("Set pengembangan", pengembangan),
     ...ringkasan("Set gaya modern", modern),
     "## Baris set terpisah yang belum cocok",
@@ -250,6 +321,10 @@ function tulisLaporan(
     "## Baris set tahan 3 yang belum cocok (diukur terpisah)",
     "",
     ...tabelSalah(tahan3),
+    "",
+    "## Baris set tahan 4 yang belum cocok (independen)",
+    "",
+    ...tabelSalah(tahan4),
     "",
     "## Baris gaya modern yang belum cocok",
     "",
@@ -273,6 +348,7 @@ describe("golden set Mandarin", () => {
   let tahan: Pasangan[];
   let tahan2: Pasangan[];
   let tahan3: Pasangan[];
+  let tahan4: Pasangan[];
   let modern: Pasangan[];
   let ragu: Pasangan[];
 
@@ -283,6 +359,7 @@ describe("golden set Mandarin", () => {
     tahan = await bacaJsonl(BERKAS.tahan);
     tahan2 = await bacaJsonl(BERKAS.tahan2);
     tahan3 = await bacaJsonl(BERKAS.tahan3);
+    tahan4 = await bacaJsonl(BERKAS.tahan4);
     ragu = await bacaJsonl(BERKAS.ragu);
 
     const modernMentah = await bacaJsonl(BERKAS.modern);
@@ -290,17 +367,20 @@ describe("golden set Mandarin", () => {
     ragu = [...ragu, ...modernMentah.filter((r) => r.ragu === true)];
 
     expect(ragu.every((r) => r.ragu === true)).toBe(true);
-    for (const daftar of [pengembangan, terpisah, tahan, tahan2, tahan3, modern]) {
+    for (const daftar of [pengembangan, terpisah, tahan, tahan2, tahan3, tahan4, modern]) {
       expect(daftar.every((r) => r.ragu !== true)).toBe(true);
     }
-    // Set tahan, tahan 2, dan tahan 3 harus bisa ditelusuri ke sumbernya.
-    for (const daftar of [tahan, tahan2, tahan3]) {
+    // Set tahan, tahan 2, tahan 3, dan tahan 4 harus bisa ditelusuri ke sumbernya.
+    for (const daftar of [tahan, tahan2, tahan3, tahan4]) {
       expect(daftar.every((r) => typeof r.sumber === "string" && r.sumber.length > 0)).toBe(true);
     }
     expect(terpisah.length).toBeGreaterThanOrEqual(20);
     expect(tahan.length).toBeGreaterThanOrEqual(20);
     expect(tahan2.length).toBeGreaterThanOrEqual(20);
     expect(tahan3.length).toBeGreaterThanOrEqual(40);
+    expect(tahan4.length).toBeGreaterThanOrEqual(40);
+    expect(tahan4.every((r) => r.kelompok === "klasik" || r.kelompok === "modern")).toBe(true);
+    expect(tahan4.every((r) => r.aksara === "sederhana" || r.aksara === "tradisional")).toBe(true);
   });
 
   it("mencapai ambang akurasi", async () => {
@@ -313,10 +393,50 @@ describe("golden set Mandarin", () => {
     const hasilTahan = bandingkanMandarin(tahan, jalankan, opsi);
     const hasilTahan2 = bandingkanMandarin(tahan2, jalankan, opsi);
     const hasilTahan3 = bandingkanMandarin(tahan3, jalankan, opsi);
+    const hasilTahan4 = bandingkanMandarin(tahan4, jalankan, opsi);
     const hasilModern = bandingkanMandarin(modern, jalankan, opsi);
     const ambang = JSON.parse(
       await readFile(join(FOLDER, "mandarin-ambang.json"), "utf8"),
     ) as Ambang;
+
+    const tahan4Kelompok = [
+      ...ringkasanKelompok(
+        "klasik",
+        tahan4.filter((r) => r.kelompok === "klasik"),
+        jalankan,
+        opsi,
+      ),
+      ...ringkasanKelompok(
+        "modern",
+        tahan4.filter((r) => r.kelompok === "modern"),
+        jalankan,
+        opsi,
+      ),
+      ...ringkasanKelompok(
+        "klasik — sederhana",
+        tahan4.filter((r) => r.kelompok === "klasik" && r.aksara === "sederhana"),
+        jalankan,
+        opsi,
+      ),
+      ...ringkasanKelompok(
+        "klasik — tradisional",
+        tahan4.filter((r) => r.kelompok === "klasik" && r.aksara === "tradisional"),
+        jalankan,
+        opsi,
+      ),
+      ...ringkasanKelompok(
+        "modern — sederhana",
+        tahan4.filter((r) => r.kelompok === "modern" && r.aksara === "sederhana"),
+        jalankan,
+        opsi,
+      ),
+      ...ringkasanKelompok(
+        "modern — tradisional",
+        tahan4.filter((r) => r.kelompok === "modern" && r.aksara === "tradisional"),
+        jalankan,
+        opsi,
+      ),
+    ];
 
     await writeFile(
       BERKAS_LAPORAN,
@@ -326,6 +446,8 @@ describe("golden set Mandarin", () => {
         hasilTahan,
         hasilTahan2,
         hasilTahan3,
+        hasilTahan4,
+        tahan4Kelompok,
         hasilModern,
         ambang,
         ragu,
@@ -342,15 +464,29 @@ describe("golden set Mandarin", () => {
         satu("tahan", hasilTahan) +
         satu("tahan 2", hasilTahan2) +
         satu("tahan 3", hasilTahan3) +
+        satu("tahan 4", hasilTahan4) +
         satu("modern", hasilModern) +
         satu("pengembangan", hasilPengembangan),
     );
+
+    for (const [label, daftar] of [
+      ["klasik", tahan4.filter((r) => r.kelompok === "klasik")],
+      ["modern", tahan4.filter((r) => r.kelompok === "modern")],
+      ["sederhana", tahan4.filter((r) => r.aksara === "sederhana")],
+      ["tradisional", tahan4.filter((r) => r.aksara === "tradisional")],
+    ] as const) {
+      const l = bandingkanMandarin(daftar, jalankan, opsi);
+      process.stdout.write(
+        `  tahan 4 ${label.padEnd(11)} · ${l.totalBaris} baris · baris ${l.akurasiBaris.toFixed(1)}% · longgar ${l.akurasiBarisLonggar.toFixed(1)}% · suku ${l.akurasiSuku.toFixed(1)}% (${l.sukuCocok}/${l.totalSuku})\n`,
+      );
+    }
 
     for (const s of [
       ...hasilTerpisah.salah,
       ...hasilTahan.salah,
       ...hasilTahan2.salah,
       ...hasilTahan3.salah,
+      ...hasilTahan4.salah,
       ...hasilModern.salah,
     ]) {
       process.stdout.write(`  ✗ ${s.zh}\n    acuan: ${s.acuan}\n    hasil: ${s.hasil}\n`);

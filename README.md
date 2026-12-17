@@ -10,7 +10,7 @@ tidak ada akun, tidak ada basis data lirik.
 
 ## Status
 
-**Tahap 7 — romanisasi Korea.** Situs berjalan di
+**Tahap 8 — romanisasi Mandarin (Pinyin).** Situs berjalan di
 <https://arimakaori.github.io/kasetlyric/>.
 
 | Rute | Isi |
@@ -18,8 +18,8 @@ tidak ada akun, tidak ada basis data lirik.
 | `#/` | Beranda: penjelasan, empat kartu bahasa, cara kerja, catatan privasi |
 | `#/ja` | Jepang: cari/unggah/tempel, romanisasi UniDic, unduh `.lrc`/`.zip` |
 | `#/ko` | Korea: cari/unggah/tempel, romanisasi Revised Romanization, unduh `.lrc`/`.zip` |
-| `#/zh` | Mandarin: cari lirik bersinkron atau unggah, unduh apa adanya |
-| `#/en` | Inggris: sama seperti Mandarin |
+| `#/zh` | Mandarin: cari/unggah/tempel, romanisasi pinyin (Unihan + CC-CEDICT), unduh `.lrc`/`.zip` |
+| `#/en` | Inggris: cari lirik bersinkron atau unggah, unduh apa adanya |
 
 Halaman Jepang adalah satu-satunya yang memuat Web Worker, WASM Lindera, dan
 kamus UniDic, dan chunk-nya dimuat belakangan (`React.lazy`). Halaman Korea punya
@@ -111,8 +111,8 @@ Buka alamat yang dicetak Vite (biasanya `http://localhost:5173`).
 | `npm run build` | Typecheck lalu build produksi ke `dist/` |
 | `npm run preview` | Sajikan hasil build seperti produksi |
 | `npm run kamus` | Unduh + verifikasi + ekstrak kamus UniDic |
-| `npm run evaluasi` | Ukur akurasi golden set Jepang + Korea, tulis `docs/AKURASI.md` dan `docs/AKURASI-KOREA.md` |
-| `npm run uji:browser` | Uji asap di Chrome headless: tempel LRC, unduh kamus, romanisasi Jepang + Korea |
+| `npm run evaluasi` | Ukur akurasi golden set Jepang + Korea + Mandarin, tulis `docs/AKURASI*.md` |
+| `npm run uji:browser` | Uji asap di Chrome headless: tempel LRC, unduh kamus, romanisasi Jepang + Korea + Mandarin |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit test + evaluasi golden set (Vitest) |
@@ -149,9 +149,45 @@ Di sisi pengguna, unduhan pertama selalu lewat konfirmasi eksplisit
 
 ## Akurasi
 
-Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md) (Jepang) dan
-[`docs/AKURASI-KOREA.md`](docs/AKURASI-KOREA.md) (Korea), batasan yang
+Ringkasan terbaru ada di [`docs/AKURASI.md`](docs/AKURASI.md) (Jepang),
+[`docs/AKURASI-KOREA.md`](docs/AKURASI-KOREA.md) (Korea), dan
+[`docs/AKURASI-MANDARIN.md`](docs/AKURASI-MANDARIN.md) (Mandarin); batasan yang
 diketahui di [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+### Mandarin
+
+Satu-satunya set Mandarin yang berstatus **independen** adalah **set tahan 4**
+(56 baris, 421 suku kata; 24 klasik + 32 modern; 28 sederhana + 28 tradisional),
+ditulis dan di-commit (`3909ab4`) sebelum diukur dan tidak pernah dipakai
+menyetel aturan. Metriknya dipisah: **suku** = posisi suku kata, **longgar** =
+baris setelah spasi dibuang, **baris** = spasi kata dihitung.
+
+| Metrik (set tahan 4, independen, 56 baris) | Semua | Klasik (24) | Modern (32) |
+| --- | --- | --- | --- |
+| Suku kata | 98,6% (415/421) | 100,0% (144/144) | 97,8% (271/277) |
+| Baris (longgar, spasi dibuang) | 92,9% (52/56) | 100,0% (24/24) | 87,5% (28/32) |
+| Baris (spasi dipertahankan) | 58,9% (33/56) | 33,3% (8/24) | 78,1% (25/32) |
+
+Enam suku kata salah pada set tahan 4 ada di baris modern (多少 dibaca
+`duōshǎo` alih-alih `duōshao`, 都会 dibaca `dūhuì` alih-alih `dōu huì`); dicatat
+dan tidak disetel. Set tahan (24 baris), tahan 2 (22 baris), tahan 3 (42 baris),
+modern (24 baris), dan sampel lirik dev (220 baris) **sudah dipakai menyetel
+(bukan independen)**, jadi angka 100% di set itu tidak boleh dikutip sebagai
+akurasi independen. Perbandingan sebelum dan sesudah perbaikan aturan Tahap 2:
+
+| Set (baris, status) | Metrik | Sebelum perbaikan | Sesudah |
+| --- | --- | --- | --- |
+| tahan (24, sudah menyetel) | baris / longgar / suku | 50,0% / 91,7% / 98,5% | 58,3% / 100,0% / 100,0% |
+| tahan 2 (22, sudah menyetel) | baris / longgar / suku | 40,9% / 95,5% / 99,3% | 45,5% / 100,0% / 100,0% |
+| modern (24, sudah menyetel) | baris / longgar / suku | 70,8% / 95,8% / 99,4% | 70,8% / 100,0% / 100,0% |
+| tahan 3 (42, bukan independen penuh) | baris / longgar / suku | 26,2% / 66,7% / 94,4% (`ade9bd0`) | 40,5% / 90,5% / 98,8% |
+
+**Catatan jujur:** akurasi bacaan (suku kata) **bukan** akurasi ejaan spasi
+pinyin resmi (《汉语拼音正词法基本规则》); metrik baris ikut menghukum kebijakan
+pemisahan kata. Ambang CI Mandarin 88% longgar · 97% suku untuk set tahan,
+tahan 2, tahan 3, dan modern; tahan 4 diukur tanpa ambang. Rincian dan tabel
+bukti ada di [`docs/AKURASI-MANDARIN.md`](docs/AKURASI-MANDARIN.md) dan
+[`docs/SUMBER-GOLDEN-MANDARIN.md`](docs/SUMBER-GOLDEN-MANDARIN.md).
 
 Angka Korea dipisah tujuh, dan setiap angka selalu disebut bersama ukuran
 setnya:

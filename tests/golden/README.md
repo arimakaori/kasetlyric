@@ -66,6 +66,41 @@ yang sumbernya sendiri meragukan (`좇이는`, `따뜻한`, `끝나지`, `몇 �
 memindahkannya ke set terpisah hanya boleh dilakukan setelah bacaannya
 dipastikan.
 
+## Mandarin
+
+| Berkas | Isi | Status dan pemakaian |
+| --- | --- | --- |
+| `mandarin-pengembangan.jsonl` | 24 baris | Menyetel aturan; optimistis |
+| `mandarin-terpisah.jsonl` | 20 baris | Ditulis dari aturan sebelum mesin ada; **ambang CI** (70% baris · 90% longgar · 97% suku) |
+| `mandarin-tahan.jsonl` | 24 baris | **Sudah dipakai menyetel (bukan independen)**; ambang 88% longgar · 97% suku |
+| `mandarin-tahan-2.jsonl` | 22 baris | **Sudah dipakai menyetel (bukan independen)**; ambang 88/97 |
+| `mandarin-tahan-3.jsonl` | 42 baris | Bukan independen penuh (di-commit di `ade9bd0` sebelum perbaikan, tetapi aturan `e48a63f` sebagian dipicu kegagalannya); ambang 88/97 |
+| `mandarin-tahan-4.jsonl` | 56 baris / 421 suku kata | **Independen**; di-commit di `3909ab4` sebelum diukur, tanpa ambang, tidak menyetel aturan. 24 klasik + 32 modern; 28 sederhana + 28 tradisional; field `kelompok` dan `aksara` |
+| `mandarin-modern.jsonl` | 24 baris | **Sudah dipakai menyetel (bukan independen)**; ambang 88/97 |
+| `mandarin-perlu-diperiksa.jsonl` | 8 baris | Bacaan belum terverifikasi; **tidak dihitung** |
+
+Sebelum dan sesudah perbaikan aturan Tahap 2 (`e48a63f`), metrik baris /
+longgar / suku:
+
+| Set (baris, status) | Sebelum | Sesudah |
+| --- | --- | --- |
+| tahan (24, sudah menyetel) | 50,0% / 91,7% / 98,5% | 58,3% / 100,0% / 100,0% |
+| tahan 2 (22, sudah menyetel) | 40,9% / 95,5% / 99,3% | 45,5% / 100,0% / 100,0% |
+| modern (24, sudah menyetel) | 70,8% / 95,8% / 99,4% | 70,8% / 100,0% / 100,0% |
+| tahan 3 (42, bukan independen penuh) | 26,2% / 66,7% / 94,4% (`ade9bd0`) | 40,5% / 90,5% / 98,8% |
+
+Set tahan 4 (independen, 56 baris): **suku 98,6% (415/421) · longgar 92,9%
+(52/56) · baris 58,9% (33/56)**; klasik 100,0% suku (144/144) · 100,0% longgar
+· 33,3% baris; modern 97,8% suku (271/277) · 87,5% longgar · 78,1% baris. Enam
+suku kata salah ada di baris modern (多少 `duōshao`, 都会 `dōu huì`), dicatat
+dan tidak disetel. Angka 100% pada tahan, tahan 2, dan modern **bukan** angka
+independen. Akurasi bacaan (suku kata) bukan akurasi ejaan spasi pinyin resmi
+(正词法); metrik baris ikut menghukum pembagian kata.
+
+Sumber tiap baris, tabel pemicu aturan, dan bukti bacaan ada di
+[`docs/SUMBER-GOLDEN-MANDARIN.md`](../../docs/SUMBER-GOLDEN-MANDARIN.md); angka
+lengkap di [`docs/AKURASI-MANDARIN.md`](../../docs/AKURASI-MANDARIN.md).
+
 ## Format
 
 Satu objek JSON per baris:

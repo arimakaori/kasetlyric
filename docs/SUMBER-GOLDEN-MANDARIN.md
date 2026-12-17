@@ -13,14 +13,34 @@ Berkas uji: `tests/golden/mandarin-*.jsonl`. Angka: `docs/AKURASI-MANDARIN.md`
 | --- | --- | --- |
 | `mandarin-pengembangan.jsonl` | 24 | dipakai menyetel aturan; angkanya optimistis |
 | `mandarin-terpisah.jsonl` | 20 | ditulis dari aturan sebelum mesin ada; **ambang CI** |
-| `mandarin-tahan.jsonl` | 24 | ditulis dan di-commit **sebelum** kode mesin; tidak dipakai menyetel |
-| `mandarin-tahan-2.jsonl` | 22 | dibuat setelah penyetelan pertama, dari baris yang belum pernah dilihat mesin |
-| `mandarin-tahan-3.jsonl` | 42 | di-commit **sebelum** perbaikan aturan Tahap 2 (`ade9bd0`); pengukuran bersih Tahap 2 |
-| `mandarin-modern.jsonl` | 24 | baris sintetis bergaya lirik modern, diukur terpisah dari set klasik |
+| `mandarin-tahan.jsonl` | 24 | **sudah dipakai menyetel (bukan independen)** |
+| `mandarin-tahan-2.jsonl` | 22 | **sudah dipakai menyetel (bukan independen)** |
+| `mandarin-tahan-3.jsonl` | 42 | di-commit sebelum perbaikan (`ade9bd0`), tetapi beberapa aturan Tahap 2 dipicu kegagalannya; bukan independen penuh |
+| `mandarin-tahan-4.jsonl` | 56 | **independen**; ditulis dan di-commit sebelum diukur, tidak menyetel aturan |
+| `mandarin-modern.jsonl` | 24 | **sudah dipakai menyetel (bukan independen)**; sintetis gaya lirik modern |
 | `mandarin-perlu-diperiksa.jsonl` | 8 | bacaan belum terverifikasi; **tidak dihitung** |
 
 Set klasik (11 baris pertama `mandarin-tahan.jsonl`) berasal dari puisi Tang yang
 sudah domain publik. Sisanya baris sintetis yang saya tulis sendiri.
+
+**Koreksi status set dan angka sebelum/sesudah.** Pernyataan Tahap 1 bahwa
+"angka set lain tidak berubah" tidak benar. Setelah perbaikan aturan Tahap 2
+(`e48a63f`), tahan, tahan 2, dan modern ikut naik karena kegagalannya memicu
+aturan baru, jadi ketiganya berstatus **sudah dipakai menyetel (bukan
+independen)**. Yang independen hanya tahan 4 (`3909ab4`).
+
+| Set (baris) | Status | Metrik | Sebelum perbaikan | Sesudah |
+| --- | --- | --- | --- | --- |
+| tahan (24) | sudah dipakai menyetel | baris / longgar / suku | 50,0% / 91,7% / 98,5% | 58,3% / 100,0% / 100,0% |
+| tahan 2 (22) | sudah dipakai menyetel | baris / longgar / suku | 40,9% / 95,5% / 99,3% | 45,5% / 100,0% / 100,0% |
+| modern (24) | sudah dipakai menyetel | baris / longgar / suku | 70,8% / 95,8% / 99,4% | 70,8% / 100,0% / 100,0% |
+| tahan 3 (42) | bukan independen penuh | baris / longgar / suku | 26,2% / 66,7% / 94,4% (`ade9bd0`) | 40,5% / 90,5% / 98,8% |
+| tahan 4 (56) | **independen** | baris / longgar / suku | — | 58,9% / 92,9% / 98,6% |
+
+Sampel lirik dev: 21 baris / 19 posisi selisih sebelum perbaikan, 16 posisi
+sesudah perbaikan. Angka 100% pada tahan, tahan 2, dan modern **bukan** angka
+independen. Akurasi bacaan (suku kata) juga bukan akurasi ejaan spasi pinyin
+resmi.
 
 ## 2. Sumber teks
 
@@ -36,7 +56,13 @@ sudah domain publik. Sisanya baris sintetis yang saya tulis sendiri.
 | 《題西林壁》 | 蘇軾 (1037–1101) | zh.wikisource.org, `題西林壁` | Domain publik | 4 (set tahan 3) |
 | 《山行》 | 杜牧 (803–852) | zh.wikisource.org, `山行` | Domain publik | 4 (set tahan 3) |
 | 《泊船瓜洲》 | 王安石 (1021–1086) | zh.wikisource.org, `泊船瓜洲` | Domain publik | 4 (set tahan 3) |
-| Baris sintetis | saya sendiri | — | tidak ada hak cipta pihak lain | sisanya |
+| 《望廬山瀑布》 | 李白 (701–762) | zh.wikisource.org, `望廬山瀑布` | Domain publik | 4 (set tahan 4, klasik sederhana) |
+| 《鹿柴》 | 王維 (699–759) | zh.wikisource.org, `鹿柴` | Domain publik | 4 (set tahan 4, klasik sederhana) |
+| 《宿建德江》 | 孟浩然 (689–740) | zh.wikisource.org, `宿建德江` | Domain publik | 4 (set tahan 4, klasik sederhana) |
+| 《楓橋夜泊》 | 張繼 (715/712–779) | zh.wikisource.org, `楓橋夜泊` | Domain publik | 4 (set tahan 4, klasik tradisional) |
+| 《江雪》 | 柳宗元 (773–819) | zh.wikisource.org, `江雪` | Domain publik | 4 (set tahan 4, klasik tradisional) |
+| 《詠柳》 | 賀知章 (659–744) | zh.wikisource.org, `詠柳` | Domain publik | 4 (set tahan 4, klasik tradisional) |
+| Baris sintetis | saya sendiri | — | tidak ada hak cipta pihak lain | sisanya (termasuk 32 baris modern set tahan 4) |
 
 Tidak ada lirik berhak cipta di repo ini. Baris lirik sungguhan yang dipakai
 untuk analisis penyetelan (lihat `docs/SUMBER-GOLDEN-MANDARIN.md` §7) **tidak
@@ -181,8 +207,9 @@ Untuk mengukur tingkat selisih mesin pada lirik nyata, 220 baris LRC Mandarin
 diambil dari LRCLIB (242 lagu, maksimal 4 baris per lagu) di folder temp,
 dijalankan lewat mesin dan `pinyin-pro`, lalu hanya **kategori selisih dan
 jumlahnya** yang dilaporkan. Teks liriknya tidak masuk repo, tidak masuk
-laporan, dan tidak menjadi acuan akurasi. Karena dipakai menyetel aturan,
-kumpulan itu tidak berstatus set tahan.
+laporan, dan tidak menjadi acuan akurasi. **Status: sudah dipakai menyetel
+(bukan independen)** — kegagalannya memicu beberapa aturan Tahap 2, jadi
+kumpulan ini bukan set tahan.
 
 Hasil setelah perbaikan Tahap 2 (2.119 suku kata, rata 9,6 per baris):
 
@@ -219,22 +246,35 @@ statusnya.
 | Ambigu | 2 | 仔 (`zǎi`/`zǐ`) pada dialek Taiwan; 了無 sebagai kata sastra vs 了 + 無 |
 | Tidak berlaku | 2 | 聴 dan 々 pada baris berbahasa Jepang yang tercampur |
 
-### 7.2 Perkiraan galat suku kata pada lirik modern
+### 7.2 Galat suku kata pada lirik
 
 Asumsi yang dipakai: satu baris lirik Mandarin rata-rata 9,6 aksara Han (diukur
 pada 220 baris di atas), satu aksara Han = satu suku kata.
 
-- Sampel dev (2.119 suku kata, **bukan** pengukuran bersih karena dipakai
-  menyetel aturan): 0 posisi bacaan salah, 2 ambigu (0,09%).
-- Set tahan 3 (320 suku kata, di-commit sebelum perbaikan): 4 salah = **1,25%
-  galat suku kata**, berarti satu suku kata salah tiap ±80 suku kata, atau tiap
-  ±8 baris lirik.
-- Set gaya modern sintetis (169 suku kata): 0 salah.
+- Sampel dev (2.119 suku kata, **sudah dipakai menyetel, bukan independen**):
+  0 posisi bacaan salah, 2 ambigu (0,09%).
+- Set tahan 3 (320 suku kata, di-commit sebelum perbaikan, tetapi aturan Tahap 2
+  dipicu kegagalannya; bukan independen penuh): 4 salah = **1,25%** galat suku
+  kata.
+- Set gaya modern sintetis (169 suku kata, **sudah dipakai menyetel, bukan
+  independen**): 0 salah.
+- **Set tahan 4 (421 suku kata, 56 baris, independen — ditulis dan di-commit di
+  `3909ab4` sebelum diukur, tanpa menyetel aturan): 6 salah = 1,4% galat suku
+  kata** (415/421). Rincian: klasik 144/144 = 100,0%; modern 271/277 = 97,8%.
+  Enam galat itu semuanya di baris modern (dua baris sintetis duplikat
+  sederhana/tradisional): 多少 dibaca `duōshǎo` alih-alih `duōshao` dan 都会
+  dibaca `dūhuì` alih-alih `dōu huì`. Kegagalan dicatat, mesin tidak disetel
+  dari situ.
 
-Angka yang dilaporkan karena itu **rentang 0–1,3%, perkiraan terbaik ±1%**, bukan
-satu angka. Sampel dev memberi batas bawah yang optimistis; set tahan 3 memberi
-batas atas yang jujur. Galat terbesar ada pada aksara polifon klasik (朝, 重, 行)
+Angka perkiraan galat suku kata pada lirik modern karena itu **±1–1,4%** pada
+set independen; sampel dev dan set gaya modern yang sudah menyetel memberi batas
+bawah yang optimistis. Galat terbesar ada pada aksara polifon klasik (朝, 重, 行)
 dan pada kata sastra yang jarang dipakai di lirik modern.
+
+**Catatan metrik:** akurasi bacaan (suku kata) bukan akurasi ejaan spasi pinyin
+resmi (正词法). Metrik `baris` ikut menghukum pembagian kata; pada set tahan 4
+independen metrik baris 58,9% (33/56), longgar 92,9% (52/56), suku 98,6%
+(415/421), dan 19 baris hanya berbeda spasi.
 
 `pinyin-pro` **tidak** dipakai sebagai acuan kebenaran. Alat itu terbukti
 membuang aksara langka, menghilangkan 么/得/吧/的 pada sebagian baris, menulis
@@ -280,31 +320,45 @@ untuk bacaan yang belum terverifikasi sebelum mesin dijalankan.
 
 ## 9. Perbaikan aturan Tahap 2 dan buktinya
 
-Semua perbaikan di bawah berasal dari kesalahan yang terukur, bukan dari
-menyetel satu baris. Tiap aturan punya tes regresi dari **kalimat baru** di
-`tests/mandarin.test.ts` (blok "perbaikan aturan Tahap 2" dan "adjudikasi lirik
-Tahap 2").
+Semua perbaikan di bawah berasal dari kesalahan yang terukur. Tiap aturan punya
+tes regresi dari **kalimat baru** di `tests/mandarin.test.ts` (blok "perbaikan
+aturan Tahap 2" dan "adjudikasi lirik Tahap 2"), kecuali disebut lain. Kolom
+**Pemicu** menyebut dari mana kasus yang memicu aturan berasal; bila pemicunya
+set tahan, set tahan, tahan 2, atau modern yang bersangkutan **sudah dipakai
+menyetel (bukan independen)**, sedangkan tahan 3 dipicu sebagian oleh aturan
+Tahap 2 sehingga bukan independen penuh. Tahan 4 tidak dipakai sebagai pemicu
+apa pun.
 
-| Aturan | Bukti | Tes regresi |
-| --- | --- | --- |
-| 过 aspektual sesudah verba ditulis netral `guo`; verba penuh tetap `guò` | CC-CEDICT memuat entri terpisah `過 [guo5]` "(experienced action marker)"; 《現代漢語詞典》 menandai 过 aspektual sebagai nada netral | `我们去年去过上海`, `时间已过午夜`, `日子过得真快` |
-| 数 `shǔ` bila diikuti 过 aspektual | 过 aspektual hanya bisa mengikuti verba, jadi 数 di depannya verba "menghitung" | `我把星星数过了` |
-| 多少 `duōshao` baku, `duōshǎo` sebelum 有 | CC-CEDICT memuat dua entri, `[duo1 shao3]` "amount" dan `[duo1 shao5]` "how much?"; Wiktionary menulis `duōshao, duōshǎo` dengan label daratan = `duōshao` | `这本书多少钱`, `他多少有点紧张` |
-| 或多或少 `duō shǎo huò shǎo` | entri CC-CEDICT menulis urutan suku yang salah (`huo4 duo1 huo4 shao3`) | `事情或多或少会变` |
-| 泊 aksara tunggal `bó` "menambatkan"; `pō` hanya pada 湖泊/血泊 | kMandarin Unihan hanya memberi `pō`, tetapi CC-CEDICT memberi `bo2` "to moor" lebih dulu dan moedict mencantumkan `bó`/`pò`; 湖泊 dan 血泊 punya entri kamus sendiri | `小船泊在岸边`, `湖泊结冰了`, `现场一片血泊` |
-| 个 netral sebagai klasifier sesudah numeral/demonstratif | 《現代漢語詞典》 menulis 一个人 `yī ge rén`; 整个 tetap `zhěnggè` | `三个朋友一起走`, `我们两个都去了`, `整个下午都在下雨` |
-| 还 `huán` di akhir baris dan sebelum pronomina objek | 还 `huán` "kembali/mengembalikan" adalah verba; 还在/还想/还会 tetap `hái` | `我明天还你钱`, `借的书还没还` |
-| 尽 aksara tunggal `jìn`; 舍 aksara tunggal `shè` | jǐn hanya pada 尽管/尽量/尽快, shě hanya pada 舍不得/舍弃, semuanya punya entri kamus | `他用尽了力气`, `他在客舍住了一夜` |
-| Entri CEDICT bertanda `(slang)` yang dimulai pronomina tidak dipakai sebagai kata | CC-CEDICT memuat `我去 [wo3 qu4]` "what the ...!", yang menyatukan pronomina dengan verba dan merusak `我去过北京` | `我去过北京` |
-| Bacaan aksara tunggal: `BACAAAN_BAWAAN` → `kecuali` → Unihan → CEDICT | kMandarin Unihan mendaftar bacaan tersering lebih dulu, sedangkan urutan berkas CEDICT bukan urutan pemakaian (看 dimulai `kān`, 要 dari `yāo`) | seluruh tes `aturan konteks` |
-| Negasi dibaca terpisah bila sesudahnya ada kata yang lebih panjang | 不快 terdaftar sebagai kata, tetapi 不快樂 adalah 不 + 快乐. Aturan yang sama menangani 沒問題, 不客气, 不错的天气 | `不快乐`, `不错的天气`, `不客气` |
-| Kecuali dan kata kamus diperlakukan setara; yang lebih panjang menang | urutan lama (kecuali dulu) membuat 蘋 aksara tunggal `pín` menang atas 蘋果 `píngguǒ`, dan 藉 `jí` atas 藉口 `jièkǒu` | `紅蘋果`, `藉口請` |
-| Nama diri CEDICT yang berakhir partikel gramatikal tidak dipakai sebagai kata | `美的 [Mei3 di2]` (merek Midea) membuat 最美的邂逅 dibaca `měidí`; hanya enam entri seperti ini di CC-CEDICT (mis. 贴吧, 波罗的) | `最美的邂逅`, `无端的被你` |
-| Kata berakhir 的 dengan `dì` hanya dipakai bila ada di `KATA_DI` (目的/标的/中的) | 的 `dì` "sasaran" hampir selalu muncul di kata baku; entri lain berakhir partikel `de5` | `无端的被你` |
-| 结果 `jiéguǒ` (hasil) lewat override | CC-CEDICT menaruh 結果 `jié` + `guǒ` "berbuah" lebih dulu; bacaan "hasil/akhirnya" adalah yang lazim di kamus standar dan di lirik | `结果都一样` |
-| 迹/跡 aksara tunggal `jì` | kMandarin Unihan memberi `jī` (bacaan Taiwan); standar daratan `jì` | `留下的痕跡` |
-| 为 aksara tunggal `wèi` "untuk/karena" | wéi muncul di kata majemuk berentri sendiri (认为, 成为, 以为, 作为, 行为); aksara tunggal di lirik hampir selalu `wèi` | `为爱痴狂`, `我认为` |
-| 谁/誰 bawaan `shéi`, opsi `shuí` lewat `varianShei` | keduanya sah dan terdaftar; `shéi` bentuk lisan GB/T 16159-2012, `shuí` bentuk kamus. Opsi disimpan di localStorage bersama opsi lain | `谁在唱歌`, `誰會令你流淚` |
+**Angka tahan 3 sebelum `e48a63f`:** pada `ade9bd0` (mesin sebelum aturan
+Tahap 2, diukur ulang pada 2026-12-17) hasilnya **26,2% baris · 66,7% longgar ·
+94,4% suku** (302/320). Sesudah `e48a63f`: 38,1% baris · 90,5% longgar · 98,8%
+suku (316/320); sekarang 40,5% baris · 90,5% longgar · 98,8% suku. Kenaikan
+longgar +23,8 poin dan suku +14 suku kata itu datang dari aturan yang sebagian
+dipicu kegagalan set tahan 3 sendiri, jadi angka sesudahnya bukan pengukuran
+independen.
+
+| Aturan | Pemicu | Bukti | Tes regresi |
+| --- | --- | --- | --- |
+| 过 aspektual sesudah verba ditulis netral `guo`; verba penuh tetap `guò` | sampel lirik dev + set tahan (`我已經吃過了`) + modern (`风吹过`) + tahan 3 sintetis (`那些话…说过`, `唱过`) | CC-CEDICT memuat entri terpisah `過 [guo5]` "(experienced action marker)"; 《現代漢語詞典》 menandai 过 aspektual sebagai nada netral | ya: `我们去年去过上海`, `时间已过午夜`, `日子过得真快` |
+| 数 `shǔ` bila diikuti 过 aspektual | set tahan 3 sintetis (`我们把星星都数过了`) | 过 aspektual hanya bisa mengikuti verba, jadi 数 di depannya verba "menghitung" | ya: `我把星星数过了` |
+| 多少 `duōshao` baku, `duōshǎo` sebelum 有 | set tahan (`花落知多少`) | CC-CEDICT memuat dua entri, `[duo1 shao3]` "amount" dan `[duo1 shao5]` "how much?"; Wiktionary menulis `duōshao, duōshǎo` dengan label daratan = `duōshao` | ya: `这本书多少钱`, `他多少有点紧张` |
+| 或多或少 `duō shǎo huò shǎo` | pengetahuan standar (audit entri CC-CEDICT) | entri CC-CEDICT menulis urutan suku yang salah (`huo4 duo1 huo4 shao3`) | ya, di blok tes 多少: `事情或多或少会变` |
+| 泊 aksara tunggal `bó` "menambatkan"; `pō` hanya pada 湖泊/血泊 | set tahan 2 (`移舟泊煙渚`) + tahan 3 (`门泊东吴万里船`) | kMandarin Unihan hanya memberi `pō`, tetapi CC-CEDICT memberi `bo2` "to moor" lebih dulu dan moedict mencantumkan `bó`/`pò`; 湖泊 dan 血泊 punya entri kamus sendiri | ya: `小船泊在岸边`, `湖泊结冰了`, `现场一片血泊` |
+| 个 netral sebagai klasifier sesudah numeral/demonstratif | set tahan 3 sintetis (`两个黄鹂…`, `我一个人…`) + modern (`一个人…`) | 《現代漢語詞典》 menulis 一个人 `yī ge rén`; 整个 tetap `zhěnggè` | ya: `三个朋友一起走`, `我们两个都去了`, `整个下午都在下雨` |
+| 还 `huán` di akhir baris dan sebelum pronomina objek | set tahan 3 (`一日还`, `照我还`) | 还 `huán` "kembali/mengembalikan" adalah verba; 还在/还想/还会 tetap `hái` | ya: `我明天还你钱`, `借的书还没还` |
+| 尽 aksara tunggal `jìn` | set tahan 3 (`劝君更尽一杯酒`) | jǐn hanya pada 尽管/尽量/尽快, semuanya punya entri kamus | ya: `他用尽了力气` |
+| 舍 aksara tunggal `shè` | pengetahuan standar + sampel lirik dev (baris tahan 3 hanya gagal spasi) | shě hanya pada 舍不得/舍弃, semuanya punya entri kamus | ya: `他在客舍住了一夜` |
+| 累 aksara tunggal `lèi` | sampel lirik dev + pengetahuan standar | makna "lelah" lazim `lèi`; `lěi` pada 累積/累計 punya entri kamus | tidak ada tes khusus |
+| Entri CEDICT bertanda `(slang)` yang dimulai pronomina tidak dipakai sebagai kata | pengetahuan standar (audit CC-CEDICT) | CC-CEDICT memuat `我去 [wo3 qu4]` "what the ...!", yang menyatukan pronomina dengan verba dan merusak `我去过北京` | ya: `我去过北京` |
+| Bacaan aksara tunggal: `BACAAAN_BAWAAN` → `kecuali` → Unihan → CEDICT | sampel lirik dev + pengetahuan standar | kMandarin Unihan mendaftar bacaan tersering lebih dulu, sedangkan urutan berkas CEDICT bukan urutan pemakaian (看 dimulai `kān`, 要 dari `yāo`) | ya, lewat tes `aturan konteks` yang sudah ada |
+| Negasi dibaca terpisah bila sesudahnya ada kata yang lebih panjang | pengembangan + sampel lirik dev (Tahap 1) | 不快 terdaftar sebagai kata, tetapi 不快樂 adalah 不 + 快乐. Aturan yang sama menangani 沒問題, 不客气, 不错的天气 | ya: `不快乐`, `不错的天气`, `不客气` |
+| Kecuali dan kata kamus diperlakukan setara; yang lebih panjang menang | sampel lirik dev (Tahap 1) | urutan lama (kecuali dulu) membuat 蘋 aksara tunggal `pín` menang atas 蘋果 `píngguǒ`, dan 藉 `jí` atas 藉口 `jièkǒu` | ya: `紅蘋果`, `藉口請` |
+| Nama diri CEDICT yang berakhir partikel gramatikal tidak dipakai sebagai kata | pengembangan + sampel lirik dev (Tahap 1) | `美的 [Mei3 di2]` (merek Midea) membuat 最美的邂逅 dibaca `měidí`; hanya enam entri seperti ini di CC-CEDICT (mis. 贴吧, 波罗的) | ya: `最美的邂逅`, `无端的被你` |
+| Kata berakhir 的 dengan `dì` hanya dipakai bila ada di `KATA_DI` (目的/标的/中的) | pengembangan + pengetahuan standar (Tahap 1) | 的 `dì` "sasaran" hampir selalu muncul di kata baku; entri lain berakhir partikel `de5` | ya: `无端的被你` |
+| 结果 `jiéguǒ` (hasil) lewat override | pengembangan + pengetahuan standar (Tahap 1) | CC-CEDICT menaruh 結果 `jié` + `guǒ` "berbuah" lebih dulu; bacaan "hasil/akhirnya" adalah yang lazim di kamus standar dan di lirik | ya: `结果都一样` |
+| 迹/跡 aksara tunggal `jì` | pengetahuan standar (Tahap 1) | kMandarin Unihan memberi `jī` (bacaan Taiwan); standar daratan `jì` | ya: `留下的痕跡` |
+| 为 aksara tunggal `wèi` "untuk/karena" | sampel lirik dev (Tahap 1) | wéi muncul di kata majemuk berentri sendiri (认为, 成为, 以为, 作为, 行为); aksara tunggal di lirik hampir selalu `wèi` | ya: `为爱痴狂`, `我认为` |
+| 谁/誰 bawaan `shéi`, opsi `shuí` lewat `varianShei` | pengetahuan standar (kebijakan) | keduanya sah dan terdaftar; `shéi` bentuk lisan GB/T 16159-2012, `shuí` bentuk kamus. Opsi disimpan di localStorage bersama opsi lain | ya: `谁在唱歌`, `誰會令你流淚` |
 
 Data yang dibangun ulang memuat set `verba` (1989 aksara yang glosa CEDICT-nya
 dimulai "to ..."), dipakai mesin untuk memutuskan apakah 过 sesudah aksara
