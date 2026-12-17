@@ -10,8 +10,8 @@ interface BarisLirikProps {
   aktif?: boolean;
   /** Bila diisi, romaji bisa disunting inline. */
   onUbah?: (indeks: number, romaji: string) => void;
-  /** Istilah yang dipakai di label sunting; halaman Mandarin menulis pinyin. */
-  istilah?: "romaji" | "pinyin";
+  /** Istilah yang dipakai di label sunting: romaji, romaja, atau pinyin. */
+  istilah?: "romaji" | "romaja" | "pinyin";
 }
 
 export function BarisLirik({
@@ -26,8 +26,18 @@ export function BarisLirik({
   const [draf, setDraf] = useState(baris.romaji);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const labelSunting = istilah === "pinyin" ? t.pratinjau.editPinyin : t.pratinjau.edit;
-  const labelBaris = istilah === "pinyin" ? t.pratinjau.editBarisPinyin : t.pratinjau.editBaris;
+  const labelSunting =
+    istilah === "pinyin"
+      ? t.pratinjau.editPinyin
+      : istilah === "romaja"
+        ? t.pratinjau.editRomaja
+        : t.pratinjau.edit;
+  const labelBaris =
+    istilah === "pinyin"
+      ? t.pratinjau.editBarisPinyin
+      : istilah === "romaja"
+        ? t.pratinjau.editBarisRomaja
+        : t.pratinjau.editBaris;
 
   useEffect(() => {
     if (menyunting) {

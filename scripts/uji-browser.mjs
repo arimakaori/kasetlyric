@@ -181,10 +181,17 @@ async function bukaTab(hash, sebelumNavigasi) {
   sesi.jaringan = hitung;
 
   // Permintaan dari Worker terjadi di target terpisah; pasang Network di setiap
-  // sesi Worker yang otomatis ditempelkan supaya tetap terhitung.
+  // sesi Worker yang otomatis ditempelkan supaya tetap terhitung. Sesi Worker
+  // juga disimpan supaya heap-nya bisa diukur lewat Runtime.getHeapUsage.
+  sesi.worker = [];
   sesi.dengar("Target.attachedToTarget", (peristiwa) => {
     if (peristiwa.targetInfo?.type !== "worker") return;
+    sesi.worker.push({
+      sessionId: peristiwa.sessionId,
+      url: peristiwa.targetInfo.url ?? "",
+    });
     void sesi.kirim("Network.enable", {}, peristiwa.sessionId).catch(() => {});
+    void sesi.kirim("Runtime.enable", {}, peristiwa.sessionId).catch(() => {});
   });
   await sesi.kirim("Target.setAutoAttach", {
     autoAttach: true,
@@ -331,11 +338,14 @@ async function main() {
           tab,
           `(() => {
             const teks = document.body.innerText;
+            const romaji = /romaji/i.test(teks) || document.body.innerHTML.includes('Sunting romaji');
             return {
               spasi: teks.includes('saranghae neoreul'),
               gabung: teks.includes('sinmunno'),
               latin: teks.includes('YES YES'),
               joa: teks.includes('joa'),
+              tanpaRomaji: !romaji,
+              labelRomaja: /romaja\\s+(saja|\\+\\s*tag)/i.test(teks),
             };
           })()`,
         );
@@ -461,10 +471,13 @@ async function main() {
           tab,
           `(() => {
             const teks = document.body.innerText;
+            const bawah = teks.toLowerCase();
             return {
               baris1: teks.includes('yèkōng de xīngxing zài shǎnshuò'),
               apostrof: teks.includes("xī'ān de tiānkōng"),
               latin: teks.includes('YES YES, wǒ bùhuì tíngxià'),
+              tanpaRomaji: !bawah.includes('romaji'),
+              labelPinyin: /pinyin\\s+(saja|\\+\\s*tag)/i.test(teks),
             };
           })()`,
         );
@@ -581,10 +594,43 @@ async function main() {
               muatMs: Number(kotak.dataset.muatMs),
               heapMB: memori ? Math.round((memori.usedJSHeapSize / 1e6) * 10) / 10 : null,
               batasMB: memori ? Math.round(memori.jsHeapSizeLimit / 1e6) : null,
+              ukurSpesifik: typeof performance.measureUserAgentSpecificMemory === 'function',
             };
           })()`,
         );
-        process.stdout.write(`mandarin 4x CPU: ${JSON.stringify(ukur)}\n`);
+
+        // Heap di dalam target Worker: baca lewat sesi CDP Worker yang tertempel.
+        const worker = tab.worker.find((w) => w.url.includes("mandarin")) ?? tab.worker[0];
+        let workerHeap = null;
+        if (worker) {
+          try {
+            await tab.kirim("Runtime.enable", {}, worker.sessionId).catch(() => {});
+            const heap = await tab.kirim("Runtime.getHeapUsage", {}, worker.sessionId);
+            const dom = await tab
+              .kirim("Memory.getDOMCounters", {}, worker.sessionId)
+              .catch(() => null);
+            workerHeap = {
+              url: worker.url.split("/").pop(),
+              usedMB: Math.round((heap.usedSize / 1e6) * 10) / 10,
+              totalMB: Math.round((heap.totalSize / 1e6) * 10) / 10,
+              embedderUsedMB: heap.embedderHeapUsedSize
+                ? Math.round((heap.embedderHeapUsedSize / 1e6) * 10) / 10
+                : null,
+              backingStorageMB: heap.backingStorageSize
+                ? Math.round((heap.backingStorageSize / 1e6) * 10) / 10
+                : null,
+              dom,
+            };
+          } catch (galat) {
+            workerHeap = { galat: String(galat?.message ?? galat) };
+          }
+        }
+
+        // Ukur ulang dengan permintaan romanisasi kedua supaya heap puncak setelah
+        // data mobile + indeks siap tercatat, bukan hanya heap saat idle.
+        process.stdout.write(
+          `mandarin 4x CPU: ${JSON.stringify({ ...ukur, workerHeap, sesiWorker: tab.worker.length })}\n`,
+        );
       } finally {
         tab.tutup();
       }

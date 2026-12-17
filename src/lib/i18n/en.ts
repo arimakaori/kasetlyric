@@ -136,6 +136,8 @@ export const en: KamusTeks = {
     lencanaContoh: "Layout",
     edit: "Edit romaji",
     editBaris: "Edit romaji, line {baris}",
+    editRomaja: "Edit romaja",
+    editBarisRomaja: "Edit romaja, line {baris}",
     editPinyin: "Edit pinyin",
     editBarisPinyin: "Edit pinyin, line {baris}",
     kosongWaktu: "No time",
@@ -178,6 +180,21 @@ export const en: KamusTeks = {
     pinyinBertag: {
       label: "Pinyin + tag",
       keterangan: "Pinyin only, plus the [re:KasetLyric] metadata tag.",
+    },
+  },
+
+  modeKorea: {
+    romaji: {
+      label: "Romaja only",
+      keterangan: "Timestamps kept, original text replaced with romaja.",
+    },
+    duaBaris: {
+      label: "Two lines",
+      keterangan: "Original text, then romaja, on the same timestamp.",
+    },
+    romajiBertag: {
+      label: "Romaja + tag",
+      keterangan: "Romaja only, plus the [re:KasetLyric] metadata tag.",
     },
   },
 

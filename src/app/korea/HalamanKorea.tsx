@@ -386,7 +386,7 @@ export function HalamanKorea() {
           onUnduhZip={unduhSatuZip}
           nilaiNama={nilaiNama}
           onUbahNama={ubahNama}
-          bagianMode={<PilihanMode mode={mode} onUbah={setMode} />}
+          bagianMode={<PilihanMode kode="ko" mode={mode} onUbah={setMode} />}
           catatanTambah={t.halaman.koreaBatas}
         />
       </main>

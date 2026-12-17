@@ -7,7 +7,8 @@ interface PilihanModeProps {
   onUbah: (mode: ModeKeluaran) => void;
   /**
    * Halaman yang memakainya. Id mode tetap `romaji` karena itu kunci internal,
-   * tetapi labelnya mengikuti bahasa: halaman Mandarin menulis "pinyin".
+   * tetapi labelnya mengikuti bahasa: halaman Mandarin menulis "pinyin",
+   * halaman Korea menulis "romaja".
    */
   kode?: "ja" | "ko" | "zh";
 }
@@ -23,7 +24,13 @@ export function PilihanMode({ mode, onUbah, kode = "ja" }: PilihanModeProps) {
           duaBaris: t.modePinyin.duaBaris,
           romajiBertag: t.modePinyin.pinyinBertag,
         }
-      : t.mode;
+      : kode === "ko"
+        ? {
+            romaji: t.modeKorea.romaji,
+            duaBaris: t.modeKorea.duaBaris,
+            romajiBertag: t.modeKorea.romajiBertag,
+          }
+        : t.mode;
 
   return (
     <fieldset className="mode">

@@ -1,5 +1,6 @@
 dist
 node_modules
 public/kamus
+public/data-mandarin/pinyin.json
 *.md
 package-lock.json

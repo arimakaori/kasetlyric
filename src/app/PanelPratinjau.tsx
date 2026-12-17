@@ -87,6 +87,7 @@ export function PanelPratinjau({
 }: PanelPratinjauProps) {
   const { t } = useTeks();
   const kosong = baris.length === 0;
+  const istilah = kode === "zh" ? "pinyin" : kode === "ko" ? "romaja" : "romaji";
 
   return (
     <div className="kolom kolom-tengah">
@@ -116,7 +117,7 @@ export function PanelPratinjau({
                     indeks={i}
                     aktif={aktif === i}
                     onUbah={onUbahBaris}
-                    istilah={kode === "zh" ? "pinyin" : "romaji"}
+                    istilah={istilah}
                   />
                 </div>
               ))}
@@ -137,7 +138,7 @@ export function PanelPratinjau({
                   baris={b}
                   indeks={i}
                   aktif={i === 0}
-                  istilah={kode === "zh" ? "pinyin" : "romaji"}
+                  istilah={istilah}
                 />
               ))}
             </ul>

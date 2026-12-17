@@ -202,6 +202,11 @@ nama/sastra, ambigu), 転 (aksara Jepang, bukan Mandarin).
 
 ### 7.1 Adjudikasi 16 posisi beda bacaan
 
+Sebelum perbaikan Tahap 2, selisih bacaan berjumlah 21 baris / 19 posisi polifon.
+Perbaikan di §9 menutup 5 posisi (mis. negasi, kata terpanjang, nama diri CEDICT),
+sehingga pengukuran ulang setelah perbaikan menyisakan 16 posisi seperti tabel di
+bawah.
+
 Sumber per kasus: Wiktionary (bagian Mandarin), moedict (《重編國語辭典修訂本》,
 Taiwan), dan kamus standar daratan. Definisi tidak disalin, hanya bacaan dan
 statusnya.

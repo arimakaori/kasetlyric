@@ -139,6 +139,8 @@ export const id = {
     lencanaContoh: "Tata letak",
     edit: "Sunting romaji",
     editBaris: "Sunting romaji, baris {baris}",
+    editRomaja: "Sunting romaja",
+    editBarisRomaja: "Sunting romaja, baris {baris}",
     editPinyin: "Sunting pinyin",
     editBarisPinyin: "Sunting pinyin, baris {baris}",
     kosongWaktu: "Tanpa waktu",
@@ -180,6 +182,21 @@ export const id = {
     pinyinBertag: {
       label: "Pinyin + tag",
       keterangan: "Pinyin saja, ditambah tag metadata [re:KasetLyric].",
+    },
+  },
+
+  modeKorea: {
+    romaji: {
+      label: "Romaja saja",
+      keterangan: "Timestamp dipertahankan, teks asli diganti romaja.",
+    },
+    duaBaris: {
+      label: "Dua baris",
+      keterangan: "Teks asli lalu romaja pada timestamp yang sama.",
+    },
+    romajiBertag: {
+      label: "Romaja + tag",
+      keterangan: "Romaja saja, ditambah tag metadata [re:KasetLyric].",
     },
   },
 
